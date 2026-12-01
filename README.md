@@ -12,6 +12,12 @@
 | [Ordarc](https://github.com/Chumaniac/ordarc-experience-shell) | 保存研习笔记、比较正文版本、搜索和导入导出记录。 | [在线试用](https://chumaniac.github.io/ordarc-experience-shell/) · [浏览器包](https://github.com/Chumaniac/ordarc-experience-shell/releases/tag/showcase-2026.11.16-2) |
 | [Chumanic Journal](https://github.com/Chumaniac/chumanic-blog-app) | 检索公开短文、调整排版、保存篇目，导入导出阅读设置。 | [在线试用](https://chumaniac.github.io/chumanic-blog-app/) · [浏览器包](https://github.com/Chumaniac/chumanic-blog-app/releases/tag/showcase-2026.11.17) |
 
+## 工程实现
+
+- **SkillTape** 使用 Rust 读取可追溯的运行证据。证据检查有独立的等待容量、超时和重试信号。[并发处理源码](https://github.com/Chumaniac/skilltape/tree/codex/portfolio-load-20261201)
+- **SkillSync** 使用 TypeScript 实现本机核验、历史快照和可恢复的批次证据。并发读可以共享同一轮文件扫描，各请求仍独立筛选和分页。[并发处理源码](https://github.com/Chumaniac/skillsync/tree/codex/portfolio-load-20261201)
+- **Chumanic Journal** 提供静态阅读页面、阅读设置和可离线验证的发布包。源站发布流程另有当前版本核对、构建验证和回退检查。
+
 浏览器包与本机工具分别交付，功能和系统支持以对应发行说明为准。公开样例使用合成材料或原创公开内容。
 
 [Ordarc 命盘与研习正式站](https://chumanic.com/)
