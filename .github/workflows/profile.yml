@@ -1,0 +1,44 @@
+name: Profile checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check profile links and illustrations
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          import xml.etree.ElementTree as ET
+
+          root = Path.cwd()
+          readme = (root / 'README.md').read_text(encoding='utf-8')
+          if not readme.strip():
+              raise SystemExit('README.md is empty')
+          for link in re.findall(r'\]\(([^)]+)\)', readme):
+              url = urlsplit(link)
+              if url.scheme:
+                  if url.scheme != 'https' or not url.hostname or url.username or url.password:
+                      raise SystemExit(f'Unsafe link: {link}')
+              elif url.path:
+                  target = (root / url.path).resolve()
+                  if not target.is_relative_to(root) or not target.exists():
+                      raise SystemExit(f'Missing local link: {link}')
+          for svg in (root / 'assets').glob('*.svg'):
+              if ET.parse(svg).getroot().tag != '{http://www.w3.org/2000/svg}svg':
+                  raise SystemExit(f'Invalid SVG root: {svg.name}')
+          PY
