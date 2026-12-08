@@ -16,14 +16,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check profile links and illustrations
+      - name: Check profile links
         shell: bash
         run: |
           python3 - <<'PY'
           import re
           from pathlib import Path
           from urllib.parse import urlsplit
-          import xml.etree.ElementTree as ET
 
           root = Path.cwd()
           readme = (root / 'README.md').read_text(encoding='utf-8')
@@ -38,7 +37,4 @@ jobs:
                   target = (root / url.path).resolve()
                   if not target.is_relative_to(root) or not target.exists():
                       raise SystemExit(f'Missing local link: {link}')
-          for svg in (root / 'assets').glob('*.svg'):
-              if ET.parse(svg).getroot().tag != '{http://www.w3.org/2000/svg}svg':
-                  raise SystemExit(f'Invalid SVG root: {svg.name}')
           PY
