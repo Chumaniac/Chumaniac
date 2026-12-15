@@ -62,7 +62,7 @@ def assemble(tmp,repo):
     cmd=["cmd.exe","/d","/c",launch,"--check"] if WINDOWS else ["./"+launch,"--check"]
     subprocess.run(cmd,cwd=directory,env=env,check=True,timeout=30)
     if not studio:
-        subprocess.run([str(directory/"app"/exe),"dist/cli/index.js","verify","--path","fixtures/product/trust-loop/review","--target","codex"],cwd=directory/"app",env=env,check=True,timeout=60,stdout=subprocess.DEVNULL)
+        subprocess.run([str(directory.resolve()/"app"/exe),"dist/cli/index.js","verify","--path","fixtures/product/trust-loop/review","--target","codex"],cwd=directory.resolve()/"app",env=env,check=True,timeout=60,stdout=subprocess.DEVNULL)
     digest=hashlib.sha256(archive.read_bytes()).hexdigest()
     print("PASS",archive.name,digest,flush=True)
     (OUT/(archive.name+".sha256")).write_text(f"{digest}  {archive.name}\n",encoding="ascii")

@@ -2,14 +2,17 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const { name } = JSON.parse(await readFile('package.json','utf8'));
 const isStudio = name === 'haptic-bridge';
-const base = process.platform === 'win32' ? process.env.LOCALAPPDATA : join(homedir(),'.local','share');
-if (!base) throw new Error('Cannot find the local data directory.');
+const dataHome = process.platform === 'win32' ? process.env.LOCALAPPDATA : join(homedir(),'.local','share');
+if (!dataHome) throw new Error('Cannot find the local data directory.');
+// Windows may spell the OS-provided profile path in DOS 8.3 form.
+// Leave the product subdirectories untouched for the workbench's own link checks.
+const base = process.platform === 'win32' ? await realpath(dataHome) : dataHome;
 let instance, address;
 if (isStudio) {
   const { createStudio } = await import('./dist/src/studio/server.js');
