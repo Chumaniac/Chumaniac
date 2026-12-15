@@ -58,7 +58,10 @@ def assemble(tmp,repo):
     else:
         with tarfile.open(archive) as z:z.extractall(unpack,filter="data")
     directory=unpack/name
-    env=dict(os.environ,HOME=str(tmp),LOCALAPPDATA=str(tmp),USERPROFILE=str(tmp))
+    # Keep the profile separate from the unpacked SkillSync directory on case-insensitive volumes.
+    profile=tmp.resolve()/"profile"
+    profile.mkdir()
+    env=dict(os.environ,HOME=str(profile),LOCALAPPDATA=str(profile),USERPROFILE=str(profile))
     cmd=["cmd.exe","/d","/c",launch,"--check"] if WINDOWS else ["./"+launch,"--check"]
     subprocess.run(cmd,cwd=directory,env=env,check=True,timeout=30)
     if not studio:
