@@ -18,7 +18,7 @@ OS = platform.system().lower()
 ARCH = {"AMD64":"x64","x86_64":"x64","arm64":"arm64","aarch64":"arm64"}[platform.machine()]
 OUT = ROOT.parent / "packages"
 SPECS = json.loads((ROOT/"versions.json").read_text())
-GO_LICENSE = Path(subprocess.check_output(["go","env","GOROOT"],text=True).strip()) / "LICENSE"
+
 
 
 def run(path, *cmd):
@@ -84,7 +84,8 @@ def build(tmp,repo,spec):
     exe=name+(".exe" if WINDOWS else "")
     run(module,"go","test","-count=1","./...")
     run(module,"go","build","-trimpath","-buildvcs=false","-ldflags",f"-s -w -X main.product={name} -X main.port={port}","-o",str(package/exe),".")
-    for source,target in [(src/"LICENSE","LICENSE.txt"),(ROOT/"LICENSE","LAUNCHER-LICENSE.txt"),(GO_LICENSE,"GO-LICENSE.txt")]:
+    go_license = Path(subprocess.check_output(["go","env","GOROOT"],text=True).strip()) / "LICENSE"
+    for source,target in [(src/"LICENSE","LICENSE.txt"),(ROOT/"LICENSE","LAUNCHER-LICENSE.txt"),(go_license,"GO-LICENSE.txt")]:
         shutil.copyfile(source,package/target)
     for f in site.rglob("*"):
         if f.suffix in {".txt",".md"}:shutil.copyfile(f,package/f.name)

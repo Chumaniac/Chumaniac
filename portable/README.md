@@ -9,3 +9,7 @@
 在干净环境中准备 Git、Python 3.12 以上、Go 1.27.5 和 Node.js 24.17.0，在仓库根目录运行 `python portable/build.py`。脚本逐一拉取 versions.json 中指定的公开提交，编译、解压并启动测试。输出在 packages 目录，附 SHA-256 校验文件。
 
 发布前核对来源版本和测试记录。工作流仅生成构建产物，无发布权限。
+
+## Haptic Bridge 与 SkillSync 工作台
+
+运行 `python portable/workbench.py` 会把 Node.js 24.17.0 和生产依赖放入独立目录，用压缩包解出的启动文件执行自检。Windows 请运行 Start.cmd，Linux 请运行 ./start.sh。网页会在本机打开，关闭终端前先保存工作。
