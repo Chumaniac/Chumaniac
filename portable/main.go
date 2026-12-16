@@ -45,6 +45,8 @@ func viewer(host string, files fs.FS) http.Handler {
 		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
 		if strings.HasSuffix(name, ".js") {
 			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		} else if strings.HasSuffix(name, ".webp") {
+			w.Header().Set("Content-Type", "image/webp")
 		}
 		static.ServeHTTP(w, r)
 	})

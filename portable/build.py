@@ -61,6 +61,7 @@ def smoke(folder,exe,port,site):
                 with http.open(base+f.relative_to(site).as_posix(),timeout=5) as response:
                     assert response.read()==f.read_bytes(), f
                     if f.suffix==".js":assert response.headers.get_content_type()=="text/javascript"
+                    if f.suffix==".webp":assert response.headers.get_content_type()=="image/webp"
             assert proc.poll() is None
         finally:
             proc.terminate()
@@ -76,7 +77,7 @@ def build(tmp,repo,spec):
         shutil.copy(ROOT/f,module)
     site=module/"web"
     for file in (src/web).rglob("*"):
-        if file.is_symlink() or (file.is_file() and (file.suffix not in {".html",".css",".js",".woff2",".svg",".json",".txt",".md"} or file.stat().st_size>2**21)):
+        if file.is_symlink() or (file.is_file() and (file.suffix not in {".html",".css",".js",".woff2",".webp",".svg",".json",".txt",".md"} or file.stat().st_size>2**21)):
             raise ValueError("Unexpected asset: "+str(file))
     shutil.copytree(src/web,site)
     package=tmp/name
