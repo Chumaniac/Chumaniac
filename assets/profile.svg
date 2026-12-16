@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="302" viewBox="0 0 960 302" role="img" aria-labelledby="name desc">
 <title id="name">Chumaniac · 六个公开项目</title>
-<desc id="desc">2026 年 9 月 24 日至 12 月 16 日，六个仓库的主分支共 381 次提交。下方显示各语言代码字节占比。</desc>
+<desc id="desc">2026 年 9 月 24 日至 12 月 16 日，六个仓库的主分支共 390 次提交。下方显示各语言代码字节占比。</desc>
 <rect width="960" height="302" rx="18" fill="#0d1923"/>
 <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" fill="#f5f8fa">
 <g transform="translate(38 32)" fill="none" stroke-width="7" stroke-linecap="round">
@@ -9,7 +9,7 @@
 </g>
 <text x="95" y="68" font-size="45" font-weight="700" letter-spacing="-1.8">Chumaniac</text>
 <text x="38" y="117" fill="#a6becd" font-size="17" letter-spacing="1.5">06 PROJECTS　/　12 WEEKS</text>
-<text x="37" y="173" font-size="47" font-weight="600">381<tspan dx="12" font-size="19" font-weight="400" fill="#bfd0db">commits</tspan></text>
+<text x="37" y="173" font-size="47" font-weight="600">390<tspan dx="12" font-size="19" font-weight="400" fill="#bfd0db">commits</tspan></text>
 <text x="428" y="44" font-size="16" letter-spacing="1.2" fill="#b6cbd7">WEEKLY COMMITS</text>
 <text x="922" y="44" font-size="16" text-anchor="end" fill="#b6cbd7">2026.09.24 – 12.16</text>
 <path d="M428 88h494m-494 43h494m-494 43h494" fill="none" stroke="#28404d" stroke-dasharray="3 4"/>
@@ -24,7 +24,7 @@
 <rect x="764" y="164" width="31" height="10" rx="3" fill="#70acc4"/><text x="779.5" y="155" text-anchor="middle" fill="#d4e1e7" font-size="15">11</text>
 <rect x="806" y="172" width="31" height="2" rx="3" fill="#70acc4"/><text x="821.5" y="163" text-anchor="middle" fill="#d4e1e7" font-size="15">2</text>
 <rect x="848" y="145" width="31" height="29" rx="3" fill="#70acc4"/><text x="863.5" y="136" text-anchor="middle" fill="#d4e1e7" font-size="15">33</text>
-<rect x="890" y="108" width="31" height="66" rx="3" fill="#70acc4"/><text x="905.5" y="99" text-anchor="middle" fill="#d4e1e7" font-size="15">74</text>
+<rect x="890" y="100" width="31" height="74" rx="3" fill="#70acc4"/><text x="905.5" y="91" text-anchor="middle" fill="#d4e1e7" font-size="15">83</text>
 <path d="M38 202H922" stroke="#2d4251"/>
 <rect x="38.0" y="225" width="306.6" height="11" rx="2" fill="#65e5ca"/>
 <rect x="347.6" y="225" width="249.5" height="11" rx="2" fill="#80b6ff"/>
