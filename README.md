@@ -2,20 +2,30 @@
 
 [在线试用与下载](#项目与下载)　·　[界面预览](#界面预览)　·　[其他版本](#其他版本)　·　[阅读](#阅读)
 
-**[Ordarc · chumanic.com](https://chumanic.com/)**　在线排命盘，记录问题和解读，整理研习报告。免登录，浏览器直接使用。 [下载入口页](https://github.com/Chumaniac/ordarc-experience-shell/releases/download/web-2026.12.16/Ordarc-web-guide.zip) · [查看入口页](https://chumaniac.github.io/ordarc-experience-shell/) · [界面组件](https://github.com/Chumaniac/ordarc-experience-shell)
+**[Ordarc · chumanic.com](https://chumanic.com/)**　在线排命盘，记录解读，整理研习报告。免登录。<br>
+[下载入口页](https://github.com/Chumaniac/ordarc-experience-shell/releases/download/web-2026.12.16/Ordarc-web-guide.zip) · [查看入口页](https://chumaniac.github.io/ordarc-experience-shell/) · [界面组件](https://github.com/Chumaniac/ordarc-experience-shell)
 
 ## 项目与下载
 
-| 项目 | 可以做什么 | 下载 |
-| --- | --- | --- |
-| **[墨评 Inkwise](https://github.com/Chumaniac/inkwise-app)** · [在线使用](https://chumaniac.github.io/inkwise-app/) | 对照原文打分、写评语，导出作文报告。Mac 版还支持本地模型辅助评分。 | [Windows](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16/Inkwise-offline-windows-x64.zip) · [Mac](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16/Inkwise-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16/Inkwise-offline-linux-x64.tar.gz) |
-| **[澜知海洋](https://github.com/Chumaniac/marine-fisheries-app)** · [在线使用](https://chumaniac.github.io/marine-fisheries-app/) | Mac 版登记渔获、跟踪批次。网页、Windows 和 Linux 版可用模拟数据查看趋势、筛选和导出样本。 | [Windows](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.16/Marine-offline-windows-x64.zip) · [Mac](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.16/Marine-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.16/Marine-offline-linux-x64.tar.gz) |
-| **[Haptic Bridge](https://github.com/Chumaniac/haptic-bridge-app)** · [在线使用](https://chumaniac.github.io/haptic-bridge-app/) | 编排振动节奏，实时看波形，导出 Android 参数。工作台可用虚拟设备试播。 | [Windows](https://github.com/Chumaniac/haptic-bridge-app/releases/download/desktop-2026.12.16/HapticBridge-workbench-windows-x64.zip) · [Mac](https://github.com/Chumaniac/haptic-bridge-app/releases/download/desktop-2026.12.16/HapticBridge-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/haptic-bridge-app/releases/download/desktop-2026.12.16/HapticBridge-workbench-linux-x64.tar.gz) |
-| **[拾页 Shiye Notes](https://github.com/Chumaniac/shiye-notes)** · [在线使用](https://chumaniac.github.io/shiye-notes/) | 摘录原文、整理提纲、对比旧稿。网页版可收起侧栏，专注写作。换设备前先备份。 | [Windows](https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-offline-windows-x64.zip) · [Mac](https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-offline-linux-x64.tar.gz) |
-| **[SkillSync](https://github.com/Chumaniac/skillsync)** · [在线使用](https://chumaniac.github.io/skillsync/) | 检查 SKILL.md 文件，按 F8 跳到报错处。工作台可查看技能来源和申请的权限。 | [Windows](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-workbench-windows-x64.zip) · [Mac](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-workbench-linux-x64.tar.gz) |
-| **[SkillTape](https://github.com/Chumaniac/skilltape)** · [在线使用](https://chumaniac.github.io/skilltape/) | 录制命令，在 Mac 或 Linux 上重放并比较结果。网页可用清单核对库存。 | [Windows](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-v0.5.2-x86_64-pc-windows-msvc.zip) · [Mac](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-app-v0.5.2-aarch64-apple-darwin.zip) · [Linux](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-v0.5.2-x86_64-unknown-linux-gnu.tar.gz) |
+**[墨评 Inkwise](https://github.com/Chumaniac/inkwise-app)**　对照作文原文打分、写评语，导出报告。Mac 版可用本机模型辅助评分。<br>
+[在线使用](https://chumaniac.github.io/inkwise-app/) · [Windows](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16/Inkwise-offline-windows-x64.zip) · [Mac](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16/Inkwise-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16/Inkwise-offline-linux-x64.tar.gz)
 
-**选择版本**　Windows 和 Linux 下载适用于 x64，Mac 应用适用于 Apple 芯片。SkillTape 在 Windows 和 Linux 上使用命令行。点击项目名查看安装步骤。
+**[澜知海洋](https://github.com/Chumaniac/marine-fisheries-app)**　Mac 版可登记渔获、跟踪批次。网页、Windows 和 Linux 版可用示例数据筛选并导出观测记录。<br>
+[在线使用](https://chumaniac.github.io/marine-fisheries-app/) · [Windows](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.16/Marine-offline-windows-x64.zip) · [Mac](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.16/Marine-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.16/Marine-offline-linux-x64.tar.gz)
+
+**[Haptic Bridge](https://github.com/Chumaniac/haptic-bridge-app)**　编排振动节奏，预览波形，导出 Android 参数。工作台可用虚拟设备试播。<br>
+[在线使用](https://chumaniac.github.io/haptic-bridge-app/) · [Windows](https://github.com/Chumaniac/haptic-bridge-app/releases/download/desktop-2026.12.16/HapticBridge-workbench-windows-x64.zip) · [Mac](https://github.com/Chumaniac/haptic-bridge-app/releases/download/desktop-2026.12.16/HapticBridge-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/haptic-bridge-app/releases/download/desktop-2026.12.16/HapticBridge-workbench-linux-x64.tar.gz)
+
+**[拾页 Shiye Notes](https://github.com/Chumaniac/shiye-notes)**　摘录原文、整理提纲、对比旧稿。笔记保存在当前设备，换设备前先备份。<br>
+[在线使用](https://chumaniac.github.io/shiye-notes/) · [Windows](https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-offline-windows-x64.zip) · [Mac](https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-offline-linux-x64.tar.gz)
+
+**[SkillSync](https://github.com/Chumaniac/skillsync)**　检查 SKILL.md，按 F8 跳到出错行。工作台还能查看技能来源和申请的权限。<br>
+[在线使用](https://chumaniac.github.io/skillsync/) · [Windows](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-workbench-windows-x64.zip) · [Mac](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-workbench-linux-x64.tar.gz)
+
+**[SkillTape](https://github.com/Chumaniac/skilltape)**　录制命令，在 Mac 或 Linux 上重放并比对结果。网页版可用库存清单练习核对差异。<br>
+[在线使用](https://chumaniac.github.io/skilltape/) · [Windows](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-v0.5.2-x86_64-pc-windows-msvc.zip) · [Mac](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-app-v0.5.2-aarch64-apple-darwin.zip) · [Linux](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-v0.5.2-x86_64-unknown-linux-gnu.tar.gz)
+
+Windows 和 Linux 适用于 x64，Mac 应用适用于 Apple 芯片。SkillTape 在 Windows 和 Linux 上使用命令行。
 
 <details>
 <summary>运行要求与文件校验</summary>
