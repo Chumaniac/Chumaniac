@@ -23,9 +23,11 @@
 [在线使用](https://chumaniac.github.io/skillsync/) · [Windows](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-workbench-windows-x64.zip) · [Mac](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-workbench-linux-x64.tar.gz)
 
 **[SkillTape](https://github.com/Chumaniac/skilltape)**　录制命令，在 Mac 或 Linux 上重放并比对结果。网页版可用库存清单练习核对差异。<br>
-[在线使用](https://chumaniac.github.io/skilltape/) · [Windows](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-v0.5.2-x86_64-pc-windows-msvc.zip) · [Mac](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-app-v0.5.2-aarch64-apple-darwin.zip) · [Linux](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-v0.5.2-x86_64-unknown-linux-gnu.tar.gz)
+[在线使用](https://chumaniac.github.io/skilltape/) · [Windows](https://github.com/Chumaniac/skilltape/releases/download/v0.5.3/skilltape-v0.5.3-x86_64-pc-windows-msvc.zip) · [Mac](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-app-v0.5.2-aarch64-apple-darwin.zip) · [Linux](https://github.com/Chumaniac/skilltape/releases/download/v0.5.3/skilltape-v0.5.3-x86_64-unknown-linux-gnu.tar.gz)
 
-Windows 和 Linux 适用于 x64，Mac 应用适用于 Apple 芯片。SkillTape 在 Windows 和 Linux 上使用命令行。
+SkillTape 的 Windows、Linux 和 Intel Mac 命令行包为 [0.5.3 预发布版](https://github.com/Chumaniac/skilltape/releases/tag/v0.5.3)。Apple 芯片 Mac 继续使用 [0.5.2 稳定版](https://github.com/Chumaniac/skilltape/releases/tag/v0.5.2)。
+
+Windows 和 Linux 适用于 x64，Mac 应用适用于 Apple 芯片。
 
 <details>
 <summary>运行要求与文件校验</summary>
@@ -59,7 +61,7 @@ Mac 应用采用本地签名，未经 Apple 公证。各版本的最低系统要
 
 - **Haptic Bridge 轻量版**　编辑波形、导出参数。 [Windows](https://github.com/Chumaniac/haptic-bridge-app/releases/download/desktop-2026.12.16/HapticBridge-offline-windows-x64.zip) · [Linux](https://github.com/Chumaniac/haptic-bridge-app/releases/download/desktop-2026.12.16/HapticBridge-offline-linux-x64.tar.gz)
 - **SkillSync 轻量版**　离线检查 SKILL.md 的格式。 [Windows](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-offline-windows-x64.zip) · [Linux](https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.16/SkillSync-offline-linux-x64.tar.gz)
-- **SkillTape 命令行**　[Mac · Intel](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-v0.5.2-x86_64-apple-darwin.tar.gz) · [Mac · Apple 芯片](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-v0.5.2-aarch64-apple-darwin.tar.gz)
+- **SkillTape 命令行**　[Mac · Intel](https://github.com/Chumaniac/skilltape/releases/download/v0.5.3/skilltape-v0.5.3-x86_64-apple-darwin.tar.gz) · [Mac · Apple 芯片](https://github.com/Chumaniac/skilltape/releases/download/v0.5.2/skilltape-v0.5.2-aarch64-apple-darwin.tar.gz)
 
 ### 阅读
 
