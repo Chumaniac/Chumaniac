@@ -1,7 +1,7 @@
 {
  "inkwise-app":["Inkwise", "28aa87919aacfd59cb574767611612cdbcaa86f1", "demo/dist", 19211, "手动给作文打分、写评语、导出报告。自动评分需另行配置本机版。"],
- "marine-fisheries-app":["Marine", "6d8f26765be06bd9fefb146816faba35e49dcc82", "showcase", 19212, "用示例数据查看渔获趋势、筛选样本并下载清单。设备采集和同步仅在完整版提供。"],
- "haptic-bridge-app":["HapticBridge", "8c8c7a3ca2cb1f6fc6fc8c1ad1da11ad944a01ed", "browser-dist", 19213, "编排振动、预览波形，保存节奏文件或导出 Android 参数。预览不会驱动设备。"],
+ "marine-fisheries-app":["Marine", "b6078d5679c063605a19f33a83ebb51009b0bf4c", "showcase", 19212, "用示例数据查看渔获趋势、筛选样本并下载清单。设备采集和同步仅在完整版提供。"],
+ "haptic-bridge-app":["HapticBridge", "415162b45d1908b3d767d94585add9e08a01c1f6", "browser-dist", 19213, "编排振动、预览波形，保存节奏文件或导出 Android 参数。预览不会驱动设备。"],
  "shiye-notes":["ShiyeNotes", "4645f86870972fac5ef1478154c72b645e5cac27", "dist", 19214, "写笔记、整理提纲和还原旧稿。与在线版分开保存，请用“备份全部记录”和“打开记录文件”迁移。"],
- "skillsync":["SkillSync", "c4e5b9f84690ca70dfdb6faf7f27629b945f46b0", "browser-dist", 19215, "检查 SKILL.md 名称和用途的格式，定位问题后下载副本。完整目录和权限请用本机工作台检查。"]
+ "skillsync":["SkillSync", "3f7708ff5bc0d6e156b5bc7df7beb129370a31c7", "browser-dist", 19215, "检查 SKILL.md 名称和用途的格式，定位问题后下载副本。完整目录和权限请用本机工作台检查。"]
 }
