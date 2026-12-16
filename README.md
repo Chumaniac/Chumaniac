@@ -1,4 +1,4 @@
-![Chumaniac · 2026 年 9 月 24 日至 12 月 16 日，六个公开仓库主线共 390 次提交，代码量前三为 TypeScript、Python 和 Rust](assets/profile.svg)
+![Chumaniac · 2026 年 9 月 24 日至 12 月 16 日，六个公开仓库主线共 392 次提交，代码量前三为 TypeScript、Python 和 Rust](assets/profile.svg)
 
 [在线试用与下载](#项目与下载)　·　[界面预览](#界面预览)　·　[其他版本](#其他版本)　·　[阅读](#阅读)
 
@@ -12,7 +12,7 @@
 ### 作文批改
 
 **[墨评 Inkwise](https://github.com/Chumaniac/inkwise-app)**　对照作文原文打分、写评语，导出报告。点分数就能修改，按回车填写下一项。Mac 版可配置本机模型辅助复核。<br>
-[在线使用](https://chumaniac.github.io/inkwise-app/) · [Windows](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16.2/Inkwise-offline-windows-x64.zip) · [Mac](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16.2/Inkwise-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16.2/Inkwise-offline-linux-x64.tar.gz)
+[在线使用](https://chumaniac.github.io/inkwise-app/) · [Windows](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16.3/Inkwise-offline-windows-x64.zip) · [Mac](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16.3/Inkwise-macos-arm64.zip) · [Linux](https://github.com/Chumaniac/inkwise-app/releases/download/desktop-2026.12.16.3/Inkwise-offline-linux-x64.tar.gz)
 
 ### 海洋观测
 
@@ -86,7 +86,7 @@ Mac 应用采用本地签名，未经 Apple 公证。点击下方项目名可查
 
 | 公开仓库 | 12 周提交 | 主要语言 |
 | --- | ---: | --- |
-| [inkwise-app](https://github.com/Chumaniac/inkwise-app/tree/3d5fd046e0cf9f9b2ec6c93e7f2a92807b5d8bf9) | 47 | Python |
+| [inkwise-app](https://github.com/Chumaniac/inkwise-app/tree/34e1d044442892d78fd8ddf79f499dbe1d7cf69c) | 49 | Python |
 | [marine-fisheries-app](https://github.com/Chumaniac/marine-fisheries-app/tree/b6078d5679c063605a19f33a83ebb51009b0bf4c) | 39 | Python |
 | [haptic-bridge-app](https://github.com/Chumaniac/haptic-bridge-app/tree/415162b45d1908b3d767d94585add9e08a01c1f6) | 43 | TypeScript |
 | [ordarc-experience-shell](https://github.com/Chumaniac/ordarc-experience-shell/tree/31da74c1b103dc1d6aed3d814f867a7a21ebf7de) | 64 | Swift |
