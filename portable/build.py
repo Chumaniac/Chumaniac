@@ -117,6 +117,11 @@ def build(tmp,repo,spec):
 
 if __name__=="__main__":
     OUT.mkdir(exist_ok=True)
+    selected = os.environ.get("PORTABLE_REPO", "all")
+    if selected != "all" and selected not in SPECS:
+        raise SystemExit("Unknown application")
     for repo,spec in SPECS.items():
+        if selected not in ("all", repo):
+            continue
         with tempfile.TemporaryDirectory() as tmp:
             build(Path(tmp),repo,spec)
