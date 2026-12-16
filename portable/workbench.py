@@ -17,9 +17,6 @@ assert subprocess.check_output([NODE,"--version"],text=True).strip()=="v24.17.0"
 
 def assemble(tmp,repo):
     name, sha = SPECS[repo][:2]
-    if repo == "skillsync":
-        # Includes Windows ACL reporting. The lightweight document checker has no filesystem scanner.
-        sha = "eb8cf2f21bad8e9864c0bda3d2ec1b8f40a8ffc8"
     src = fetch(tmp,repo,sha)
     studio = repo=="haptic-bridge-app"
     if not studio:
