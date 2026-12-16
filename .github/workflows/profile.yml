@@ -21,6 +21,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import re
+          from html.parser import HTMLParser
           from pathlib import Path
           from urllib.parse import urlsplit
 
@@ -28,9 +29,27 @@ jobs:
           readme = (root / 'README.md').read_text(encoding='utf-8')
           if not readme.strip():
               raise SystemExit('README.md is empty')
-          for link in re.findall(r'\]\(([^)]+)\)', readme):
+          links = re.findall(r'\]\(([^)]+)\)', readme)
+
+          class ProfileLinks(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  values = dict(attrs)
+                  if tag == 'img' and not (values.get('alt') or '').strip():
+                      raise SystemExit('Profile images need a description')
+                  for key in ('src', 'href'):
+                      if key in values:
+                          if not values[key]:
+                              raise SystemExit(f'Empty {key} in {tag}')
+                          links.append(values[key])
+
+          parser = ProfileLinks()
+          parser.feed(readme)
+          parser.close()
+          if not links:
+              raise SystemExit('No project links found')
+          for link in links:
               url = urlsplit(link)
-              if url.scheme:
+              if url.scheme or url.netloc:
                   if url.scheme != 'https' or not url.hostname or url.username or url.password:
                       raise SystemExit(f'Unsafe link: {link}')
               elif url.path:
