@@ -5,7 +5,7 @@ on:
       project:
         description: Application to exercise
         type: choice
-        options: [ordarc-experience-shell, inkwise-app, skillsync]
+        options: [ordarc-experience-shell, marine-fisheries-app, inkwise-app, skillsync]
       source:
         description: Build a candidate or check the pinned previous release
         type: choice
