@@ -16,8 +16,17 @@ export async function exercise(page,{capture}) {
   await page.keyboard.press('Control+z');
   assert.match(await status.innerText(),/4 行待核对/);
   assert.equal(await page.evaluate(()=>document.activeElement.closest('details')?.dataset.line),'7');
+  await page.keyboard.press('Control+Shift+z');
+  assert.match(await status.innerText(),/2 行待核对/);
+  assert.equal(await page.evaluate(()=>document.activeElement.closest('details')?.dataset.line),'7');
+  assert.ok(await page.locator('#redo-sheet').isDisabled());
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+y');
+  assert.match(await status.innerText(),/2 行待核对/);
+  await page.locator('#undo-sheet').click();
   await capture('restore');
   await page.getByRole('button',{name:'按原单修正第 7 行'}).click();
+  assert.ok(await page.locator('#redo-sheet').isDisabled());
   await pick('fixed');
   assert.equal(await page.locator('#sheet-rows details').count(),1);
   const download=page.waitForEvent('download');
