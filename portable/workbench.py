@@ -73,6 +73,11 @@ def assemble(tmp,repo):
 
 if __name__=="__main__":
     OUT.mkdir(exist_ok=True)
+    selected = os.environ.get("WORKBENCH_REPO", "all")
+    if selected not in ("all", "haptic-bridge-app", "skillsync"):
+        raise ValueError("Unknown workbench")
     for repo in ("haptic-bridge-app","skillsync"):
+        if selected not in ("all", repo):
+            continue
         with tempfile.TemporaryDirectory() as tmp:
             assemble(Path(tmp),repo)

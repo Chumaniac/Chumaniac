@@ -80,6 +80,8 @@ def build(tmp,repo,spec):
         if file.is_symlink() or (file.is_file() and (file.suffix not in {".html",".css",".js",".woff2",".webp",".svg",".json",".txt",".md"} or file.stat().st_size>2**21)):
             raise ValueError("Unexpected asset: "+str(file))
     shutil.copytree(src/web,site)
+    if repo == "ordarc-experience-shell":
+        shutil.copyfile(src/"src/ordarc.svg",site/"ordarc.svg")
     package=tmp/name
     package.mkdir()
     exe=name+(".exe" if WINDOWS else "")

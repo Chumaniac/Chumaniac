@@ -1,6 +1,12 @@
 name: Local workbenches
 on:
   workflow_dispatch:
+    inputs:
+      project:
+        description: Workbench to package
+        type: choice
+        default: all
+        options: [all, skillsync, haptic-bridge-app]
 permissions:
   contents: read
 jobs:
@@ -22,6 +28,7 @@ jobs:
       - name: Build and run extracted applications
         env:
           PYTHONUTF8: '1'
+          WORKBENCH_REPO: ${{ inputs.project }}
         run: python portable/workbench.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

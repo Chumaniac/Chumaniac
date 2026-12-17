@@ -6,7 +6,7 @@ on:
         description: Application to package
         type: choice
         default: all
-        options: [all, inkwise-app, marine-fisheries-app, haptic-bridge-app, shiye-notes, skillsync]
+        options: [all, ordarc-experience-shell, inkwise-app, marine-fisheries-app, haptic-bridge-app, shiye-notes, skillsync]
 permissions:
   contents: read
 jobs:
