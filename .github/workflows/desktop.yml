@@ -10,14 +10,19 @@ on:
         description: Build a candidate or check the pinned previous release
         type: choice
         options: [candidate, published]
+      linux_run:
+        description: Recheck the Linux artifact from a completed main run, without rebuilding it
+        type: string
+        required: false
 permissions:
   contents: read
+  actions: read
 jobs:
   desktop:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04]
+        os: ${{ fromJSON(inputs.linux_run && '["ubuntu-24.04"]' || '["windows-latest","ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 24
     env:
@@ -33,16 +38,32 @@ jobs:
           node-version: 24.17.0
           package-manager-cache: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
-        if: inputs.source == 'candidate'
+        if: inputs.linux_run == '' && inputs.source == 'candidate'
         with:
           go-version: 1.27.5
           cache: false
-      - if: inputs.source == 'candidate'
+      - if: inputs.linux_run == '' && inputs.source == 'candidate'
         run: python portable/build.py
-      - if: inputs.source == 'candidate' && (inputs.project == 'skillsync' || inputs.project == 'haptic-bridge-app')
+      - if: inputs.linux_run == '' && inputs.source == 'candidate' && (inputs.project == 'skillsync' || inputs.project == 'haptic-bridge-app')
         run: python portable/workbench.py
-      - if: inputs.source == 'published'
+      - if: inputs.linux_run == '' && inputs.source == 'published'
         run: python portable/desktop/accept.py download
+      - name: Reuse an extracted-application test artifact
+        if: inputs.linux_run
+        env:
+          RUN_ID: ${{ inputs.linux_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '[.path,.head_branch,.event,.conclusion]|join(" ")' | grep -Fx '.github/workflows/desktop.yml main workflow_dispatch success'
+          gh run download "$RUN_ID" -n desktop-Linux --dir prior
+          mv prior/packages packages
+      - name: Provide Chinese fonts on the Linux desktop
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          test -n "$(fc-list :lang=zh-cn family | head -n 1)"
       - run: npm ci --ignore-scripts --no-audit --no-fund --prefix portable/desktop
       - name: Exercise extracted applications in Chrome
         shell: bash
@@ -52,8 +73,15 @@ jobs:
           else
             python portable/desktop/accept.py check
           fi
+      - if: always() && inputs.linux_run
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: evidence-Linux
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
+        if: always() && inputs.linux_run == ''
         with:
           name: desktop-${{ runner.os }}
           path: |

@@ -47,6 +47,19 @@ try {
   page.setDefaultTimeout(10000);
   const capture = label => page.screenshot({path: prefix + '-' + label + '.png', fullPage: true, animations: 'disabled'});
   await page.goto(url, { waitUntil: 'domcontentloaded' });
+  // Browser fallback may display identical missing-glyph boxes on minimal Linux systems.
+  assert.ok(await page.evaluate(async () => {
+    await document.fonts.ready;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.font = '32px sans-serif';
+    const draw = char => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillText(char, 2, 40);
+      return canvas.toDataURL();
+    };
+    return draw('日') !== draw('海');
+  }), 'Chinese glyphs are unavailable');
   await exercise(page, { edition, source, capture, root, home });
   assert.deepEqual(errors, []);
   assert.equal(child.exitCode, null);
