@@ -511,7 +511,10 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
     .reading-mode{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 0;color:var(--muted);font-size:13px}
     #pin-reading{flex:none;min-inline-size:96px;min-block-size:40px;font-size:14px}
     #pin-reading[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-    @media(pointer:coarse){#pin-reading{min-block-size:44px}}
+    @media(max-width:800px),(pointer:coarse) {
+      #main :is(button,#review-link):not(.site),header .view-navigation a{min-height:44px}
+      .time-controls button,#theme-toggle{min-width:44px}
+    }
     @media(prefers-reduced-motion:no-preference){
       .c-cursor{transition:transform 80ms ease-out}
       .c-marker{transition:cx 80ms ease-out,cy 80ms ease-out}

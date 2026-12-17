@@ -97,7 +97,7 @@
     .tools #today {padding:0 8px}
     .foot .copy{min-height:38px}
   }
-  @media (max-width:365px){.bar strong{font-size:19px} .tools button{min-width:36px} .examples #civil{width:125px}.examples{flex-wrap:wrap}}
+  @media (max-width:365px){.bar strong{font-size:19px} .examples #civil{width:125px}.examples{flex-wrap:wrap}}
 
 :where(button, [role=button], .button, .action) {
   touch-action: manipulation;
@@ -123,7 +123,11 @@ header .action {
   html:not([data-theme=light]) :is(header .action) { color: #18181b; background: #fafafa; border-color: #fafafa; }
   html:not([data-theme=light]) :is(header .action):not(:disabled):hover { background: #e4e4e7; }
 }
-:is(.examples button,.tools button) { min-height: 32px; padding: 4px 10px; border-radius: 8px; }
+:is(.examples button,.tools button) { padding: 4px 10px; border-radius: 8px; }
+@media(max-width:800px),(pointer:coarse) {
+  .examples button,.tools button,#copy-date {min-width:44px;min-height:44px}
+  .tools {gap:4px}
+}
 :is(.examples button,.tools button):not(:disabled):hover { background-color: rgb(128 128 128 / .12); }
 @media (prefers-reduced-motion:no-preference) {
   @keyframes enter-content { from { opacity: .45; translate: 0 4px; } }
