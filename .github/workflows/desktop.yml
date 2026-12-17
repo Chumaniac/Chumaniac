@@ -7,7 +7,7 @@ on:
         type: choice
         options: [ordarc-experience-shell, haptic-bridge-app, marine-fisheries-app, inkwise-app, skillsync]
       source:
-        description: Build a candidate or check the pinned previous release
+        description: Build a candidate or check the pinned public release
         type: choice
         options: [candidate, published]
       linux_run:
@@ -26,6 +26,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 24
     env:
+      WORKBENCH_REPO: ${{ inputs.project }}
       PORTABLE_REPO: ${{ inputs.project }}
       PYTHONUTF8: '1'
       CGO_ENABLED: '0'
@@ -73,15 +74,15 @@ jobs:
           else
             python portable/desktop/accept.py check
           fi
-      - if: always() && inputs.linux_run
+      - if: always() && (inputs.linux_run || inputs.source == 'published')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: evidence-Linux
+          name: evidence-${{ runner.os }}
           path: evidence/
           retention-days: 7
           if-no-files-found: error
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always() && inputs.linux_run == ''
+        if: always() && inputs.linux_run == '' && inputs.source == 'candidate'
         with:
           name: desktop-${{ runner.os }}
           path: |

@@ -60,7 +60,7 @@ try {
     };
     return draw('日') !== draw('海');
   }), 'Chinese glyphs are unavailable');
-  await exercise(page, { edition, source, capture, root, home });
+  await exercise(page, { edition, capture, root, home });
   assert.deepEqual(errors, []);
   assert.equal(child.exitCode, null);
   assert.ok(await listening(url));

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-export async function exercise(page, { capture, edition, source }) {
+export async function exercise(page, { capture, edition }) {
   if (edition === 'workbench') {
     await page.locator('#load-example').click();
     await page.waitForFunction(() => document.querySelector('#root').value.length > 0);
@@ -10,12 +10,10 @@ export async function exercise(page, { capture, edition, source }) {
     await page.locator('#verify').click();
     await page.locator('#nav-history').click({timeout:60000});
     await page.locator('.previous-check').first().waitFor({timeout:30000});
-    if (source === 'candidate') {
-      await page.locator('#history-paired').check();
-      await page.locator('#history-filter').click();
-      await page.waitForFunction(() => !document.querySelector('#history-filter').disabled &&
-        document.querySelectorAll('.history-open').length === 1);
-    }
+    await page.locator('#history-paired').check();
+    await page.locator('#history-filter').click();
+    await page.waitForFunction(() => !document.querySelector('#history-filter').disabled &&
+      document.querySelectorAll('.history-open').length === 1);
     await page.locator('.previous-check').first().click();
     await page.locator('#history-compare-result').waitFor();
     await capture('compare');
@@ -28,16 +26,14 @@ export async function exercise(page, { capture, edition, source }) {
   await page.locator('#next-problem').click();
   assert.equal(await page.locator('#batch').inputValue(),'1');
   await page.locator('#source').fill(valid + ' edited');
-  if (source === 'candidate') {
-    const download = page.waitForEvent('download');
-    await page.locator('#export-batch').click();
-    const report = JSON.parse(await readFile(await (await download).path(), 'utf8'));
-    assert.deepEqual(report.files, [
-      {number:1,file:'SKILL.md',result:'valid',unsaved:false},
-      {number:2,file:'SKILL.md',result:'valid',unsaved:true},
-    ]);
-    await capture('checklist');
-  }
+  const download = page.waitForEvent('download');
+  await page.locator('#export-batch').click();
+  const report = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  assert.deepEqual(report.files, [
+    {number:1,file:'SKILL.md',result:'valid',unsaved:false},
+    {number:2,file:'SKILL.md',result:'valid',unsaved:true},
+  ]);
+  await capture('checklist');
   await page.locator('#batch').selectOption('0');
   await page.locator('#batch').selectOption('1');
   assert.equal(await page.locator('#source').inputValue(), valid+' edited');
