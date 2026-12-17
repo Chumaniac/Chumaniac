@@ -10,6 +10,10 @@ export async function exercise(page, { capture }) {
   await civil.fill('2024-01-31');
   await page.locator('#forward-month').click();
   assert.equal(await civil.inputValue(), '2024-02-29');
+  await page.locator('#forward-month').click();
+  assert.equal(await civil.inputValue(), '2024-03-31');
+  await page.locator('[data-civil="2024-03-31"]').press('PageUp');
+  assert.equal(await civil.inputValue(), '2024-02-29');
   await page.locator('[data-civil="2024-02-29"]').press('ArrowRight');
   assert.equal(await civil.inputValue(), '2024-03-01');
   await page.locator('#month-name').click();
@@ -28,6 +32,12 @@ export async function exercise(page, { capture }) {
   await civil.fill('2024-02-10');
   assert.match(await page.locator('#day-distance').innerText(), /早 18 天/);
   assert.equal(await page.locator('.between').count(), 17);
+  await page.reload();
+  assert.equal(await civil.inputValue(),'2024-02-10');
+  assert.match(await page.locator('#day-distance').innerText(),/早 18 天/);
+  await page.locator('#swap-days').click();
+  assert.equal(await civil.inputValue(),'2024-02-28');
+  assert.match(await page.locator('#day-distance').innerText(),/晚 18 天/);
   await capture('interval');
   await page.locator('#pin-day').click();
   assert.equal(await page.locator('.between').count(), 0);
