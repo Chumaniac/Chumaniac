@@ -7,7 +7,7 @@
 | Chumanic Journal | [7687865](https://github.com/Chumaniac/chumanic-blog-app/commit/7687865603ca4f4ae06b5237d867f6124a644835) | [chumanic-blog-app Releases](https://github.com/Chumaniac/chumanic-blog-app/releases) |
 | 墨评 | [b5c7b9a](https://github.com/Chumaniac/inkwise-app/commit/b5c7b9a502c4b10513f2054aadc3a148704d21b6) | [inkwise-app Releases](https://github.com/Chumaniac/inkwise-app/releases) |
 | 澜知海洋 | [383a3bb](https://github.com/Chumaniac/marine-fisheries-app/commit/383a3bbeddca8e94b1e904a3e077c30697db40c6) | [marine-fisheries-app Releases](https://github.com/Chumaniac/marine-fisheries-app/releases) |
-| Haptic Bridge | [8d3c006](https://github.com/Chumaniac/haptic-bridge-app/commit/8d3c0068ca2dfb4189d285a9c2cb8ddd78006dcc) | [haptic-bridge-app Releases](https://github.com/Chumaniac/haptic-bridge-app/releases) |
+| Haptic Bridge | [7bb3c42](https://github.com/Chumaniac/haptic-bridge-app/commit/7bb3c4243142b8d936c1cd0c79c624f4bcc781da) | [haptic-bridge-app Releases](https://github.com/Chumaniac/haptic-bridge-app/releases) |
 | Ordarc 日历 | [eaa8ab4](https://github.com/Chumaniac/ordarc-experience-shell/commit/eaa8ab450237745e2e67d1b3d7c8e8209b2327ee) | [ordarc-experience-shell Releases](https://github.com/Chumaniac/ordarc-experience-shell/releases) |
 
 `site/` 保存可部署文件。墨评采用公开仓库的 `demo/dist/`，澜知海洋采用 `showcase/`，Ordarc 采用原日历发布文件。Haptic Bridge 的 `android-waveform.js` 和 `preset.js` 来自原站构建产物，更新时用公开源码的 `npm run build:browser` 重新生成。桌面版打包与发布仍按各产品的发行流程执行。
