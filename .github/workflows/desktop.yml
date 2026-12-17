@@ -1,0 +1,63 @@
+name: Desktop interaction checks
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Application to exercise
+        type: choice
+        options: [ordarc-experience-shell]
+      source:
+        description: Build a candidate or check the pinned previous release
+        type: choice
+        options: [candidate, published]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 24
+    env:
+      PORTABLE_REPO: ${{ inputs.project }}
+      PYTHONUTF8: '1'
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.17.0
+          package-manager-cache: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        if: inputs.source == 'candidate'
+        with:
+          go-version: 1.27.5
+          cache: false
+      - if: inputs.source == 'candidate'
+        run: python portable/build.py
+      - if: inputs.source == 'candidate' && (inputs.project == 'skillsync' || inputs.project == 'haptic-bridge-app')
+        run: python portable/workbench.py
+      - if: inputs.source == 'published'
+        run: python portable/desktop/accept.py download
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix portable/desktop
+      - name: Exercise extracted applications in Chrome
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a python portable/desktop/accept.py check
+          else
+            python portable/desktop/accept.py check
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: desktop-${{ runner.os }}
+          path: |
+            evidence/
+            packages/
+          retention-days: 5
+          if-no-files-found: error
