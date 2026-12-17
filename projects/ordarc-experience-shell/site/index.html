@@ -171,6 +171,26 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
  @keyframes mark-date {from{scale:.93;opacity:.72}}
  #month-days button[aria-pressed=true]{animation:mark-date .2s ease-out}
 }
+
+  #month-name{font:inherit;letter-spacing:inherit;min-height:44px;padding:0 4px;color:inherit;background:transparent}
+  #month-name::after{content:'';display:inline-block;vertical-align:middle;margin:-4px 4px 0 12px;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+  #month-name:hover,#transfer-reset:hover{background:var(--soft)}
+  #jump-dialog{width:min(360px,94vw);padding:20px 24px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:20px;box-shadow:0 20px 76px #101c2329}
+  #jump-dialog::backdrop{background:#101a224d}
+  #jump-dialog h2{font-size:20px;margin:0}
+  .jump-head,.check-progress{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .jump-head{margin-bottom:16px}
+  #close-jump{font-size:24px;background:transparent;min-width:44px}
+  #jump-dialog button,#transfer-reset,#jump-year,.checklist label{min-height:44px}
+  #jump-year{width:88px;padding:6px;margin-inline:8px;text-align:center;background:var(--soft);color:inherit;border:1px solid var(--rule);border-radius:10px}
+  #year-range,.check-progress{color:var(--muted);font-size:13px}
+  .jump-months {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 20px}
+  .jump-months button,#transfer-reset{padding:6px 8px;border-radius:10px;background:transparent;color:var(--ink)}
+  .jump-months button:hover {background:var(--soft)}
+  .jump-months [aria-pressed=true],.jump-months [aria-pressed=true]:hover,#jump-dialog .jump-confirm {background:var(--accent);color:var(--on)}
+  .jump-confirm{width:100%;border-radius:12px}
+  @media(max-width:420px){.bar{gap:6px}.bar strong{font-size:18px}.tools button{padding:4px}.jump-months button{padding:0 4px}}
+  @media(prefers-reduced-motion:no-preference){#jump-dialog[open]{animation:month-open 180ms ease-out}@keyframes month-open{from{opacity:.6;translate:0 6px;scale:.985}}}
 </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
@@ -234,7 +254,17 @@ SOFTWARE.
       <div class="foot"><span>香港 · UTC+08:00</span><button type="button" class="copy" id="copy-date"><svg aria-hidden="true" focusable="false" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg> 复制日期</button></div>
     </div>
     <section class="calendar" id="month-view" aria-label="月历">
-      <div class="bar"><strong id="month-name" aria-live="polite"></strong>
+      <div class="bar"><strong><button type="button" id="month-name" aria-haspopup="dialog" aria-controls="jump-dialog" title="跳到指定年月"></button></strong>
+        <dialog id="jump-dialog" aria-labelledby="jump-label">
+          <form id="jump-form">
+            <div class="jump-head"><h2 id="jump-label">跳到指定年月</h2><button type="button" id="close-jump" aria-label="关闭">×</button></div>
+            <label for="jump-year">年份</label>
+            <input id="jump-year" type="number" inputmode="numeric" min="1901" max="2100" required aria-describedby="year-range">
+            <small id="year-range">1901 至 2100 年</small>
+            <div class="jump-months" id="jump-months"></div>
+            <button type="submit" class="jump-confirm">查看月历</button>
+          </form>
+        </dialog>
         <div class="tools"><button id="today">今天</button><button id="back-month" aria-label="上个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button><button id="forward-month" aria-label="下个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button></div>
       </div>
       <div class="month-days" id="month-days" role="group" aria-labelledby="month-name" aria-describedby="keys"></div>
@@ -259,6 +289,7 @@ SOFTWARE.
     <p>记录保存在当前浏览器。请在新设备上核对完再删除原件。下方勾选只用来记进度。</p>
     <a class="backup-link" href="https://chumanic.com/library#backup-tools" target="_blank" rel="noopener noreferrer">打开备份与恢复（新标签页）</a>
     <div class="checklist">
+      <div class="check-progress"><span id="transfer-count" role="status"></span><button id="transfer-reset" type="button">清空勾选</button></div>
       <label><input type="checkbox" autocomplete="off">在旧设备导出整库资料，确认文件已下载</label>
       <label><input type="checkbox" autocomplete="off">在新设备选择整库备份，核对预览后确认恢复</label>
       <label><input type="checkbox" autocomplete="off">核对记录数量，打开最近一份报告检查内容</label>

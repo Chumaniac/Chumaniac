@@ -308,6 +308,9 @@
     #handover button{min-height:44px}
     #handover .action{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
     #handover .action:hover:not(:disabled){background:color-mix(in srgb,var(--accent),var(--ink) 18%)}
+    .review-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    #sheet-rows details{scroll-margin-block:96px}
+    @media(max-width:580px){.review-actions{width:100%;justify-content:space-between}.sheet-tools .review-actions #undo-sheet{margin:0}.review-actions button{min-height:44px}}
     .sheet-tools,.sheet-filters,.sheet-proof{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
     .sheet-tools{justify-content:space-between;margin:8px 0 16px}
     .sheet-filters button,#undo-sheet{border-color:transparent;padding:8px 12px;font-size:14px}
@@ -687,7 +690,10 @@ SOFTWARE.
             <button type="button" data-sheet="duplicate" aria-pressed="false">重复编号 <span></span></button>
             <button type="button" data-sheet="all" aria-pressed="false">全部 <span></span></button>
           </div>
-          <button type="button" id="undo-sheet" disabled>撤销上次修正</button>
+          <div class="review-actions">
+            <button type="button" id="undo-sheet" disabled>撤销上次修正</button>
+            <button type="button" id="next-issue" class="action" aria-keyshortcuts="F8" title="F8">下一条待核对</button>
+          </div>
         </div>
         <p id="sheet-status" role="status" tabindex="-1"></p>
         <div id="sheet-rows"></div>
@@ -1114,6 +1120,8 @@ SOFTWARE.
   function sheetEntry(row,rows){
     const details=document.createElement('details'),summary=document.createElement('summary');
     const {line,record:r,reason,status,related}=row;
+    details.dataset.line=String(line);
+    summary.addEventListener('click',()=>{reviewLine=line;});
     const label=part('strong',r.requestId||'未填编号','sheet-label');
     label.append(part('small',r.at+' · '+r.species));
     const values=part('span',r.catchKg==null?'未填渔获量':r.catchKg+' 公斤','sheet-values');
@@ -1132,9 +1140,11 @@ SOFTWARE.
         const fix=part('button','按原单修正第 '+number+' 行','action');
         fix.type='button';
         fix.onclick=()=>{
+          if(corrections.includes(number))return;
           corrections.push(number);
+          reviewLine=number;
           renderSheet('已修正第 '+number+' 行。');
-          byId('sheet-status').focus();
+          if(!focusIssue())byId('sheet-status').focus();
         };
         proof.append(fix);
       }
@@ -1142,6 +1152,25 @@ SOFTWARE.
     }
     return details;
   }
+  let reviewLine=0;
+  function focusIssue(exact=false){
+    const entries=[...byId('sheet-rows').querySelectorAll('details')];
+    const pending=entries.filter(entry=>entry.querySelector('.sheet-issue'));
+    const next=exact?pending.find(entry=>Number(entry.dataset.line)===reviewLine)
+      :pending.find(entry=>Number(entry.dataset.line)>reviewLine)||pending[0];
+    if(!next)return false;
+    reviewLine=Number(next.dataset.line);
+    for(const entry of entries)entry.open=entry===next;
+    next.querySelector('summary').focus({preventScroll:true});
+    next.scrollIntoView({block:'nearest'});
+    return true;
+  }
+  byId('next-issue').onclick=()=>focusIssue();
+  byId('handover').addEventListener('keydown',event=>{
+    if(event.key!=='F8'||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
+    event.preventDefault();
+    if(!event.repeat)focusIssue();
+  });
   function renderSheet(message=''){
     const rows=auditSheet(slips,corrections);
     const pending=sheetSelection(rows,'pending');
@@ -1159,19 +1188,21 @@ SOFTWARE.
     byId('sheet-empty').hidden=visible.length>0;
     byId('sheet-empty').textContent=count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
     byId('undo-sheet').disabled=!corrections.length;
+    byId('next-issue').disabled=!visible.some(row=>row.reason);
     const download=byId('export-sheet');
     download.disabled=!visible.length;
     download.querySelector('span').textContent=sheetFilter==='all'?'下载登记表（CSV）':'下载清单（CSV）';
     download.onclick=()=>downloadCSV('marine-handover-'+sheetFilter+'.csv',sheetCSV(visible));
   }
   for(const button of sheetFilters)button.onclick=()=>{
-    sheetFilter=button.dataset.sheet;
+    reviewLine=0;sheetFilter=button.dataset.sheet;
     renderSheet();
   };
   byId('undo-sheet').onclick=()=>{
     if(!corrections.length)return;
-    renderSheet('已撤销第 '+corrections.pop()+' 行的修正。');
-    byId('sheet-status').focus();
+    reviewLine=corrections.pop();
+    renderSheet('已撤销第 '+reviewLine+' 行的修正。');
+    if(!focusIssue(true))byId('sheet-status').focus();
   };
 
   const workspaces=['overview','review','trace','handover'];

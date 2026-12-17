@@ -24,6 +24,7 @@ function field(parent, text, value, min, max) {
   return input;
 }
 const addStep = document.querySelector('#insert-step');
+const moveTarget = document.querySelector('#move-step');
 const copyStep = document.querySelector('#copy-step');
 const copyState = document.querySelector('#copy-state');
 const steps = [];
@@ -136,6 +137,11 @@ function addRow(step) {
   steps.push({row,title,level,time,remove,jump});
 }
 function updateRows() {
+  if (moveTarget.options.length !== steps.length + 1) {
+    moveTarget.replaceChildren(new Option('移动到…', ''), ...steps.map((_, i) => new Option('第 ' + (i+1) + ' 步', String(i))));
+  }
+  moveTarget.disabled = steps.length < 2;
+  moveTarget.value = '';
   jumpSteps.replaceChildren(...steps.map(step => step.jump));
   steps.forEach(({title,remove},index) => {
     title.textContent = '步骤 ' + (index + 1);
@@ -203,7 +209,34 @@ function restore(from, to) {
 undoButton.onclick = () => restore(undo, redo);
 redoButton.onclick = () => restore(redo, undo);
 form.addEventListener('input', () => { copyState.textContent = ''; });
+function reorderStep(destination) {
+  if (destination === selected || !steps[destination] || !form.reportValidity()) return false;
+  recordEdit();
+  const from = selected;
+  const [step] = steps.splice(from, 1);
+  steps.splice(destination, 0, step);
+  if (from < destination) steps[destination-1].row.after(step.row);
+  else steps[destination+1].row.before(step.row);
+  selected = destination;
+  updateRows();
+  editorDirty = true;
+  refresh(true);
+  selectStep(destination);
+  copyState.textContent = '第 ' + (from+1) + ' 步已移到第 ' + (destination+1) + ' 步，可撤销';
+  return true;
+}
+moveTarget.onchange = () => {
+  if (moveTarget.value !== '') reorderStep(Number(moveTarget.value));
+  moveTarget.value = '';
+};
 list.addEventListener('keydown', event => {
+  if (event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.isComposing &&
+      (event.key === 'ArrowUp' || event.key === 'ArrowDown') && event.target instanceof HTMLInputElement) {
+    event.preventDefault();
+    const field = event.target;
+    if (!event.repeat && reorderStep(selected + (event.key === 'ArrowUp' ? -1 : 1))) field.focus();
+    return;
+  }
   if (event.key !== 'Enter' || !event.shiftKey || event.altKey || event.ctrlKey || event.metaKey ||
       event.isComposing || !(event.target instanceof HTMLInputElement)) return;
   event.preventDefault();
@@ -478,7 +511,7 @@ function exportCurrent(convert, filename) {
 exportButton.onclick = () => exportCurrent(androidWaveform, 'android-waveform.json');
 appleButton.onclick = () => exportCurrent(appleHapticPattern, 'haptic-pattern.ahap');
 form.addEventListener('input', event => {
-  if (event.target === selector) return;
+  if (event.target === selector || event.target === moveTarget) return;
   if (beforeFocus) {
     recordEdit(beforeFocus);
     beforeFocus = null;

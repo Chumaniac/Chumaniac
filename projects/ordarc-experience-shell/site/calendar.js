@@ -181,3 +181,69 @@ function paintLandscape(){
   ctx.putImageData(grain,0,0);
 }
 new ResizeObserver(paintLandscape).observe(artwork);
+
+  const jump = document.getElementById('jump-dialog');
+  const jumpYear = document.getElementById('jump-year');
+  const monthOptions = document.getElementById('jump-months');
+  let jumpMonth;
+  function selectMonth(number) {
+    jumpMonth = number;
+    Array.from(monthOptions.children).forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(index + 1 === number));
+    });
+  }
+  for (let number = 1; number <= 12; number++) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.textContent = number + ' 月';
+    option.onclick = () => selectMonth(number);
+    monthOptions.append(option);
+  }
+  document.getElementById('month-name').onclick = () => {
+    const date = civil.value && civil.validity.valid ? civil.value : currentDate();
+    jumpYear.value = date.slice(0, 4);
+    selectMonth(Number(date.slice(5, 7)));
+    jump.showModal();
+    jumpYear.focus();
+    jumpYear.select();
+  };
+  document.getElementById('close-jump').onclick = () => jump.close();
+  document.getElementById('jump-form').onsubmit = event => {
+    event.preventDefault();
+    const base = civil.value && civil.validity.valid ? civil.value : currentDate();
+    const [y, m] = base.split('-').map(Number);
+    civil.value = monthShift(base, (jumpYear.valueAsNumber - y) * 12 + jumpMonth - m);
+    updateCalendar();
+    jump.close();
+    days.querySelector('[aria-pressed=true]')?.focus();
+  };
+
+  // Only checklist progress is stored here, never chart data or backup contents.
+  const transferKey = 'ordarc.transfer-checks.v1';
+  const checks = Array.from(document.querySelectorAll('.checklist input[type=checkbox]'));
+  const resetChecks = document.getElementById('transfer-reset');
+  function showChecks(temporary = false) {
+    const count = checks.filter(item => item.checked).length;
+    resetChecks.disabled = count === 0;
+    document.getElementById('transfer-count').textContent =
+      '已完成 ' + count + ' / ' + checks.length + (temporary ? ' · 仅本次有效' : ' · 仅本机');
+  }
+  function saveChecks() {
+    const bits = checks.map(item => Number(item.checked)).join('');
+    try {
+      if (bits.includes('1')) localStorage.setItem(transferKey, bits);
+      else localStorage.removeItem(transferKey);
+      showChecks();
+    } catch { showChecks(true); }
+  }
+  try {
+    const saved = localStorage.getItem(transferKey) || '';
+    if (/^[01]{3}$/.test(saved)) checks.forEach((item, i) => { item.checked = saved[i] === '1'; });
+    showChecks();
+  } catch { showChecks(true); }
+  checks.forEach(item => item.addEventListener('change', saveChecks));
+  resetChecks.onclick = () => {
+    checks.forEach(item => { item.checked = false; });
+    saveChecks();
+    checks[0].focus();
+  };

@@ -23,8 +23,7 @@ export function detectLanguage(text){const zh=/[\u3400-\u9fff]/.test(text);const
 export function analyzeInput(text){const length=codePointLength(text);if(!text.trim())throw Error('请先输入作文正文。');if(length>15000)throw Error('正文超过 15,000 字符，请缩短后再评阅。');return {length,paragraphs:text.split(/\n\s*\n/).filter(p=>p.trim()).length,language:detectLanguage(text)};}
 
 // Split at sentence boundaries without losing spaces or textarea offsets. Keep
-// at most 400 x 400 alignment cells. Very dense punctuation falls back to one
-// passage, with matching text trimmed from both ends of the highlight.
+// at most 400 x 400 alignment cells. Longer passages use a 32-sentence lookahead.
 export function revisionChanges(original, revision) {
   const split = text => text.match(/[^。！？.!?\n]*[。！？.!?\n]+|[^。！？.!?\n]+$/gu) || [];
   const a=split(original), b=split(revision);
@@ -38,12 +37,36 @@ export function revisionChanges(original, revision) {
       start:start+prefix.length,end:end-suffix.length};
   }
   if(original===revision)return [];
-  if(a.length>400 || b.length>400)return [passage(original,revision,0,original.length)];
-  const lengths=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
-  for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)
-    lengths[i][j]=a[i]===b[j]?lengths[i+1][j+1]+1:Math.max(lengths[i+1][j],lengths[i][j+1]);
-  const changes=[];
+  // Skip unchanged sentences before allocating the alignment table. For long drafts
+  // use a bounded search in both directions and anchor the common tail separately.
   let i=0,j=0,offset=0;
+  while(i<a.length && a[i]===b[j]){offset+=a[i++].length;j++;}
+  while(a.length>i && b.length>j && a.at(-1)===b.at(-1)){a.pop();b.pop();}
+  const changes=[];
+  if(a.length-i>400 || b.length-j>400){
+    while(i<a.length && j<b.length){
+      if(a[i]===b[j]){offset+=a[i++].length;j++;continue;}
+      let takeA=1,takeB=1;
+      for(let step=1;step<=32;step++){
+        if(a[i+step]===b[j+step])break;
+        if(a[i]===b[j+step]){takeA=0;takeB=step;break;}
+        if(b[j]===a[i+step]){takeA=step;takeB=0;break;}
+      }
+      const from=a.slice(i,i+takeA).join(''),to=b.slice(j,j+takeB).join('');
+      changes.push(passage(from,to,offset,offset+from.length));
+      i+=takeA;j+=takeB;offset+=from.length;
+    }
+    if(i<a.length || j<b.length){
+      const rest=a.slice(i).join('');
+      changes.push(passage(rest,b.slice(j).join(''),offset,offset+rest.length));
+    }
+    return changes;
+  }
+  a.splice(0,i);b.splice(0,j);
+  const lengths=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
+  for(let x=a.length-1;x>=0;x--)for(let y=b.length-1;y>=0;y--)
+    lengths[x][y]=a[x]===b[y]?lengths[x+1][y+1]+1:Math.max(lengths[x+1][y],lengths[x][y+1]);
+  i=0;j=0;
   while(i<a.length || j<b.length) {
     if(a[i]===b[j]){offset+=a[i++].length;j++;continue;}
     const first=i, second=j, start=offset;

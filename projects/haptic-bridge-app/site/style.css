@@ -438,3 +438,5 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
  body :is(button, [role=button], #copy-step,#insert-step,#export-library) {transition:none}
  body :is(button, [role=button], #copy-step,#insert-step,#export-library):not(:disabled,[aria-disabled=true]):active {scale:1}
 }
+#main #move-step{color-scheme:dark;background:var(--arrow-hover);color:inherit;border:1px solid currentColor;width:auto;max-width:100%;min-height:40px;border-radius:10px;font:inherit;font-size:14px;padding:6px 12px}
+@media(max-width:680px){#main #move-step{min-height:44px}.step-copy-tools{gap:8px}}

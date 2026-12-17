@@ -380,6 +380,8 @@ const revision=$('revision'), secondDraft=$('revision-text');
 let differences=[], position=0;
 function clearChanges(message=''){
   $('change-picker').replaceChildren();$('change-picker').hidden=true;
+  $('jump-control').hidden=true;
+  $('jump-change').value='';
   differences=[];
   position=0;
   $('revision-result').textContent=message;
@@ -404,6 +406,7 @@ function showChange(index){
   if(!change)return;
   position=index;
   $('change-picker').value=String(index);
+  $('jump-change').value=String(index+1);
   $('revision-result').textContent='第 '+(position+1)+' 处改动，共 '+differences.length+' 处';
   for(const id of ['revision-back','revision-forward','passages','find-sentence'])$(id).hidden=false;
   $('revision-back').disabled=index===0;
@@ -424,16 +427,32 @@ function compareDrafts(){
   differences=revisionChanges(original,text);
   if(!differences.length)return clearChanges('两稿文字相同。');
   const picker=$('change-picker');
-  picker.replaceChildren(...differences.map(({from,to},index)=>{
+  const longList=differences.length>80;
+  $('jump-control').hidden=!longList;
+  $('jump-change').max=String(differences.length);
+  picker.replaceChildren(...(longList?[]:differences).map(({from,to},index)=>{
     const label=!from?'新增':!to?'删去':'改写';
     const preview=Array.from((to||from).trim()).slice(0,20).join('');
     const option=el('option',(index+1)+' · '+label+' '+(preview||'空白字符'));
     option.value=String(index);return option;
   }));
-  picker.hidden=differences.length<2;
+  picker.hidden=longList||differences.length<2;
   showChange(0);
 }
 $('run-comparison').onclick=compareDrafts;
+$('go-change').onclick=()=>{
+  const field=$('jump-change'), n=field.valueAsNumber;
+  if(!Number.isInteger(n)||n<1||n>differences.length){
+    $('revision-result').textContent='请输入 1 到 '+differences.length+' 之间的整数';
+    field.focus();field.select();return;
+  }
+  showChange(n-1);
+};
+revision.addEventListener('keydown',event=>{
+  if(event.isComposing||!differences.length||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(event.key==='Enter'&&event.target===$('jump-change')){event.preventDefault();$('go-change').click();}
+  if(event.key==='F7'){event.preventDefault();showChange(position+(event.shiftKey?-1:1));}
+});
 $('revision-example').onclick=()=>{
   if(secondDraft.value&&!window.confirm('用示例替换对照框中的修改稿？'))return;
   secondDraft.value=samples.zh.text.replace('叶尖已经发黄','叶尖卷成了淡黄的小钩子').replace('过了几天，叶子又抬起了头','星期一早读时，最底下那片叶子碰到了我的手背');

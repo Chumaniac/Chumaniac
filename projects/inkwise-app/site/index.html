@@ -87,8 +87,9 @@ SOFTWARE.
             <button type="button" class="button secondary" id="clear-revision">清空修改稿</button>
           </div>
           <div class="revision-actions"><strong id="revision-result" role="status"></strong>
+            <div id="jump-control" hidden>跳至第 <input id="jump-change" type="number" inputmode="numeric" min="1" step="1" aria-label="改动序号"> 处 <button type="button" id="go-change" class="button secondary">前往</button></div>
             <select id="change-picker" aria-label="跳到指定改动" hidden></select>
-            <button class="button secondary" id="revision-back" hidden>上一处</button><button class="button secondary" id="revision-forward" hidden>下一处</button>
+            <button class="button secondary" id="revision-back" aria-keyshortcuts="Shift+F7" title="Shift + F7" hidden>上一处</button><button class="button secondary" id="revision-forward" aria-keyshortcuts="F7" title="F7" hidden>下一处</button>
           </div>
           <div id="passages" hidden>
             <section><h3>原文</h3><p id="first-draft"></p></section>
