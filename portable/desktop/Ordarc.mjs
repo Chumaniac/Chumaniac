@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-export async function exercise(page, { capture }) {
+export async function exercise(page, { capture, source }) {
   const civil = page.locator('#civil');
   for (const [day, lunar] of [['2023-03-22', '闰二月初一'], ['2024-02-10', '正月初一']]) {
     await page.locator('[data-date="' + day + '"]').click();
@@ -19,6 +19,20 @@ export async function exercise(page, { capture }) {
   assert.equal(await civil.inputValue(), '2023-03-01');
   await page.locator('[data-civil="2023-03-22"]').click();
   assert.equal(await page.locator('#lunar').innerText(), '闰二月初一');
+  if (source === 'candidate') {
+    await civil.fill('2024-02-28');
+    await page.locator('#pin-day').click();
+    await civil.fill('2024-03-11');
+    assert.match(await page.locator('#day-distance').innerText(), /晚 12 天/);
+    await page.locator('#go-start').click();
+    assert.equal(await civil.inputValue(), '2024-02-28');
+    await civil.fill('2024-02-10');
+    assert.match(await page.locator('#day-distance').innerText(), /早 18 天/);
+    assert.equal(await page.locator('.between').count(), 17);
+    await capture('interval');
+    await page.locator('#pin-day').click();
+    assert.equal(await page.locator('.between').count(), 0);
+  }
   await capture('calendar');
   const checks = page.locator('.checklist input');
   assert.equal(await checks.count(), 3);
