@@ -11,9 +11,9 @@
   <script>try{const saved=localStorage.getItem('marine.showcase.theme');if(saved==='dark'||saved==='light')document.documentElement.dataset.theme=saved;}catch{}</script>
   <style>
     /* Every colour is a token. Dark values follow the system unless the reader picks an appearance. */
-    :root{color-scheme:light;--font:"Inter Variable","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--r-sm:6px;--r-md:8px;--paper:#f3f5f1;--surface:#ffffff;--surface-2:#f5f8f7;--ink:#172f39;--muted:#526a73;--accent:#006b67;--on-accent:#ffffff;--line:#d9e2e1;--control-line:#bccdcc;--hover:#e5efeb;--focus:#d98642;--ok-bg:#e8f2eb;--ok-line:#bdd9cb;--warn-bg:#fcf1df;--warn-line:#e4c99d;--warn-ink:#805121;--off-bg:#e9edf1;--off-line:#bdcbd4;--good-bg:#e3f1e9;--good-ink:#215c45;--trace-line:#d7e5de;--trace-dot:#94ada4;--chart-grid:#e2e9e6;--chart-zone:#faf5ed;--chart-band:#f5dec1;--chart-start:#99aaa6;--chart-history:#087f78;--chart-forecast:#b76529;--map-bg:#eef5f2;--map-grid:#d3e1dd;--map-land:#d4dfd3;--map-current:#b5cecb;--map-gap:#ffffff;--ramp-1:#087f78;--ramp-2:#4e9d94;--ramp-3:#84bcb0;--ramp-4:#a6cdbd;--ramp-5:#bad9c6;--ramp-6:#d1e2d6;--ramp-ink:#173f3b;--ramp-ink-strong:#ffffff}
-    @media screen and (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#0f1416;--surface:#161c1f;--surface-2:#1b2326;--ink:#e4eaea;--muted:#9aaeb2;--accent:#5fc4ba;--on-accent:#0f1416;--line:#263136;--control-line:#36454b;--hover:#202a2e;--focus:#e8a05c;--ok-bg:#14251f;--ok-line:#274a3c;--warn-bg:#2a2013;--warn-line:#5c4721;--warn-ink:#e7bb7c;--off-bg:#1b2227;--off-line:#37444d;--good-bg:#173026;--good-ink:#8fd4b1;--trace-line:#2a3a37;--trace-dot:#566f6a;--chart-grid:#242f33;--chart-zone:#221d14;--chart-band:#4c3b22;--chart-start:#5a6c6f;--chart-history:#45b8ad;--chart-forecast:#e0914f;--map-bg:#121a1c;--map-grid:#1f2a2d;--map-land:#1d2924;--map-current:#2b3f40;--map-gap:#121a1c;}}
-    @media screen{:root[data-theme=dark]{color-scheme:dark;--paper:#0f1416;--surface:#161c1f;--surface-2:#1b2326;--ink:#e4eaea;--muted:#9aaeb2;--accent:#5fc4ba;--on-accent:#0f1416;--line:#263136;--control-line:#36454b;--hover:#202a2e;--focus:#e8a05c;--ok-bg:#14251f;--ok-line:#274a3c;--warn-bg:#2a2013;--warn-line:#5c4721;--warn-ink:#e7bb7c;--off-bg:#1b2227;--off-line:#37444d;--good-bg:#173026;--good-ink:#8fd4b1;--trace-line:#2a3a37;--trace-dot:#566f6a;--chart-grid:#242f33;--chart-zone:#221d14;--chart-band:#4c3b22;--chart-start:#5a6c6f;--chart-history:#45b8ad;--chart-forecast:#e0914f;--map-bg:#121a1c;--map-grid:#1f2a2d;--map-land:#1d2924;--map-current:#2b3f40;--map-gap:#121a1c;}}
+    :root{color-scheme:light;--font:"Inter Variable","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--r-sm:6px;--r-md:8px;--paper:#f3f5f1;--surface:#ffffff;--surface-2:#f5f8f7;--ink:#172f39;--muted:#526a73;--accent:#006b67;--on-accent:#ffffff;--line:#d9e2e1;--control-line:#bccdcc;--hover:#e5efeb;--focus:#d98642;--ok-bg:#e8f2eb;--ok-line:#bdd9cb;--warn-bg:#fcf1df;--warn-line:#e4c99d;--warn-ink:#805121;--off-bg:#e9edf1;--off-line:#bdcbd4;--good-bg:#e3f1e9;--good-ink:#215c45;--trace-line:#d7e5de;--trace-dot:#94ada4;--chart-grid:#e2e9e6;--chart-zone:#faf5ed;--chart-band:#f5dec1;--chart-start:#99aaa6;--chart-history:#087f78;--chart-forecast:#b76529;--map-bg:#eef5f2;--map-grid:#d3e1dd;--map-land:#d4dfd3;--map-current:#b5cecb;--map-gap:#ffffff;--ramp-1:#087f78;--ramp-2:#4e9d94;--ramp-3:#84bcb0;--ramp-4:#a6cdbd;--ramp-5:#bad9c6;--ramp-6:#d1e2d6;--ramp-ink:#173f3b;--ramp-ink-strong:#ffffff;--chart-water:#23546a;--site-backdrop:#123e4be8;--site-border:#fff9;--site-active:#fff7d9;--site-text:#153e45;--site-halo:#173e4280;--legend-surface:#fafbf5ed;--legend-text:#173f40;--panel-shadow:#203a4008}
+    @media screen and (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#0f1416;--surface:#161c1f;--surface-2:#1b2326;--ink:#e4eaea;--muted:#9aaeb2;--accent:#5fc4ba;--on-accent:#0f1416;--line:#263136;--control-line:#36454b;--hover:#202a2e;--focus:#e8a05c;--ok-bg:#14251f;--ok-line:#274a3c;--warn-bg:#2a2013;--warn-line:#5c4721;--warn-ink:#e7bb7c;--off-bg:#1b2227;--off-line:#37444d;--good-bg:#173026;--good-ink:#8fd4b1;--trace-line:#2a3a37;--trace-dot:#566f6a;--chart-grid:#242f33;--chart-zone:#221d14;--chart-band:#4c3b22;--chart-start:#5a6c6f;--chart-history:#45b8ad;--chart-forecast:#e0914f;--map-bg:#121a1c;--map-grid:#1f2a2d;--map-land:#1d2924;--map-current:#2b3f40;--map-gap:#121a1c;--chart-water:#23546a;--site-backdrop:#123e4be8;--site-border:#fff9;--site-active:#fff7d9;--site-text:#153e45;--site-halo:#173e4280;--legend-surface:#142e35f5;--legend-text:#e5f3f3;--panel-shadow:#00000026}}
+    @media screen{:root[data-theme=dark]{color-scheme:dark;--paper:#0f1416;--surface:#161c1f;--surface-2:#1b2326;--ink:#e4eaea;--muted:#9aaeb2;--accent:#5fc4ba;--on-accent:#0f1416;--line:#263136;--control-line:#36454b;--hover:#202a2e;--focus:#e8a05c;--ok-bg:#14251f;--ok-line:#274a3c;--warn-bg:#2a2013;--warn-line:#5c4721;--warn-ink:#e7bb7c;--off-bg:#1b2227;--off-line:#37444d;--good-bg:#173026;--good-ink:#8fd4b1;--trace-line:#2a3a37;--trace-dot:#566f6a;--chart-grid:#242f33;--chart-zone:#221d14;--chart-band:#4c3b22;--chart-start:#5a6c6f;--chart-history:#45b8ad;--chart-forecast:#e0914f;--map-bg:#121a1c;--map-grid:#1f2a2d;--map-land:#1d2924;--map-current:#2b3f40;--map-gap:#121a1c;--chart-water:#23546a;--site-backdrop:#123e4be8;--site-border:#fff9;--site-active:#fff7d9;--site-text:#153e45;--site-halo:#173e4280;--legend-surface:#142e35f5;--legend-text:#e5f3f3;--panel-shadow:#00000026}}
 
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
@@ -458,19 +458,19 @@
     #overview .panel .compare-shoals button strong {font-weight:600;font-size:16px}
     #main #trend {cursor:crosshair;touch-action:pan-y}
     #overview .panel .chart-wrap,#overview .panel .panel-body,#overview .panel .plot-switch {padding-inline:0}
-    #main .sea-map {isolation:isolate;position:relative;height:clamp(480px,62vh,700px);background:#23546a url(./sea.webp) center/100% 100% no-repeat;border-radius:16px;margin:8px 0 18px}
-    #main .site {position:absolute;translate:-50% -50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;border-radius:50%;width:60px;height:60px;padding:0;background:#123e4be8;color:white;box-shadow:0 0 0 1px #fff9;border:0;line-height:1.25}
+    #main .sea-map {isolation:isolate;position:relative;height:clamp(480px,62vh,700px);background:var(--chart-water) url(./sea.webp) center/100% 100% no-repeat;border-radius:16px;margin:8px 0 18px}
+    #main .site {position:absolute;translate:-50% -50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;border-radius:50%;width:60px;height:60px;padding:0;background:var(--site-backdrop);color:white;box-shadow:0 0 0 1px var(--site-border);border:0;line-height:1.25}
     #main .site strong{font-size:13px;font-weight:500}
-    #main .site[aria-pressed=true]{background:#fff7d9;color:#153e45;box-shadow:0 0 0 3px #173e4280,0 0 0 5px white}
+    #main .site[aria-pressed=true]{background:var(--site-active);color:var(--site-text);box-shadow:0 0 0 3px var(--site-halo),0 0 0 5px white}
     #main .site:focus-visible{outline:3px solid white;outline-offset:7px}
     #main .site:hover{scale:1.06}
     .site[data-area=A]{left:46%;top:31%}.site[data-area=B]{left:79%;top:23%}.site[data-area=C]{left:81%;top:51%}
     .site[data-area=D]{left:24%;top:63%}.site[data-area=E]{left:55%;top:55%}.site[data-area=F]{left:68%;top:72%}
-    .sea-map .chart-key,.sea-map #area-detail{position:absolute;background:#fafbf5ed;color:#173f40;padding:10px 14px;left:20px;border-radius:9px;font-size:14px;margin:0}
+    .sea-map .chart-key,.sea-map #area-detail{position:absolute;background:var(--legend-surface);color:var(--legend-text);padding:10px 14px;left:20px;border-radius:9px;font-size:14px;margin:0}
     .sea-map .chart-key{top:18px;font-size:13px}
     .sea-map #area-detail{bottom:20px;right:20px;padding:18px;font-weight:600;text-align:center}
     #overview .metrics{margin:28px 0 12px}
-    #main :is(#review,#handover,#trace) {border-radius:16px;border:0;box-shadow:0 3px 18px #203a4008}
+    #main :is(#review,#handover,#trace) {border-radius:16px;border:0;box-shadow:0 3px 18px var(--panel-shadow)}
     #main :is(#review,#handover,#trace) :is(button,select,input:not([type=checkbox])) {min-height:44px;border-radius:12px}
     #main :is(button,#review-link):not(.site){font-weight:600;border-radius:12px;min-height:40px}
     #main #review-link {background:var(--ink);color:var(--paper);min-height:44px}
@@ -481,6 +481,42 @@
       #main .hero h1{font-size:24px}#main #overview .compare-shoals button{padding:8px}
       #main .controls{gap:6px}#main .hero{flex-wrap:wrap}body #main{padding-inline:16px}
     }
+
+/* Press feedback stays local to the control. No permanent animation layers. */
+@media (hover:hover) {
+ body :is(#pin-reading,#export-trend,[aria-pressed=true]):not(:disabled,[aria-disabled=true]):hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 4px rgb(0 0 0 / .12);
+ }
+}
+body :is(#pin-reading,#export-trend,[aria-pressed=true]):not(:disabled,[aria-disabled=true]):active {
+ box-shadow: inset 0 1px 3px rgb(0 0 0 / .2);
+}
+body :is(button,[role=button],a):focus-visible {outline-offset:3px}
+body :is(button,[role=button])[aria-busy=true] {cursor:progress}
+@media (prefers-reduced-motion:no-preference) {
+ body :is(button, [role=button], #pin-reading,#export-trend,[aria-pressed=true]) {
+  transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 180ms, opacity 160ms, scale 200ms cubic-bezier(.2,.85,.32,1.2);
+ }
+ body :is(button, [role=button], #pin-reading,#export-trend,[aria-pressed=true]):not(:disabled,[aria-disabled=true]):active {
+  scale:.98; transition-duration:75ms;
+ }
+ @keyframes reveal-surface {from{opacity:.5;translate:0 5px}}
+ body :is([data-showcase],.trace-list li.done:last-child):not([hidden]) {animation:reveal-surface 200ms cubic-bezier(.18,.78,.25,1)}
+}
+@media (prefers-reduced-motion:reduce) {
+ body :is(button, [role=button], #pin-reading,#export-trend,[aria-pressed=true]) {transition:none}
+ body :is(button, [role=button], #pin-reading,#export-trend,[aria-pressed=true]):not(:disabled,[aria-disabled=true]):active {scale:1}
+}
+
+    .reading-mode{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 0;color:var(--muted);font-size:13px}
+    #pin-reading{flex:none;min-inline-size:96px;min-block-size:40px;font-size:14px}
+    #pin-reading[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    @media(pointer:coarse){#pin-reading{min-block-size:44px}}
+    @media(prefers-reduced-motion:no-preference){
+      .c-cursor{transition:transform 80ms ease-out}
+      .c-marker{transition:cx 80ms ease-out,cy 80ms ease-out}
+    }
+    @media print{.reading-mode{display:none}}
     </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
@@ -565,6 +601,10 @@ SOFTWARE.
           <button type="button" data-fish="2" aria-pressed="false"><span>鱼种 C</span><strong></strong><small></small></button>
         </div>
         <div class="plot-switch"><button id="compare-history" aria-pressed="false" type="button"><svg aria-hidden="true" focusable="false" class="lucide lucide-chart-no-axes-combined" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16v5" /><path d="M16 14.639V21" /><path d="M20 10.656V21" /><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /><path d="M4 18.463V21" /><path d="M8 14.656V21" /></svg>对照三种鱼的历史曲线</button></div>
+        <div class="reading-mode">
+          <span id="reading-state" role="status">移动光标或轻触曲线查看数值</span>
+          <button type="button" id="pin-reading" aria-pressed="false" aria-controls="trend inspect">固定时间</button>
+        </div>
         <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="每小时渔获量的历史与预测曲线" aria-describedby="observation-summary"></svg></div>
         <div class="legend" id="trend-legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
         <div class="inspect"><label for="inspect">选择时间</label><div class="time-controls"><button id="earlier" type="button" aria-label="前 15 分钟">←</button><input id="inspect" type="range" min="0" max="10" step="1" value="6"><button id="later" type="button" aria-label="后 15 分钟">→</button></div></div>
@@ -580,7 +620,7 @@ SOFTWARE.
         <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
         <div class="sea-map" role="group" aria-label="模拟海区轨迹分布，位置仅作示意">
           <span class="chart-key">示意海区　·　轨迹数</span>
-          <button class="site" data-area="A" aria-pressed="false"><span>A</span><strong></strong></button>
+          <button class="site" data-area="A" aria-pressed="true"><span>A</span><strong></strong></button>
           <button class="site" data-area="B" aria-pressed="false"><span>B</span><strong></strong></button>
           <button class="site" data-area="C" aria-pressed="false"><span>C</span><strong></strong></button>
           <button class="site" data-area="D" aria-pressed="false"><span>D</span><strong></strong></button>
@@ -787,7 +827,7 @@ SOFTWARE.
     }
     byId('earlier').disabled=index===0;
     byId('later').disabled=index===currentRows.length-1;
-    byId('trend-cursor').setAttribute('x1',x(index));byId('trend-cursor').setAttribute('x2',x(index));
+    byId('trend-cursor').style.transform='translateX('+x(index)+'px)';
     byId('trend-marker').setAttribute('cx',x(index));byId('trend-marker').setAttribute('cy',y(value));
   }
   const fishButtons=document.querySelectorAll('[data-fish]');
@@ -818,12 +858,26 @@ SOFTWARE.
     const step=Math.max(0,Math.min(currentRows.length-1,Math.round((position-left)/(right-left)*(currentRows.length-1))));
     if(Number(byId('inspect').value)!==step){byId('inspect').value=String(step);renderInspect();}
   }
-  byId('trend').addEventListener('click',inspectPoint);
-  byId('trend').addEventListener('pointermove',e=>{
-    if(e.pointerType==='mouse'||e.buttons)inspectPoint(e);
+  const chart=byId('trend'),pin=byId('pin-reading');
+  function pinTime(on){
+    pin.setAttribute('aria-pressed',String(on));
+    pin.textContent=on?'解除固定':'固定时间';
+    byId('reading-state').textContent=on?'时间已固定，可切换鱼种对比':'移动光标或轻触曲线查看数值';
+  }
+  pin.onclick=()=>pinTime(pin.getAttribute('aria-pressed')!=='true');
+  chart.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    chart.setPointerCapture(event.pointerId);
+    inspectPoint(event);
+  });
+  chart.addEventListener('pointermove',event=>{
+    if(!event.isPrimary)return;
+    if(chart.hasPointerCapture(event.pointerId)||
+       (event.pointerType==='mouse'&&pin.getAttribute('aria-pressed')!=='true'))inspectPoint(event);
   });
   // Each area takes a fixed share of the selected species' count; choosing one changes no data.
-  const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};let area='A';
+  const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};
+  let area=document.querySelector('[data-area][aria-pressed="true"]').dataset.area;
   const areaRows=Object.keys(areaShare).map(name=>{
     const button=document.createElement('button');
     button.type='button';

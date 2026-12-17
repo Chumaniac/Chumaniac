@@ -541,7 +541,7 @@ body :is(button,summary):focus-visible{outline-color:var(--focus)}
 #marked-paper:not([hidden])~#essay:not(:focus) {position:absolute;inset:0;z-index:-1;opacity:0;height:100%}
 #paper-panel #essay{padding:12px 4%;font-size:19px;line-height:2}
 #marked-paper .ink-mark {display:inline;text-align:inherit;white-space:normal;font:inherit;letter-spacing:inherit;min-height:0;max-width:100%;color:inherit;border:none;border-bottom:1.5px solid var(--ink-color);border-radius:0;background:none;padding:0;cursor:pointer;--ink-color:var(--brand)}
-#marked-paper .ink-mark.strength{--ink-color:#698870}
+#marked-paper .ink-mark.strength{--ink-color:var(--success)}
 #marked-paper .ink-mark:is([aria-expanded=true],:hover){background:color-mix(in srgb,var(--ink-color) 15%,transparent)}
 .ink-mark sup{font:italic 14px Georgia;color:var(--ink-color);margin-inline:3px}
 .margin-comment:not([hidden]) {display:block;font:16px/1.9 var(--font-sans);text-align:left;border-radius:6px;background:var(--surface-muted);margin:14px 0;padding:16px}
@@ -572,4 +572,39 @@ body :is(button,summary):focus-visible{outline-color:var(--focus)}
   #work-view .review-stage-nav{position:sticky;inset:0 0 auto;z-index:3;padding:6px 0;margin-bottom:10px;border:0;background:var(--surface-app)}
   #work-view .review-stage-nav button {min-height:42px;border:0;border-radius:10px}
   #work-view .review-stage-nav button[aria-pressed=true]{background:var(--surface-card);box-shadow:0 1px 3px rgb(24 22 18 / .09)}
+}
+
+/* Press feedback stays local to the control. No permanent animation layers. */
+@media (hover:hover) {
+ body :is(.button.primary,#mark-prev,#mark-next,.button.secondary):not(:disabled,[aria-disabled=true]):hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 4px rgb(0 0 0 / .12);
+ }
+}
+body :is(.button.primary,#mark-prev,#mark-next,.button.secondary):not(:disabled,[aria-disabled=true]):active {
+ box-shadow: inset 0 1px 3px rgb(0 0 0 / .2);
+}
+body :is(button,[role=button],a):focus-visible {outline-offset:3px}
+body :is(button,[role=button])[aria-busy=true] {cursor:progress}
+@media (prefers-reduced-motion:no-preference) {
+ body :is(button, [role=button], .button.primary,#mark-prev,#mark-next,.button.secondary) {
+  transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 180ms, opacity 160ms, scale 200ms cubic-bezier(.2,.85,.32,1.2);
+ }
+ body :is(button, [role=button], .button.primary,#mark-prev,#mark-next,.button.secondary):not(:disabled,[aria-disabled=true]):active {
+  scale:.98; transition-duration:75ms;
+ }
+ @keyframes reveal-surface {from{opacity:.5;translate:0 5px}}
+ body :is(.margin-comment,dialog[open],#mark-tools,.teacher[open],#review-preview):not([hidden]) {animation:reveal-surface 200ms cubic-bezier(.18,.78,.25,1)}
+}
+@media (prefers-reduced-motion:reduce) {
+ body :is(button, [role=button], .button.primary,#mark-prev,#mark-next,.button.secondary) {transition:none}
+ body :is(button, [role=button], .button.primary,#mark-prev,#mark-next,.button.secondary):not(:disabled,[aria-disabled=true]):active {scale:1}
+}
+
+#mark-tools:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 6% 0;padding:6px 8px 6px 16px;background:var(--surface-muted);border-radius:14px}
+#mark-tools #mark-place {margin-right:auto;font-size:13px;font-variant-numeric:tabular-nums}
+#mark-tools button {padding:6px 12px;min-height:38px;border:0;border-radius:10px}
+#marked-paper .ink-mark[aria-expanded=true] {box-shadow:inset 0 -2px var(--ink-color)}
+@media(max-width:560px){
+ #mark-tools:not([hidden]){margin:8px 4px;gap:4px;padding:4px 4px 4px 8px}
+ #mark-tools button{min-height:44px;padding-inline:8px;font-size:13px}
 }

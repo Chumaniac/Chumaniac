@@ -42,7 +42,49 @@ function continueReview(){
   editField(next===-1?'teacher-comment':'score-'+next);
 }
 $('edit-review').onclick=()=>report.mode==='manual-review'?continueReview():editField('score-0');
+let markIndex=-1;
+function openMark(index,focus=false){
+  const marks=$('marked-paper').querySelectorAll('.ink-mark');
+  const mark=marks[index];
+  if(!mark)return;
+  const collapse=index===markIndex;
+  if(markIndex>=0 && marks[markIndex]){
+    const old=marks[markIndex];
+    old.setAttribute('aria-expanded','false');
+    $(old.getAttribute('aria-controls')).hidden=true;
+  }
+  markIndex=collapse?-1:index;
+  $('mark-place').textContent=collapse?'共 '+marks.length+' 条批注':(index+1)+' / '+marks.length+' 条批注';
+  if(collapse)return;
+  const comment=$(mark.getAttribute('aria-controls'));
+  mark.setAttribute('aria-expanded','true');
+  comment.hidden=false;
+  if(focus)mark.focus({preventScroll:true});
+  comment.scrollIntoView({block:'nearest'});
+}
+function stepMark(direction){
+  const count=$('marked-paper').querySelectorAll('.ink-mark').length;
+  if(!count)return;
+  const index=markIndex<0?(direction>0?0:count-1):(markIndex+direction+count)%count;
+  if(markIndex!==index)openMark(index,true);
+}
+$('mark-next').onclick=()=>stepMark(1);
+$('mark-prev').onclick=()=>stepMark(-1);
+$('return-marks').onclick=()=>{
+  if(!report || report.text!==$('essay').value)return;
+  showAnnotations();
+  $('marked-paper').querySelector('.ink-mark')?.focus();
+};
+document.addEventListener('keydown',event=>{
+  if(event.key!=='F8'||event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||
+    event.isComposing||event.repeat||$('mark-tools').hidden||!$('mark-tools').getClientRects().length||
+    document.querySelector('dialog[open]')||event.target.closest('input,textarea,select,[contenteditable]'))return;
+  event.preventDefault();stepMark(event.shiftKey?-1:1);
+});
 function editOriginal() {
+  markIndex=-1;
+  if(!$('marked-paper').hidden)$('return-marks').hidden=false;
+  $('mark-tools').hidden=true;
   $('marked-paper').hidden=true;
   $('edit-original').hidden=true;
   $('marked-paper').replaceChildren();
@@ -52,12 +94,13 @@ $('essay').addEventListener('focus',editOriginal);
 function showAnnotations() {
   const paper=$('marked-paper');
   editOriginal();
+  $('return-marks').hidden=true;
   if(!report || report.text!==$('essay').value || !report.feedback.length) return;
   const text=report.text;
   const items=report.feedback.map((note,i)=>({note,i,at:text.indexOf(note.quote)}))
     .filter(({note,at})=>note.quote&&at>=0&&text.indexOf(note.quote,at+1)===-1)
     .sort((a,b)=>a.at-b.at);
-  let end=0;
+  let end=0, count=0;
   for(const {note,i,at} of items){
     if(at<end)continue;
     const tag=el('button',note.quote,'ink-mark '+note.type);
@@ -69,24 +112,23 @@ function showAnnotations() {
     tag.setAttribute('aria-controls',comment.id);
     comment.append(el('strong',note.title),document.createTextNode(note.body));
     comment.hidden=true;
-    tag.onclick=()=>{
-      const open=comment.hidden;
-      for(const other of paper.querySelectorAll('.margin-comment'))other.hidden=true;
-      for(const other of paper.querySelectorAll('.ink-mark'))other.setAttribute('aria-expanded','false');
-      tag.setAttribute('aria-expanded',String(open));
-      comment.hidden=!open;
-      if(open)comment.scrollIntoView({block:'nearest'});
-    };
+    const position=count++;
+    tag.onclick=()=>openMark(position);
     paper.append(text.slice(end,at),tag,comment);
     end=at+note.quote.length;
   }
   if(!end)return;
   paper.append(text.slice(end));
   paper.hidden=false;
+  $('mark-tools').hidden=false;
+  $('mark-place').textContent='共 '+count+' 条批注';
+  $('mark-prev').hidden=count<2;
+  $('mark-next').hidden=count<2;
   $('edit-original').hidden=false;
 }
 function invalidate(){
   editOriginal();
+  $('return-marks').hidden=true;
   $('edit-review').hidden=true;
   $('save-demo-report').hidden=true;
   $('grade-label').textContent='开始评阅';

@@ -133,7 +133,41 @@ header .action {
   :is(button, [role=button], .button, .action) { transition: none; }
   :is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: 1; }
 }
-  </style>
+
+/* Press feedback stays local to the control. No permanent animation layers. */
+@media (hover:hover) {
+ body :is(#today,#copy-date,.bar button,.examples button):not(:disabled,[aria-disabled=true]):hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 4px rgb(0 0 0 / .12);
+ }
+}
+body :is(#today,#copy-date,.bar button,.examples button):not(:disabled,[aria-disabled=true]):active {
+ box-shadow: inset 0 1px 3px rgb(0 0 0 / .2);
+}
+body :is(button,[role=button],a):focus-visible {outline-offset:3px}
+body :is(button,[role=button])[aria-busy=true] {cursor:progress}
+@media (prefers-reduced-motion:no-preference) {
+ body :is(button, [role=button], #today,#copy-date,.bar button,.examples button) {
+  transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 180ms, opacity 160ms, scale 200ms cubic-bezier(.2,.85,.32,1.2);
+ }
+ body :is(button, [role=button], #today,#copy-date,.bar button,.examples button):not(:disabled,[aria-disabled=true]):active {
+  scale:.98; transition-duration:75ms;
+ }
+ @keyframes reveal-surface {from{opacity:.5;translate:0 5px}}
+ body :is(.start details[open]):not([hidden]) {animation:reveal-surface 200ms cubic-bezier(.18,.78,.25,1)}
+
+}
+@media (prefers-reduced-motion:reduce) {
+ body :is(button, [role=button], #today,#copy-date,.bar button,.examples button) {transition:none}
+ body :is(button, [role=button], #today,#copy-date,.bar button,.examples button):not(:disabled,[aria-disabled=true]):active {scale:1}
+}
+
+#keys{font-size:12px;line-height:1.6;margin:16px 0 0;opacity:.72}
+@media (pointer:coarse){#keys{display:none}}
+@media (prefers-reduced-motion:no-preference) {
+ @keyframes mark-date {from{scale:.93;opacity:.72}}
+ #month-days button[aria-pressed=true]{animation:mark-date .2s ease-out}
+}
+</style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -199,11 +233,12 @@ SOFTWARE.
       <div class="bar"><strong id="month-name" aria-live="polite"></strong>
         <div class="tools"><button id="today">今天</button><button id="back-month" aria-label="上个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button><button id="forward-month" aria-label="下个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button></div>
       </div>
-      <div class="month-days" id="month-days"></div>
+      <div class="month-days" id="month-days" role="group" aria-labelledby="month-name" aria-describedby="keys"></div>
       <div class="examples"><label for="civil">公历</label><input aria-label="公历日期" type="date" id="civil" min="1901-01-01" max="2100-12-31" value="2024-02-10">
         <button type="button" data-date="2024-02-10" aria-pressed="true">正月示例</button>
         <button type="button" data-date="2023-03-22" aria-pressed="false">闰月示例</button>
       </div>
+      <p id="keys">方向键选日期　·　Page Up / Down 翻月　·　加 Shift 翻年</p>
       <p id="hint" role="status">选日期查看农历。排盘时请用出生地的当地时间。</p>
     </section>
   </section>

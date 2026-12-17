@@ -24,6 +24,8 @@ function field(parent, text, value, min, max) {
   return input;
 }
 const addStep = document.querySelector('#insert-step');
+const copyStep = document.querySelector('#copy-step');
+const copyState = document.querySelector('#copy-state');
 const steps = [];
 const jumpSteps = document.querySelector('#jump-steps');
 const segment = document.querySelector('#segment');
@@ -39,25 +41,70 @@ scope.addEventListener('click', event => {
   const matrix = scope.getScreenCTM();
   if (!matrix) return;
   const {x} = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
-  const step = steps.findLast(item => item.start <= x);
-  step?.jump.click();
+  selectStep(steps.findLastIndex(item => item.start <= x));
 });
 
+// The selected row remains the source of truth for file export, validation and undo.
+const previous = document.querySelector('#previous-step');
+const following = document.querySelector('#next-step');
+const intensity = document.querySelector('#level-slider');
+const duration = document.querySelector('#time-slider');
+let selected = 0;
 function highlightStep(target) {
-  const index = shapeChanged ? -1 : steps.findIndex(step => step.row.contains(target));
-  const active = steps[index];
+  const index = steps.findIndex(item => item.row.contains(target));
+  if (index !== -1) selected = index;
+  selected = Math.min(selected, steps.length - 1);
+  const active = steps[selected];
   jumpSteps.querySelector('[aria-current]')?.removeAttribute('aria-current');
-  active?.jump.setAttribute('aria-current','step');
-  segment.setAttribute('x', active?.start ?? 0);
-  segment.setAttribute('width', active?.width ?? 0);
-  segmentInfo.textContent = active
-    ? `步骤 ${index+1} · ${active.level.value}% · ${active.time.value} 毫秒`
-    : '强度 0–100%';
+  active.jump.setAttribute('aria-current','step');
+  previous.disabled = selected === 0;
+  following.disabled = selected === steps.length - 1;
+  document.querySelector('#current-step').textContent = '第 ' + (selected + 1) + ' 步';
+  segment.setAttribute('x', shapeChanged ? 0 : active.start);
+  segment.setAttribute('width', shapeChanged ? 0 : active.width);
+  intensity.disabled = duration.disabled = !active.level.validity.valid || !active.time.validity.valid;
+  if (shapeChanged) {
+    segmentInfo.textContent = '请先核对步骤数值';
+    if (intensity.disabled) {
+      document.querySelector('#level-value').textContent = '—';
+      document.querySelector('#time-value').textContent = '—';
+      return;
+    }
+  }
+  intensity.value = active.level.value;
+  duration.value = active.time.value;
+  const levelText = intensity.value === '0' ? '停顿' : intensity.value + '%';
+  const timeText = duration.value + ' 毫秒';
+  if (!shapeChanged) segmentInfo.textContent = '第 ' + (selected+1) + ' 步 · ' + levelText + ' · ' + timeText;
+  document.querySelector('#level-value').textContent = levelText;
+  document.querySelector('#time-value').textContent = timeText;
+  intensity.setAttribute('aria-valuetext', levelText);
+  duration.setAttribute('aria-valuetext', timeText);
+}
+function selectStep(index) {
+  if (!steps[index]) return;
+  selected = index;
+  highlightStep(null);
+  const strip = jumpSteps.getBoundingClientRect();
+  const btn = steps[selected].jump.getBoundingClientRect();
+  if (btn.left < strip.left || btn.right > strip.right || btn.top < strip.top || btn.bottom > strip.bottom)
+    steps[selected].jump.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+previous.onclick = () => selectStep(selected - 1);
+following.onclick = () => selectStep(selected + 1);
+for (const [slider, key] of [[intensity,'level'], [duration,'time']]) {
+  let startingEdit = true;
+  slider.addEventListener('input', () => {
+    if (startingEdit) recordEdit();
+    startingEdit = false;
+    steps[selected][key].value = slider.value;
+    editorDirty = true;
+    refresh(true);
+  });
+  slider.addEventListener('change', () => { startingEdit = true; });
+  slider.addEventListener('blur', () => { startingEdit = true; });
 }
 list.addEventListener('focusin', event => highlightStep(event.target));
-list.addEventListener('focusout', event => {
-  if (!list.contains(event.relatedTarget)) highlightStep(null);
-});
 function addRow(step) {
   const row = document.createElement('fieldset');
   const title = document.createElement('legend');
@@ -95,7 +142,8 @@ function updateRows() {
     remove.setAttribute('aria-label','移除步骤 ' + (index + 1));
     remove.disabled = steps.length === 1;
   });
-  addStep.disabled = steps.length >= 64;
+  addStep.disabled = copyStep.disabled = steps.length >= 64;
+  copyState.textContent = '';
   document.querySelector('#step-count').textContent = steps.length + ' 步，最多 64 步';
 }
 preset.steps.forEach(addRow);
@@ -117,7 +165,7 @@ const redoButton = document.querySelector('#redo-edit');
 const undo = [], redo = [];
 let beforeFocus = null;
 function snapshot() {
-  return {name:patternName.value, cycles:cyclesInput.value,
+  return {name:patternName.value, cycles:cyclesInput.value, selected,
     steps:steps.map(({level,time})=>({value:level.value,durationMs:time.value}))};
 }
 function updateHistory() {
@@ -144,6 +192,7 @@ function restore(from, to) {
   steps.length = 0;
   list.replaceChildren();
   saved.steps.forEach(addRow);
+  selected = saved.selected;
   editorDirty = true;
   beforeFocus = null;
   updateRows();
@@ -153,6 +202,37 @@ function restore(from, to) {
 }
 undoButton.onclick = () => restore(undo, redo);
 redoButton.onclick = () => restore(redo, undo);
+form.addEventListener('input', () => { copyState.textContent = ''; });
+list.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || !event.shiftKey || event.altKey || event.ctrlKey || event.metaKey ||
+      event.isComposing || !(event.target instanceof HTMLInputElement)) return;
+  event.preventDefault();
+  const time = event.target === steps[selected].time;
+  const count = steps.length;
+  if (!event.repeat) copyStep.click();
+  if (steps.length > count) (time ? steps[selected].time : steps[selected].level).focus();
+});
+copyStep.onclick = () => {
+  if (steps.length >= 64 || !form.reportValidity()) return;
+  const {draft,cycles} = readDraft();
+  const index = selected + 1;
+  draft.splice(index,0,{...draft[selected]});
+  try { validatedPeriod(draft, cycles); }
+  catch (error) { copyState.textContent = error.message; return; }
+  recordEdit();
+  addRow(draft[index]);
+  const copy = steps.pop();
+  steps.splice(index,0,copy);
+  steps[selected].row.after(copy.row);
+  selected = index;
+  updateRows();
+  editorDirty = true;
+  refresh(true);
+  selectStep(index);
+  status.textContent = '';
+  copyState.textContent = '已插入第 ' + (index+1) + ' 步，可撤销';
+  if (copyStep.disabled) undoButton.focus({preventScroll:true});
+};
 addStep.addEventListener('click', () => {
   if (steps.length >= 64) return;
   recordEdit();
@@ -285,6 +365,7 @@ function clear(message) {
   jumpSteps.hidden = true;
   shapeChanged = true;
   document.querySelector('#trace-fill').removeAttribute('d');
+  document.querySelector('#selected-trace').removeAttribute('d');
   trace.style.visibility = 'hidden';
   axis.hidden = true;
   highlightStep(null);
@@ -366,7 +447,7 @@ function preview(validForm = false) {
     dividers.setAttribute('d',steps.slice(1).map(({start}) => 'M'+start+' 20V120').join(' '));
     const line=points.join(' ');
     trace.setAttribute('d',line);
-    document.querySelector('#trace-fill').setAttribute('d',line+'V120H0Z');
+    for (const fill of scope.querySelectorAll('#trace-fill, #selected-trace')) fill.setAttribute('d',line+'V120H0Z');
     document.querySelector('#midpoint').textContent = period/2000+' 秒';
     document.querySelector('#endpoint').textContent = period/1000+' 秒';
     shapeChanged = false;
@@ -496,6 +577,7 @@ removePattern.onclick = () => {
   status.textContent = '已移除。当前为「'+patterns[active].name+'」，保存全部节奏后生效。';
 };
 function showPattern(pattern) {
+  selected = 0;
   resetPlayback();
   undo.length = redo.length = 0;
   beforeFocus = null;
@@ -556,6 +638,13 @@ function newId() {
 
 // Ctrl/⌘ + Enter plays or pauses, Ctrl/⌘ + S exports the library file, with Shift the Android parameters.
 window.addEventListener('keydown', event => {
+  if (event.target === document.body && !event.defaultPrevented && !event.isComposing &&
+      !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) play.click(); }
+    if (event.key === 'ArrowLeft') selectStep(selected - 1);
+    if (event.key === 'ArrowRight') selectStep(selected + 1);
+    return;
+  }
   if (event.isComposing || event.repeat || !(event.ctrlKey || event.metaKey) || event.altKey) return;
   const key = event.key.toLowerCase();
   if (key === 'z' && !event.target.closest?.('input,textarea,[contenteditable]')) {

@@ -30,6 +30,8 @@ const civil=document.getElementById('civil');
     const last=new Date(Date.UTC(y,m+delta,0)).getUTCDate();
     return new Date(Date.UTC(y,m-1+delta,Math.min(d,last))).toISOString().slice(0,10);
   }
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let transition;
   function showMonth(){
 
     const ok=civil.value && civil.validity.valid, month=ok?civil.value.slice(0,7):'';
@@ -37,6 +39,12 @@ const civil=document.getElementById('civil');
     next.disabled=!ok||month==='2100-12';
     document.getElementById('month-name').textContent=ok?month.slice(0,4)+' 年 '+Number(month.slice(5))+' 月':'先选择有效日期';
     if(days.dataset.month!==month){
+      const from=days.dataset.month;
+      transition?.cancel();
+      if(from && month && !reduced.matches) {
+        const offset=month>from?16:-16;
+        transition=days.animate?.([{opacity:.55,transform:'translateX('+offset+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.2,1)'});
+      }
       days.dataset.month=month;
       days.replaceChildren();
       if(!ok)return;
@@ -67,12 +75,16 @@ const civil=document.getElementById('civil');
     }
   }
   days.onkeydown=event=>{
-    const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];
-    if(!offset||event.altKey||event.ctrlKey||event.metaKey||!civil.validity.valid)return;
+    if(event.altKey||event.ctrlKey||event.metaKey||!civil.value||!civil.validity.valid)return;
+    const day=(new Date(civil.valueAsNumber).getUTCDay()+6)%7;
+    const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-day,End:6-day}[event.key];
+    const page=event.key==='PageUp'?-1:event.key==='PageDown'?1:0;
+    if(!page && (typeof delta!=='number'||event.shiftKey))return;
     event.preventDefault();
-    const target=new Date(civil.valueAsNumber+offset*86400000).toISOString().slice(0,10);
-    if(target<civil.min||target>civil.max)return;
-    civil.value=target;updateCalendar();
+    const target=page?monthShift(civil.value,page*(event.shiftKey?12:1)):
+      new Date(civil.valueAsNumber+delta*86400000).toISOString().slice(0,10);
+    civil.value=target<civil.min?civil.min:target>civil.max?civil.max:target;
+    updateCalendar();
     days.querySelector('[aria-pressed="true"]')?.focus();
   };
   previous.onclick=()=>{civil.value=monthShift(civil.value,-1);updateCalendar();};
@@ -81,7 +93,9 @@ const civil=document.getElementById('civil');
     const date=event.target.closest('button')?.dataset.civil;
     if(date){civil.value=date;updateCalendar();}
   };
+  let version=0;
   function updateCalendar(){
+    version++;
     showMonth();
     if(copy.lastChild?.nodeType===Node.TEXT_NODE)copy.lastChild.textContent='复制日期';
     const date=civil.value;
@@ -90,7 +104,7 @@ const civil=document.getElementById('civil');
     let entry;
     if(valid)try{entry=calendarEntry(date);}catch{}
     copy.disabled=!entry;
-    if (entry && lunar.textContent !== entry[1] && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (entry && lunar.textContent !== entry[1] && !reduced.matches) {
       lunar.animate?.([{opacity:.52,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:180});
     }
     lunar.textContent=entry?entry[1]:'待核对';
@@ -100,10 +114,23 @@ const civil=document.getElementById('civil');
   for(const b of choices)b.onclick=()=>{civil.value=b.dataset.date;updateCalendar();};
   civil.addEventListener('input',updateCalendar);
   copy.onclick=async()=>{
+    if(copy.getAttribute('aria-busy')==='true')return;
+    const request=version;
+    copy.setAttribute('aria-busy','true');
+    copy.setAttribute('aria-disabled','true');
+    copy.lastChild.textContent='正在复制…';
     const date=civil.value;
     const text='公历 '+date+' · 农历 '+year.textContent.split(' · ')[0]+lunar.textContent+' · 香港 UTC+08:00';
-    try{await navigator.clipboard.writeText(text);if(date===civil.value){hint.textContent='已复制公历、农历和时区。'; copy.lastChild.textContent='已复制';}}
-    catch{if(date===civil.value)hint.textContent='请选中并复制以下日期。'+text;}
+    try{await navigator.clipboard.writeText(text);if(request===version){hint.textContent='已复制公历、农历和时区。'; copy.lastChild.textContent='已复制';}}
+    catch{
+      if(request===version){
+        copy.lastChild.textContent='重新复制';
+        hint.textContent='请选中并复制以下日期。'+text;
+      }
+    }finally{
+      copy.removeAttribute('aria-busy');
+      copy.removeAttribute('aria-disabled');
+    }
   };
   updateCalendar();
 
