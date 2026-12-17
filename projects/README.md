@@ -5,7 +5,7 @@
 | 体验 | 上游公开版本 | 历史发行 |
 | --- | --- | --- |
 | Chumanic Journal | [7687865](https://github.com/Chumaniac/chumanic-blog-app/commit/7687865603ca4f4ae06b5237d867f6124a644835) | [chumanic-blog-app Releases](https://github.com/Chumaniac/chumanic-blog-app/releases) |
-| 墨评 | [536b629](https://github.com/Chumaniac/inkwise-app/commit/536b62923fc9f464773d87f6c42cd452a8574596) | [inkwise-app Releases](https://github.com/Chumaniac/inkwise-app/releases) |
+| 墨评 | [c56905a](https://github.com/Chumaniac/inkwise-app/commit/c56905af255622514af0c75d47917f1f06e07f33) | [inkwise-app Releases](https://github.com/Chumaniac/inkwise-app/releases) |
 | 澜知海洋 | [d2413b4](https://github.com/Chumaniac/marine-fisheries-app/commit/d2413b41bd64487ae89cb927a474bd0d6ba2a513) | [marine-fisheries-app Releases](https://github.com/Chumaniac/marine-fisheries-app/releases) |
 | Haptic Bridge | [041b86d](https://github.com/Chumaniac/haptic-bridge-app/commit/041b86d2c36b8a10b2acea9bd15dfddb1816e6f2) | [haptic-bridge-app Releases](https://github.com/Chumaniac/haptic-bridge-app/releases) |
 | Ordarc 日历 | [060039e](https://github.com/Chumaniac/ordarc-experience-shell/commit/060039e8c11a2054223fe23983764c4e80e29e00) | [ordarc-experience-shell Releases](https://github.com/Chumaniac/ordarc-experience-shell/releases) |
