@@ -17,6 +17,15 @@ export async function exercise(page, { capture }) {
   assert.match(await page.locator('#next-draft').innerText(), /新增0/);
   await page.locator('#change-kind').selectOption('rewrite');
   assert.match(await page.locator('#revision-result').innerText(), /共 1 处/);
+  await page.locator('#change-kind').selectOption('all');
+  assert.match(await page.locator('#revision-result').innerText(), /第 2 处/);
+  await page.locator('#find-revision').click();
+  assert.equal(await page.locator('#revision-text').evaluate(el => el.value.slice(el.selectionStart,el.selectionEnd)), '远处的结尾');
+  assert.ok(await page.locator('#revision-text').evaluate(el => el.scrollTop>0));
+  const controls = await page.locator('#revision-back,#revision-forward,#change-kind').evaluateAll(items =>
+    items.map(item => ({ width:item.offsetWidth,height:item.offsetHeight,top:item.offsetTop })));
+  assert.ok(controls.every(({width,height}) => width >= 64 && height >= 36));
+  assert.equal(controls[1].top,controls[2].top);
   await capture('compare');
   await page.locator('#find-sentence').click();
   assert.equal(await page.locator('#essay').evaluate(el => el.value.slice(el.selectionStart,el.selectionEnd)), '句子810');
