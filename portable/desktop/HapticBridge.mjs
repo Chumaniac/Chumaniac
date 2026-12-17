@@ -30,4 +30,20 @@ export async function exercise(page, { edition, capture }) {
   assert.equal(await fields.first().inputValue(),'37');
   assert.equal(await fields.nth(2).inputValue(),'23');
   assert.deepEqual(await times(),[250,251,...before.slice(1)]);
+  const join = page.locator('#merge-step');
+  await join.click();
+  assert.match(await page.locator('#copy-state').innerText(),/强度/);
+  assert.deepEqual(await times(),[250,251,...before.slice(1)]);
+  await fields.nth(2).fill('37');
+  await join.click();
+  assert.deepEqual(await times(),before);
+  assert.ok(await join.isDisabled());
+  await capture('merge');
+  await undo.click();
+  assert.deepEqual(await times(),[250,251,...before.slice(1)]);
+  assert.equal(await fields.nth(2).inputValue(),'37');
+  if (!studio) {
+    await page.locator('#redo-edit').click();
+    assert.deepEqual(await times(),before);
+  }
 }
