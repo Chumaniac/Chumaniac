@@ -44,6 +44,14 @@ export function revisionChanges(original, revision) {
   while(a.length>i && b.length>j && a.at(-1)===b.at(-1)){a.pop();b.pop();}
   const changes=[];
   if(a.length-i>400 || b.length-j>400){
+    // Beyond the local lookahead, resume at an unambiguous pair of matching sentences.
+    // A moved or repeated sentence alone must not swallow unrelated edits.
+    function uniquePositions(lines, start) {
+      const positions = new Map();
+      for(let k=start;k<lines.length;k++)positions.set(lines[k],positions.has(lines[k])?-1:k);
+      return positions;
+    }
+    const oldPos=uniquePositions(a,i), newPos=uniquePositions(b,j);
     while(i<a.length && j<b.length){
       if(a[i]===b[j]){offset+=a[i++].length;j++;continue;}
       let takeA=1,takeB=1;
@@ -51,6 +59,13 @@ export function revisionChanges(original, revision) {
         if(a[i+step]===b[j+step])break;
         if(a[i]===b[j+step]){takeA=0;takeB=step;break;}
         if(b[j]===a[i+step]){takeA=step;takeB=0;break;}
+      }
+      if(takeA===1 && takeB===1){
+        const ahead=newPos.get(a[i]), behind=oldPos.get(b[j]);
+        const insertion=ahead>j+32 && oldPos.get(a[i])===i && i+1<a.length && a[i+1]===b[ahead+1];
+        const deletion=behind>i+32 && newPos.get(b[j])===j && j+1<b.length && b[j+1]===a[behind+1];
+        if(insertion && !deletion){takeA=0;takeB=ahead-j;}
+        if(deletion && !insertion){takeB=0;takeA=behind-i;}
       }
       const from=a.slice(i,i+takeA).join(''),to=b.slice(j,j+takeB).join('');
       changes.push(passage(from,to,offset,offset+from.length));

@@ -31,10 +31,34 @@ const civil=document.getElementById('civil');
     return new Date(Date.UTC(y,m-1+delta,Math.min(d,last))).toISOString().slice(0,10);
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const pin = document.getElementById('pin-day');
+  const distance = document.getElementById('day-distance');
+  const backToStart = document.getElementById('go-start');
+  let startDay = '';
+  pin.onclick = () => {
+    startDay = startDay ? '' : civil.value;
+    showMonth();
+  };
+  backToStart.onclick = () => {
+    civil.value = startDay;
+    updateCalendar();
+    days.querySelector('[aria-pressed=true]')?.focus();
+  };
   let transition;
   function showMonth(){
 
     const ok=civil.value && civil.validity.valid, month=ok?civil.value.slice(0,7):'';
+    pin.disabled = !ok && !startDay;
+    pin.textContent = startDay ? '取消起点' : '设为起点';
+    pin.setAttribute('aria-pressed', String(Boolean(startDay)));
+    backToStart.hidden = !startDay || civil.value === startDay;
+    if (!startDay) distance.textContent = '选起点后，再选一天查看相隔天数。';
+    else if (!ok || startDay === civil.value) distance.textContent = startDay + ' 起，选择另一天';
+    else {
+      // A civil date is a UTC day number, independent of daylight saving.
+      const delta = (civil.valueAsNumber - Date.parse(startDay)) / 86400000;
+      distance.textContent = '比 ' + startDay + (delta > 0 ? ' 晚 ' : ' 早 ') + Math.abs(delta) + ' 天';
+    }
     previous.disabled=!ok||month==='1901-01';
     next.disabled=!ok||month==='2100-12';
     document.getElementById('month-name').textContent=ok?month.slice(0,4)+' 年 '+Number(month.slice(5))+' 月':'先选择有效日期';
@@ -69,6 +93,10 @@ const civil=document.getElementById('civil');
     const today=currentDate();
     for(const button of days.querySelectorAll('button')){
       const selected=button.dataset.civil===civil.value;
+      const date = button.dataset.civil;
+      button.classList.toggle('anchor', date === startDay);
+      button.classList.toggle('between', Boolean(ok && startDay &&
+        ((date > startDay && date < civil.value) || (date < startDay && date > civil.value))));
       button.classList.toggle('today',button.dataset.civil===today);
       button.setAttribute('aria-pressed',String(selected));
       button.tabIndex=selected?0:-1;
@@ -210,6 +238,11 @@ new ResizeObserver(paintLandscape).observe(artwork);
   document.getElementById('close-jump').onclick = () => jump.close();
   document.getElementById('jump-form').onsubmit = event => {
     event.preventDefault();
+    if (!Number.isInteger(jumpYear.valueAsNumber) || !jumpYear.checkValidity()) {
+      jumpYear.focus();
+      jumpYear.reportValidity();
+      return;
+    }
     const base = civil.value && civil.validity.valid ? civil.value : currentDate();
     const [y, m] = base.split('-').map(Number);
     civil.value = monthShift(base, (jumpYear.valueAsNumber - y) * 12 + jumpMonth - m);

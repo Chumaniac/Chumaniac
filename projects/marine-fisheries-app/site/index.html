@@ -340,6 +340,7 @@
       .sheet-proof{padding:8px 12px 16px}
       .sheet-proof button,#export-sheet{width:100%}
       .sheet-filters{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+      .sheet-filters button[data-sheet=all]{grid-column:1/-1}
       .sheet-filters button{padding:6px;gap:6px}
       .sheet-tools{gap:4px;margin-bottom:0}
       #undo-sheet{margin-left:auto;padding:0 4px}
@@ -688,17 +689,18 @@ SOFTWARE.
             <button type="button" data-sheet="pending" aria-pressed="true">待核对 <span></span></button>
             <button type="button" data-sheet="fields" aria-pressed="false">漏填或无效 <span></span></button>
             <button type="button" data-sheet="duplicate" aria-pressed="false">重复编号 <span></span></button>
+            <button type="button" data-sheet="fixed" aria-pressed="false">已修正 <span></span></button>
             <button type="button" data-sheet="all" aria-pressed="false">全部 <span></span></button>
           </div>
           <div class="review-actions">
-            <button type="button" id="undo-sheet" disabled>撤销上次修正</button>
+            <button type="button" id="undo-sheet" title="Ctrl / ⌘ + Z" aria-keyshortcuts="Control+z Meta+z" disabled>撤销上次修正</button>
             <button type="button" id="next-issue" class="action" aria-keyshortcuts="F8" title="F8">下一条待核对</button>
           </div>
         </div>
         <p id="sheet-status" role="status" tabindex="-1"></p>
         <div id="sheet-rows"></div>
         <p id="sheet-empty" hidden></p>
-        <p class="sheet-note">仅检查示例表的登记编号、渔获量和作业时长。同号记录一起核对，不会自动删行。修正只在本页生效，刷新后恢复原表。</p>
+        <p class="sheet-note">仅检查示例表的登记编号、渔获量和作业时长。同号记录一起核对，不会自动删行。<span id="sheet-save">本标签页会记住修正进度。</span></p>
       </div>
     </section>
     <section id="trace" data-showcase="trace" class="panel" hidden><div class="panel-head"><h2 tabindex="-1">这批记录保存到哪一步了？</h2></div><div class="panel-body"><p class="caption">示例批次 001 · 点击下方按钮逐步演示。不会上传文件，也不会提交真实记录。</p><ol class="trace-list"><li class="done">保存到本机</li><li>上传加密副本</li><li>提交给协作方</li><li>更新来源记录</li></ol><div class="trace-result" id="trace-result" role="status">已保存到本机，还没有上传。</div><div class="trace-actions"><button type="button" id="advance">下一步</button><button type="button" id="reset">重新演示</button></div></div></section>
@@ -1099,6 +1101,7 @@ SOFTWARE.
   }
   function sheetSelection(rows,filter){
     if(filter==='all')return rows;
+    if(filter==='fixed')return rows.filter(row=>row.fixed);
     if(filter==='fields')return rows.filter(row=>row.errors.length);
     if(filter==='duplicate')return rows.filter(row=>row.related.length);
     return rows.filter(row=>row.reason);
@@ -1108,7 +1111,28 @@ SOFTWARE.
       ...rows.map(({line,record:r,status,related})=>
         csvLine([line,r.requestId,r.at,r.species,r.catchKg,r.effortHours,status,related.join('、')]))];
   }
+  function readCorrections(raw){
+    if(!raw||raw.length>128)return [];
+    try{
+      const lines=JSON.parse(raw);
+      if(Array.isArray(lines)&&new Set(lines).size===lines.length&&
+         lines.every(line=>Number.isInteger(line)&&slips[line-2]?.entry))return lines;
+    }catch{}
+    return [];
+  }
   const corrections=[];
+  const sheetKey='marine.handover.slips.v1';
+  function sheetStorage(restore=false){
+    try{
+      if(restore)corrections.push(...readCorrections(sessionStorage.getItem(sheetKey)));
+      else if(corrections.length)sessionStorage.setItem(sheetKey,JSON.stringify(corrections));
+      else sessionStorage.removeItem(sheetKey);
+      byId('sheet-save').textContent='本标签页会记住修正进度。';
+    }catch{
+      byId('sheet-save').textContent='浏览器无法保存本次进度，离开前请先下载登记表。';
+    }
+  }
+  sheetStorage(true);
   const sheetFilters=document.querySelectorAll('[data-sheet]');
   let sheetFilter='pending';
   function part(tag,text,cls=''){
@@ -1141,7 +1165,7 @@ SOFTWARE.
         fix.type='button';
         fix.onclick=()=>{
           if(corrections.includes(number))return;
-          corrections.push(number);
+          corrections.push(number);sheetStorage();
           reviewLine=number;
           renderSheet('已修正第 '+number+' 行。');
           if(!focusIssue())byId('sheet-status').focus();
@@ -1167,6 +1191,11 @@ SOFTWARE.
   }
   byId('next-issue').onclick=()=>focusIssue();
   byId('handover').addEventListener('keydown',event=>{
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&!event.shiftKey&&!event.altKey&&!event.isComposing){
+      event.preventDefault();
+      if(!event.repeat)byId('undo-sheet').click();
+      return;
+    }
     if(event.key!=='F8'||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
     event.preventDefault();
     if(!event.repeat)focusIssue();
@@ -1186,7 +1215,7 @@ SOFTWARE.
     byId('sheet-status').textContent=message+'共 '+rows.length+' 行，'+count+' 行待核对。当前显示 '+visible.length+' 行。';
     byId('sheet-rows').replaceChildren(...visible.map(row=>sheetEntry(row,rows)));
     byId('sheet-empty').hidden=visible.length>0;
-    byId('sheet-empty').textContent=count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
+    byId('sheet-empty').textContent=sheetFilter==='fixed'?'还没有修正记录。请先对照原单。':count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
     byId('undo-sheet').disabled=!corrections.length;
     byId('next-issue').disabled=!visible.some(row=>row.reason);
     const download=byId('export-sheet');
@@ -1200,7 +1229,8 @@ SOFTWARE.
   };
   byId('undo-sheet').onclick=()=>{
     if(!corrections.length)return;
-    reviewLine=corrections.pop();
+    reviewLine=corrections.pop();sheetStorage();
+    if(!sheetSelection(auditSheet(slips,corrections),sheetFilter).some(row=>row.line===reviewLine))sheetFilter='pending';
     renderSheet('已撤销第 '+reviewLine+' 行的修正。');
     if(!focusIssue(true))byId('sheet-status').focus();
   };
@@ -1212,7 +1242,7 @@ SOFTWARE.
     byId('species-control').hidden=!overview;
     document.querySelector('.toolbar').hidden=key==='handover';
     byId('network-status').hidden=key==='handover';
-    if(key==='handover'&&!byId('sheet-status').textContent)renderSheet();
+    if(key==='handover'&&!byId('sheet-status').textContent)renderSheet(corrections.length?'已恢复 '+corrections.length+' 处修正。':'');
     document.querySelector('.hero').hidden=!overview;
     for(const panel of document.querySelectorAll('[data-showcase]'))panel.hidden=panel.dataset.showcase!==key;
     for(const link of document.querySelectorAll('.view-navigation a')){if(link.hash==='#'+key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}

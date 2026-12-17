@@ -1,3 +1,11 @@
+export function splitStep(step) {
+    const { durationMs } = step;
+    if (!Number.isInteger(durationMs) || durationMs < 200 || durationMs > 30000) {
+        throw Error('这一步至少要有 200 毫秒，拆开后每步才够 100 毫秒。');
+    }
+    const first = Math.floor(durationMs / 2);
+    return [{ ...step, durationMs: first }, { ...step, durationMs: durationMs - first }];
+}
 export function validatedPeriod(steps, cycles) {
     if (!Number.isInteger(cycles) || cycles < 1 || cycles > 10 || !steps.length || steps.length > 64) {
         throw Error('模式需要 1–64 个步骤和 1–10 次循环。');

@@ -1,6 +1,6 @@
 import { preset, maxFileBytes } from './preset.js';
 
-import { retimeSteps, playbackPosition, androidWaveform, appleHapticPattern, trailingPauseMs, validatedPeriod, amplitude, readLibrary, copyName, patternLimit } from './android-waveform.js';
+import { splitStep, retimeSteps, playbackPosition, androidWaveform, appleHapticPattern, trailingPauseMs, validatedPeriod, amplitude, readLibrary, copyName, patternLimit } from './android-waveform.js';
 
 const showPageError = () => { document.querySelector('#page-error').hidden = false; };
 window.addEventListener('error', showPageError);
@@ -25,6 +25,7 @@ function field(parent, text, value, min, max) {
 }
 const addStep = document.querySelector('#insert-step');
 const moveTarget = document.querySelector('#move-step');
+const splitButton = document.querySelector('#split-step');
 const copyStep = document.querySelector('#copy-step');
 const copyState = document.querySelector('#copy-state');
 const steps = [];
@@ -148,7 +149,7 @@ function updateRows() {
     remove.setAttribute('aria-label','移除步骤 ' + (index + 1));
     remove.disabled = steps.length === 1;
   });
-  addStep.disabled = copyStep.disabled = steps.length >= 64;
+  addStep.disabled = splitButton.disabled = copyStep.disabled = steps.length >= 64;
   copyState.textContent = '';
   document.querySelector('#step-count').textContent = steps.length + ' 步，最多 64 步';
 }
@@ -237,22 +238,28 @@ list.addEventListener('keydown', event => {
     if (!event.repeat && reorderStep(selected + (event.key === 'ArrowUp' ? -1 : 1))) field.focus();
     return;
   }
-  if (event.key !== 'Enter' || !event.shiftKey || event.altKey || event.ctrlKey || event.metaKey ||
+  if (event.key !== 'Enter' || event.shiftKey === event.altKey || event.ctrlKey || event.metaKey ||
       event.isComposing || !(event.target instanceof HTMLInputElement)) return;
   event.preventDefault();
   const time = event.target === steps[selected].time;
   const count = steps.length;
-  if (!event.repeat) copyStep.click();
+  if (!event.repeat) (event.altKey ? splitButton : copyStep).click();
   if (steps.length > count) (time ? steps[selected].time : steps[selected].level).focus();
 });
-copyStep.onclick = () => {
+copyStep.onclick = () => insertStep(false);
+splitButton.onclick = () => insertStep(true);
+function insertStep(split) {
   if (steps.length >= 64 || !form.reportValidity()) return;
   const {draft,cycles} = readDraft();
   const index = selected + 1;
-  draft.splice(index,0,{...draft[selected]});
-  try { validatedPeriod(draft, cycles); }
+  try {
+    if (split) draft.splice(selected,1,...splitStep(draft[selected]));
+    else draft.splice(index,0,{...draft[selected]});
+    validatedPeriod(draft, cycles);
+  }
   catch (error) { copyState.textContent = error.message; return; }
   recordEdit();
+  if (split) steps[selected].time.value = String(draft[selected].durationMs);
   addRow(draft[index]);
   const copy = steps.pop();
   steps.splice(index,0,copy);
@@ -263,9 +270,9 @@ copyStep.onclick = () => {
   refresh(true);
   selectStep(index);
   status.textContent = '';
-  copyState.textContent = '已插入第 ' + (index+1) + ' 步，可撤销';
+  copyState.textContent = split ? '已拆成 ' + draft[index-1].durationMs + ' 和 ' + draft[index].durationMs + ' 毫秒' : '已插入第 ' + (index+1) + ' 步，可撤销';
   if (copyStep.disabled) undoButton.focus({preventScroll:true});
-};
+}
 addStep.addEventListener('click', () => {
   if (steps.length >= 64) return;
   recordEdit();

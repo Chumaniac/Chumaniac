@@ -611,3 +611,6 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #jump-control:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #jump-change{width:6em;color:inherit;background:var(--surface-muted);border:1px solid transparent;border-radius:8px;padding:8px;min-height:44px;font-variant-numeric:tabular-nums}
 @media(max-width:640px){#jump-control{grid-column:1/-1}#revision .revision-actions:has(#jump-control:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#jump-change{flex:1;min-width:56px}}
+
+#change-kind{min-height:44px;max-width:100%;font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:8px;padding:6px 10px}
+#change-kind:focus-visible{outline:2px solid currentColor;outline-offset:2px}
