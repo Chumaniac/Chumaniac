@@ -2,30 +2,117 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chumanic 项目体验</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目体验 · Chumaniac</title>
+  <style>
+    :root { color-scheme: light dark; --paper:#f7f7f5; --ink:#212322; --quiet:#62655f; --surface:#fff; --edge:#dedfdb; --key:#376556; --shade:#171b1910 }
+    @media(prefers-color-scheme:dark) {
+      :root { --paper:#171918; --ink:#edeeeb; --quiet:#b1b5ae; --surface:#232624; --edge:#383c39; --key:#a8ccbc; --shade:#0002 }
+    }
+    * {box-sizing:border-box}
+    body {margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
+    main {width:min(780px,calc(100% - 64px));margin:clamp(32px,6vh,72px) auto}
+    header,footer,nav,li,.open,.download {display:flex;align-items:center}
+    header,footer {justify-content:space-between;gap:16px;flex-wrap:wrap}
+    a {color:inherit;text-decoration:none;outline-offset:4px}
+    a:focus-visible {outline:2px solid var(--key)}
+    h1 {font-size:28px;letter-spacing:-.04em;line-height:1.2;margin:0;font-weight:650}
+    header a,footer a {display:inline-flex;align-items:center;min-height:44px;color:var(--quiet);font-size:14px}
+    header a {font-weight:600;letter-spacing:-.02em}
+    ul {padding:0;list-style:none;margin:24px 0 16px}
+    li {gap:16px;border-radius:16px;padding:0 16px}
+    .open {flex:1;min-width:0;gap:24px;padding:18px 0;border-radius:10px}
+    svg {flex:none;width:23px;height:23px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .go {width:18px;height:18px;margin-inline-start:auto;color:var(--quiet)}
+    strong {font-size:18px;font-weight:600;letter-spacing:-.02em}
+    .summary {display:block;color:var(--quiet);margin-top:3px;font-size:14px}
+    .download {justify-content:center;height:44px;padding:0 18px;background:var(--surface);border:1px solid var(--edge);border-radius:12px;font-size:14px;font-weight:500;box-shadow:0 2px 3px var(--shade)}
+    footer {border-top:1px solid var(--edge);padding-top:12px}
+    nav {gap:24px}
+    @media(hover:hover) {
+      li:hover {background:var(--surface)}
+      .open:hover,header a:hover,footer a:hover {color:var(--key)}
+      .download:hover {background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    }
+    li:focus-within {background:var(--surface)}
+    .download:active {box-shadow:inset 0 2px 4px var(--shade)}
+    @media(prefers-reduced-motion:no-preference) {
+      li,a,.go {transition:background-color 180ms,color 160ms,scale 200ms cubic-bezier(.2,.85,.32,1.2),translate 180ms,box-shadow 180ms}
+      .open:is(:hover,:focus-visible) .go {translate:4px 0}
+      .download:active,.open:active>svg:first-child {scale:.98;transition-duration:75ms}
+    }
+    @media(max-width:600px) {
+      main {width:calc(100% - 40px);margin:24px auto 32px}
+      h1 {font-size:24px}
+      ul {margin:12px -8px}
+      li {padding:0 8px;gap:12px}
+      .open {align-items:flex-start;gap:12px;padding:16px 0}
+      .open>svg {width:19px;height:19px;margin-top:4px}
+      .go {display:none}
+      .download {padding:0 12px}
+      strong {font-size:17px}
+      .summary {font-size:13px}
+      footer,nav {gap:16px}
+    }
+  </style>
 </head>
 <body>
-<main>
-  <h1>项目体验</h1>
-  <h2>专业应用</h2>
-  <ul>
-    <li><a href="inkwise-app/">墨评</a> · <a href="https://github.com/Chumaniac/inkwise-app/releases">下载</a></li>
-    <li><a href="marine-fisheries-app/">澜知海洋</a> · <a href="https://github.com/Chumaniac/marine-fisheries-app/releases">下载</a></li>
-    <li><a href="haptic-bridge-app/">Haptic Bridge</a> · <a href="https://github.com/Chumaniac/haptic-bridge-app/releases">下载</a></li>
-  </ul>
-  <h2>日历、笔记与阅读</h2>
-  <ul>
-    <li><a href="ordarc-experience-shell/">Ordarc 日历</a> · <a href="https://github.com/Chumaniac/ordarc-experience-shell/releases">下载</a></li>
-    <li><a href="https://chumaniac.github.io/shiye-notes/">拾页笔记</a></li>
-    <li><a href="chumanic-blog/">Chumanic Journal</a> · <a href="https://github.com/Chumaniac/chumanic-blog-app/releases">下载</a></li>
-  </ul>
-  <h2>开发者工具</h2>
-  <ul>
-    <li><a href="https://chumaniac.github.io/skilltape/">SkillTape</a></li>
-    <li><a href="https://chumaniac.github.io/skillsync/">SkillSync</a></li>
-  </ul>
-  <p><a href="https://chumanic.com/">chumanic.com</a></p>
-</main>
+  <main>
+    <header><h1>项目体验</h1><a href="https://github.com/Chumaniac">Chumaniac ↗</a></header>
+    <ul>
+      <li>
+        <a class="open" href="ordarc-experience-shell/">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 4h4v3h-4z"/></svg>
+          <span><strong>Ordarc</strong><span class="summary">按月翻看公历和农历，复制选中的日期。</span></span>
+          <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a class="download" href="https://github.com/Chumaniac/ordarc-experience-shell/releases/latest" aria-label="下载 Ordarc">下载</a>
+      </li>
+      <li>
+        <a class="open" href="https://chumaniac.github.io/skillsync/">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm5 6 3 3 5-6"/></svg>
+          <span><strong>SkillSync</strong><span class="summary">检查技能文件，找到格式和权限问题。</span></span>
+          <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a class="download" href="https://github.com/Chumaniac/skillsync/releases/latest" aria-label="下载 SkillSync">下载</a>
+      </li>
+      <li>
+        <a class="open" href="https://chumaniac.github.io/skilltape/">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h7m-7 6h5m-5 6h7m4-12h5m-7 6h7m-5 6h5"/></svg>
+          <span><strong>SkillTape</strong><span class="summary">对比两次命令输出，逐处查看改动。</span></span>
+          <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a class="download" href="https://github.com/Chumaniac/skilltape/releases/latest" aria-label="下载 SkillTape">下载</a>
+      </li>
+      <li>
+        <a class="open" href="inkwise-app/">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4a2.12 2.12 0 0 1 3 3L9 18l-5 2zm9-9 3 3m-4 11h6"/></svg>
+          <span><strong>墨评</strong><span class="summary">在作文原文上写批注、打分，对照修改稿。</span></span>
+          <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a class="download" href="https://github.com/Chumaniac/inkwise-app/releases/latest" aria-label="下载 墨评">下载</a>
+      </li>
+      <li>
+        <a class="open" href="marine-fisheries-app/">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 9 5-5 4 3 7-4M3 14q3-3 6 0t6 0 6 0M3 19q3-3 6 0t6 0 6 0"/></svg>
+          <span><strong>澜知海洋</strong><span class="summary">切换鱼种对比渔获，练习样本复核和交班。</span></span>
+          <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a class="download" href="https://github.com/Chumaniac/marine-fisheries-app/releases/latest" aria-label="下载 澜知海洋">下载</a>
+      </li>
+      <li>
+        <a class="open" href="haptic-bridge-app/">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-9v6"/></svg>
+          <span><strong>Haptic Bridge</strong><span class="summary">编辑振动节奏，预览波形，导出手机触感参数。</span></span>
+          <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a class="download" href="https://github.com/Chumaniac/haptic-bridge-app/releases/latest" aria-label="下载 Haptic Bridge">下载</a>
+      </li>
+    </ul>
+    <footer>
+      <nav aria-label="阅读"><a href="https://chumaniac.github.io/shiye-notes/">拾页笔记</a><a href="chumanic-blog/">个人博客</a><a href="https://github.com/Chumaniac/chumanic-blog-app/releases">下载博客</a></nav>
+      <a href="https://chumanic.com/">chumanic.com ↗</a>
+    </footer>
+  </main>
 </body>
 </html>
