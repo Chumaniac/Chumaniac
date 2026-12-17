@@ -1,5 +1,5 @@
 {
- "ordarc-experience-shell":["Ordarc", "4d03fc68b16f2f76b558cd58db4aedcda0209d8d", "guide", 19216, "本机对照公历与农历，按月翻查。排盘、记录和整库恢复请联网打开正式站。"],
+ "ordarc-experience-shell":["Ordarc", "31db6fbcccb14462a362aa2b49056be1497c70d4", "guide", 19216, "本机对照公历与农历，按月翻查。排盘、记录和整库恢复请联网打开正式站。"],
  "inkwise-app":["Inkwise", "c0a77cc0102ec3fc22ec62d7bfcf74f7f8cc2830", "demo/dist", 19211, "给作文打分，写评语。打开两稿对照，按上一处、下一处核对修改。"],
  "marine-fisheries-app":["Marine", "063beea87807e6945fcf029a8c30e6fc22392338", "showcase", 19212, "查看三种鱼的渔获变化，定位高低点，练习样本复核与交班。自带模拟数据。"],
  "haptic-bridge-app":["HapticBridge", "1050e40ef6fce85174620a69713fba2d55014a64", "browser-dist", 19213, "编辑振动与停顿，批量调整时长，导出 Android 和 Apple 触感文件。"],
