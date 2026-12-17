@@ -1,0 +1,58 @@
+name: Public experiences
+
+on:
+  pull_request:
+    paths: ['projects/**', '.github/workflows/experiences.yml']
+  push:
+    branches: [main]
+    paths: ['projects/**', '.github/workflows/experiences.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-experiences-${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test the reading page
+        run: node --test projects/chumanic-blog/tests/reading-profile.test.mjs
+      - name: Stage the public experiences
+        run: |
+          mkdir public
+          cp projects/index.html public/index.html
+          for site in projects/*/site; do
+            name="$(basename "$(dirname "$site")")"
+            test -f "$site/index.html"
+            cp -R "$site" "public/$name"
+          done
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        if: github.event_name != 'pull_request'
+        with:
+          path: public
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
