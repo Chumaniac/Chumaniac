@@ -194,6 +194,10 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   .interval{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
   .interval span{flex:1 1 140px;font-variant-numeric:tabular-nums}
   .interval button{min-height:44px;padding:8px 12px;border-radius:10px;color:var(--accent);background:var(--soft)}
+  @media (max-width:540px){
+    .interval span{order:-1;flex-basis:100%}
+    .interval button{flex:auto}
+  }
   .interval button[hidden]{display:none}
   .interval button[aria-pressed=true]{background:var(--accent);color:var(--on)}
   .month-days button.anchor{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -282,7 +286,8 @@ SOFTWARE.
       </div>
       <div class="interval">
         <button id="pin-day" type="button" aria-pressed="false">设为起点</button>
-        <span id="day-distance" role="status">选起点后，再选一天查看相隔天数。</span>
+        <span id="day-distance" role="status">选两个日期算天数，本标签页可接着查看。</span>
+        <button type="button" id="swap-days" hidden>交换起止</button>
         <button type="button" id="go-start" hidden>回起点</button>
       </div>
       <p id="keys">方向键选日期　·　Page Up / Down 翻月　·　加 Shift 翻年</p>

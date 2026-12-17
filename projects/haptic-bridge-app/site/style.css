@@ -443,7 +443,7 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 
 @media (max-width: 600px) {
   .step-copy-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .step-copy-tools :is(select,#undo-copy,#copy-state) {grid-column:1/-1;min-width:0}
+  .step-copy-tools :is(select,#merge-step,#undo-copy,#copy-state) {grid-column:1/-1;min-width:0}
   .step-copy-tools button {min-height:44px;padding-inline:8px}
   .step-copy-tools #copy-state:empty {display:none}
 }

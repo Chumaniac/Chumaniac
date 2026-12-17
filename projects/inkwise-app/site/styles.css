@@ -404,7 +404,7 @@ main { max-width:1296px; width:92%; padding:32px 0 0 }
 #revision h2 {margin:0 auto 0 0;font:700 26px/1.4 "Songti SC","Noto Serif CJK SC",serif}
 #revision-note {font-size:14px;line-height:1.8;color:var(--text-secondary);margin:12px 0 20px}
 #revision label,#revision h3 {font-size:14px;font-weight:600;margin:0 0 8px}
-#revision-text {color:inherit;width:100%;margin-inline:0;display:block;min-height:112px;max-height:30vh;resize:vertical;font:16px/1.8 "Songti SC","Noto Serif CJK SC",serif;padding:12px 16px;border-radius:12px;background:var(--surface-card);border:1px solid var(--border)}
+:is(#revision-text,#measure-revision) {color:inherit;width:100%;margin-inline:0;display:block;min-height:112px;max-height:30vh;resize:vertical;font:16px/1.8 "Songti SC","Noto Serif CJK SC",serif;padding:12px 16px;border-radius:12px;background:var(--surface-card);border:1px solid var(--border)}
 .revision-actions {margin-top:16px}
 #revision-result {margin-right:auto;font-size:15px}
 #passages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
@@ -421,9 +421,9 @@ main { max-width:1296px; width:92%; padding:32px 0 0 }
   #passages p {font-size:16px}
   #passages section {padding:12px}
   #revision-result {width:100%}
-  .revision-actions:has(#revision-result) {display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+  .revision-actions:has(#revision-result) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #revision-result {grid-column:1/-1}
-  #revision .revision-actions #change-picker {width:100%}
+  #revision .revision-actions :is(#change-picker,#change-kind,#jump-control) {grid-column:1/-1;width:100%;min-width:0}
   #revision-note {margin-block:8px 16px}
   #revision #revision-text {max-height:20dvh}
   #revision .revision-actions {margin-top:12px}
@@ -434,8 +434,6 @@ main { max-width:1296px; width:92%; padding:32px 0 0 }
 #revision #change-picker { flex:1 1 216px; min-width:0; max-width:100%; min-height:44px; width:auto; padding:8px 12px; text-overflow:ellipsis; border:1px solid var(--border); color:var(--text-primary); background:var(--surface-card); border-radius:8px }
 #revision-result { font-variant-numeric:tabular-nums }
 @media(max-width:359px){
-  .revision-actions:has(#revision-result) { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  #revision #change-picker { grid-column:1/-1 }
 }
 
 /* Keep document settings in reach while reading and marking side by side. */
@@ -614,3 +612,5 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 
 #change-kind{min-height:44px;max-width:100%;font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:8px;padding:6px 10px}
 #change-kind:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+#revision #measure-revision{position:absolute;visibility:hidden;height:0;min-height:0;overflow:hidden;pointer-events:none}

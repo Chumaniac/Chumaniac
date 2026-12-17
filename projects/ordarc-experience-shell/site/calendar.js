@@ -25,18 +25,44 @@ const civil=document.getElementById('civil');
   document.getElementById('today').onclick=()=>{civil.value=currentDate();updateCalendar();};
   const days=document.getElementById('month-days');
   const previous=document.getElementById('back-month'),next=document.getElementById('forward-month');
-  function monthShift(date,delta){
+  let desiredDay;
+  function monthShift(date,delta,preferredDay){
     const [y,m,d]=date.split('-').map(Number);
     const last=new Date(Date.UTC(y,m+delta,0)).getUTCDate();
-    return new Date(Date.UTC(y,m-1+delta,Math.min(d,last))).toISOString().slice(0,10);
+    return new Date(Date.UTC(y,m-1+delta,Math.min(preferredDay ?? d,last))).toISOString().slice(0,10);
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const pin = document.getElementById('pin-day');
   const distance = document.getElementById('day-distance');
   const backToStart = document.getElementById('go-start');
+  const swap = document.getElementById('swap-days');
+  const rangeKey = 'ordarc.calendar.range.v1';
   let startDay = '';
+  function validDay(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      value >= civil.min && value <= civil.max && Number.isFinite(Date.parse(value)) &&
+      new Date(value).toISOString().slice(0,10) === value;
+  }
+  try {
+    const stored = sessionStorage.getItem(rangeKey);
+    if (stored && stored.length < 64) {
+      const pair = JSON.parse(stored);
+      if (Array.isArray(pair) && pair.length === 2 && pair.every(validDay)) [startDay,civil.value] = pair;
+    }
+  } catch {} // Storage may be disabled for local files.
+  function saveRange() {
+    try {
+      if (!startDay) sessionStorage.removeItem(rangeKey);
+      else if (civil.value && civil.validity.valid) sessionStorage.setItem(rangeKey,JSON.stringify([startDay,civil.value]));
+    } catch {}
+  }
+  swap.onclick = () => {
+    [startDay,civil.value] = [civil.value,startDay];
+    updateCalendar();
+  };
   pin.onclick = () => {
     startDay = startDay ? '' : civil.value;
+    saveRange();
     showMonth();
   };
   backToStart.onclick = () => {
@@ -51,8 +77,9 @@ const civil=document.getElementById('civil');
     pin.disabled = !ok && !startDay;
     pin.textContent = startDay ? '取消起点' : '设为起点';
     pin.setAttribute('aria-pressed', String(Boolean(startDay)));
+    swap.hidden = !ok || !startDay || civil.value === startDay;
     backToStart.hidden = !startDay || civil.value === startDay;
-    if (!startDay) distance.textContent = '选起点后，再选一天查看相隔天数。';
+    if (!startDay) distance.textContent = '选两个日期算天数，本标签页可接着查看。';
     else if (!ok || startDay === civil.value) distance.textContent = startDay + ' 起，选择另一天';
     else {
       // A civil date is a UTC day number, independent of daylight saving.
@@ -109,20 +136,28 @@ const civil=document.getElementById('civil');
     const page=event.key==='PageUp'?-1:event.key==='PageDown'?1:0;
     if(!page && (typeof delta!=='number'||event.shiftKey))return;
     event.preventDefault();
-    const target=page?monthShift(civil.value,page*(event.shiftKey?12:1)):
+    const target=page?monthShift(civil.value,page*(event.shiftKey?12:1),desiredDay):
       new Date(civil.valueAsNumber+delta*86400000).toISOString().slice(0,10);
+    if (page) desiredDay ??= Number(civil.value.slice(-2));
     civil.value=target<civil.min?civil.min:target>civil.max?civil.max:target;
-    updateCalendar();
+    updateCalendar(Boolean(page));
     days.querySelector('[aria-pressed="true"]')?.focus();
   };
-  previous.onclick=()=>{civil.value=monthShift(civil.value,-1);updateCalendar();};
-  next.onclick=()=>{civil.value=monthShift(civil.value,1);updateCalendar();};
+  function turnPage(delta) {
+    desiredDay ??= Number(civil.value.slice(-2));
+    civil.value = monthShift(civil.value,delta,desiredDay);
+    updateCalendar(true);
+  }
+  previous.onclick=()=>turnPage(-1);
+  next.onclick=()=>turnPage(1);
   days.onclick=event=>{
     const date=event.target.closest('button')?.dataset.civil;
-    if(date){civil.value=date;updateCalendar();}
+    if(date){civil.value=date;updateCalendar();event.target.closest('button').focus({preventScroll:true});}
   };
   let version=0;
-  function updateCalendar(){
+  function updateCalendar(paging = false){
+    if (!paging) desiredDay = undefined;
+    if (startDay) saveRange();
     version++;
     showMonth();
     if(copy.lastChild?.nodeType===Node.TEXT_NODE)copy.lastChild.textContent='复制日期';
@@ -140,7 +175,7 @@ const civil=document.getElementById('civil');
     hint.textContent=entry?instruction:valid?'此浏览器不支持农历换算，可查看两个示例。':'请选择 1901 至 2100 年的有效日期。';
   }
   for(const b of choices)b.onclick=()=>{civil.value=b.dataset.date;updateCalendar();};
-  civil.addEventListener('input',updateCalendar);
+  civil.addEventListener('input',()=>updateCalendar());
   copy.onclick=async()=>{
     if(copy.getAttribute('aria-busy')==='true')return;
     const request=version;
@@ -245,6 +280,7 @@ new ResizeObserver(paintLandscape).observe(artwork);
     }
     const base = civil.value && civil.validity.valid ? civil.value : currentDate();
     const [y, m] = base.split('-').map(Number);
+    desiredDay = undefined;
     civil.value = monthShift(base, (jumpYear.valueAsNumber - y) * 12 + jumpMonth - m);
     updateCalendar();
     jump.close();

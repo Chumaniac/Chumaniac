@@ -45,7 +45,16 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(10000);
-  const capture = label => page.screenshot({path: prefix + '-' + label + '.png', fullPage: true, animations: 'disabled'});
+  const capture = async label => {
+    // Capture sticky navigation at the top, not over the middle of the full-page image.
+    const top = await page.evaluate(() => window.scrollY);
+    await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+    try {
+      await page.screenshot({path: prefix + '-' + label + '.png', fullPage: true, animations: 'disabled'});
+    } finally {
+      await page.evaluate(y => window.scrollTo({top:y,behavior:'instant'}), top);
+    }
+  };
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   // Browser fallback may display identical missing-glyph boxes on minimal Linux systems.
   assert.ok(await page.evaluate(async () => {

@@ -27,13 +27,17 @@ export function analyzeInput(text){const length=codePointLength(text);if(!text.t
 export function revisionChanges(original, revision) {
   const split = text => text.match(/[^。！？.!?\n]*[。！？.!?\n]+|[^。！？.!?\n]+$/gu) || [];
   const a=split(original), b=split(revision);
+  // Textarea offsets count UTF-16 units. Each earlier insertion or deletion shifts the revision.
+  let shift=0;
   function passage(left,right,start,end) {
     const old=Array.from(left), next=Array.from(right);
     let head=0, tail=0;
     while(head<old.length && old[head]===next[head]) head++;
     while(tail<Math.min(old.length,next.length)-head && old[old.length-1-tail]===next[next.length-1-tail]) tail++;
     const prefix=old.slice(0,head).join(''), suffix=old.slice(old.length-tail).join('');
-    return {prefix,suffix,from:old.slice(head,old.length-tail).join(''),to:next.slice(head,next.length-tail).join(''),
+    const targetStart=start+prefix.length+shift;
+    shift+=right.length-left.length;
+    return {prefix,suffix,targetStart,targetEnd:end-suffix.length+shift,from:old.slice(head,old.length-tail).join(''),to:next.slice(head,next.length-tail).join(''),
       start:start+prefix.length,end:end-suffix.length};
   }
   if(original===revision)return [];

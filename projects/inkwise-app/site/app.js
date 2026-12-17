@@ -390,7 +390,7 @@ function clearChanges(message=''){
   differences=[];
   position=0;
   $('revision-result').textContent=message;
-  for(const id of ['revision-back','revision-forward','passages','find-sentence'])$(id).hidden=true;
+  for(const id of ['revision-back','revision-forward','passages','find-sentence','find-revision'])$(id).hidden=true;
   for(const id of ['first-draft','next-draft'])$(id).replaceChildren();
 }
 function resetRevision(){
@@ -413,7 +413,7 @@ function showChange(index){
   $('change-picker').value=String(index);
   $('jump-change').value=String(index+1);
   $('revision-result').textContent='第 '+(position+1)+' 处改动，共 '+differences.length+' 处';
-  for(const id of ['revision-back','revision-forward','passages','find-sentence'])$(id).hidden=false;
+  for(const id of ['revision-back','revision-forward','passages','find-sentence','find-revision'])$(id).hidden=false;
   const active=document.activeElement;
   const back=$('revision-back'),forward=$('revision-forward');
   back.disabled=index===0;
@@ -451,6 +451,7 @@ function compareDrafts(){
 }
 changeKind.onchange=filterChanges;
 function filterChanges(){
+  const current=differences[position];
   differences=changeKind.value==='all'?allChanges:allChanges.filter(item=>kindOf(item)===changeKind.value);
   const picker=$('change-picker');
   const longList=differences.length>80;
@@ -463,7 +464,7 @@ function filterChanges(){
     option.value=String(index);return option;
   }));
   picker.hidden=longList||differences.length<2;
-  showChange(0);
+  showChange(Math.max(0,differences.indexOf(current)));
 }
 $('run-comparison').onclick=compareDrafts;
 $('go-change').onclick=()=>{
@@ -490,7 +491,13 @@ $('revision-forward').onclick=()=>showChange(position+1);
 $('find-sentence').onclick=()=>{
   const {start,end}=differences[position];
   revision.close();
-  const essay=$('essay');
+  locateDraft($('essay'),start,end);
+};
+$('find-revision').onclick=()=>{
+  const {targetStart,targetEnd}=differences[position];
+  locateDraft(secondDraft,targetStart,targetEnd);
+};
+function locateDraft(essay,start,end){
   essay.focus();
   essay.setSelectionRange(start,end);
   // Measure line wrapping in an off-screen copy without editing the original.
@@ -498,13 +505,17 @@ $('find-sentence').onclick=()=>{
   copy.removeAttribute('id');
   copy.removeAttribute('name');
   copy.className='measure-draft';
+  if(essay===secondDraft){
+    copy.id='measure-revision';
+    copy.style.width=essay.getBoundingClientRect().width+'px';
+  }
   copy.tabIndex=-1;
   copy.setAttribute('aria-hidden','true');
   copy.value=essay.value.slice(0,start)+'\u200b';
   essay.after(copy);
   essay.scrollTop=Math.max(0,copy.scrollHeight-essay.clientHeight/2);
   copy.remove();
-};
+}
 const preview=$('review-preview');
 let pendingReview=null;
 $('open-review').onclick=()=>$('review-file').click();

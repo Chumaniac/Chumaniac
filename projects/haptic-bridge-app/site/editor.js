@@ -1,6 +1,6 @@
 import { preset, maxFileBytes } from './preset.js';
 
-import { splitStep, retimeSteps, playbackPosition, androidWaveform, appleHapticPattern, trailingPauseMs, validatedPeriod, amplitude, readLibrary, copyName, patternLimit } from './android-waveform.js';
+import { mergeSteps, splitStep, retimeSteps, playbackPosition, androidWaveform, appleHapticPattern, trailingPauseMs, validatedPeriod, amplitude, readLibrary, copyName, patternLimit } from './android-waveform.js';
 
 const showPageError = () => { document.querySelector('#page-error').hidden = false; };
 window.addEventListener('error', showPageError);
@@ -25,6 +25,7 @@ function field(parent, text, value, min, max) {
 }
 const addStep = document.querySelector('#insert-step');
 const moveTarget = document.querySelector('#move-step');
+const mergeButton = document.querySelector('#merge-step');
 const splitButton = document.querySelector('#split-step');
 const copyStep = document.querySelector('#copy-step');
 const copyState = document.querySelector('#copy-state');
@@ -59,7 +60,7 @@ function highlightStep(target) {
   const active = steps[selected];
   jumpSteps.querySelector('[aria-current]')?.removeAttribute('aria-current');
   active.jump.setAttribute('aria-current','step');
-  previous.disabled = selected === 0;
+  mergeButton.disabled = previous.disabled = selected === 0;
   following.disabled = selected === steps.length - 1;
   document.querySelector('#current-step').textContent = '第 ' + (selected + 1) + ' 步';
   segment.setAttribute('x', shapeChanged ? 0 : active.start);
@@ -248,6 +249,26 @@ list.addEventListener('keydown', event => {
 });
 copyStep.onclick = () => insertStep(false);
 splitButton.onclick = () => insertStep(true);
+mergeButton.onclick = () => {
+  if (!selected || !form.reportValidity()) return;
+  const {draft,cycles} = readDraft();
+  let merged;
+  try {
+    merged = mergeSteps(draft[selected-1],draft[selected]);
+    draft.splice(selected-1,2,merged);
+    validatedPeriod(draft,cycles);
+  } catch (error) { copyState.textContent = error.message; return; }
+  recordEdit();
+  steps.splice(selected,1)[0].row.remove();
+  selected--;
+  steps[selected].time.value = String(merged.durationMs);
+  updateRows();
+  editorDirty = true;
+  refresh(true);
+  selectStep(selected);
+  copyState.textContent = '已合并为 ' + merged.durationMs + ' 毫秒';
+  undoButton.focus({preventScroll:true});
+};
 function insertStep(split) {
   if (steps.length >= 64 || !form.reportValidity()) return;
   const {draft,cycles} = readDraft();

@@ -313,7 +313,7 @@
     @media(max-width:580px){.review-actions{width:100%;justify-content:space-between}.sheet-tools .review-actions #undo-sheet{margin:0}.review-actions button{min-height:44px}}
     .sheet-tools,.sheet-filters,.sheet-proof{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
     .sheet-tools{justify-content:space-between;margin:8px 0 16px}
-    .sheet-filters button,#undo-sheet{border-color:transparent;padding:8px 12px;font-size:14px}
+    .sheet-filters button,#undo-sheet,#redo-sheet{border-color:transparent;padding:8px 12px;font-size:14px}
     .sheet-filters button[aria-pressed=true]{background:var(--hover);color:var(--accent);font-weight:600}
     .sheet-tools button span{font-variant-numeric:tabular-nums}
     #sheet-status{color:var(--muted);font-size:14px;margin:8px 0 12px}
@@ -693,7 +693,8 @@ SOFTWARE.
             <button type="button" data-sheet="all" aria-pressed="false">全部 <span></span></button>
           </div>
           <div class="review-actions">
-            <button type="button" id="undo-sheet" title="Ctrl / ⌘ + Z" aria-keyshortcuts="Control+z Meta+z" disabled>撤销上次修正</button>
+            <button type="button" id="undo-sheet" title="Ctrl / ⌘ + Z" aria-keyshortcuts="Control+z Meta+z" disabled>撤销</button>
+            <button type="button" id="redo-sheet" title="Ctrl / ⌘ + Shift + Z" aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y" disabled>重做</button>
             <button type="button" id="next-issue" class="action" aria-keyshortcuts="F8" title="F8">下一条待核对</button>
           </div>
         </div>
@@ -1121,6 +1122,7 @@ SOFTWARE.
     return [];
   }
   const corrections=[];
+  const undone=[];
   const sheetKey='marine.handover.slips.v1';
   function sheetStorage(restore=false){
     try{
@@ -1165,6 +1167,7 @@ SOFTWARE.
         fix.type='button';
         fix.onclick=()=>{
           if(corrections.includes(number))return;
+          undone.length=0;
           corrections.push(number);sheetStorage();
           reviewLine=number;
           renderSheet('已修正第 '+number+' 行。');
@@ -1180,7 +1183,7 @@ SOFTWARE.
   function focusIssue(exact=false){
     const entries=[...byId('sheet-rows').querySelectorAll('details')];
     const pending=entries.filter(entry=>entry.querySelector('.sheet-issue'));
-    const next=exact?pending.find(entry=>Number(entry.dataset.line)===reviewLine)
+    const next=exact?entries.find(entry=>Number(entry.dataset.line)===reviewLine)
       :pending.find(entry=>Number(entry.dataset.line)>reviewLine)||pending[0];
     if(!next)return false;
     reviewLine=Number(next.dataset.line);
@@ -1191,9 +1194,12 @@ SOFTWARE.
   }
   byId('next-issue').onclick=()=>focusIssue();
   byId('handover').addEventListener('keydown',event=>{
-    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&!event.shiftKey&&!event.altKey&&!event.isComposing){
+    if(event.isComposing||event.altKey||event.target.closest('input,textarea,select,[contenteditable]'))return;
+    const key=event.key.toLowerCase();
+    const redo=(key==='z'&&event.shiftKey)||(key==='y'&&event.ctrlKey&&!event.shiftKey);
+    if((event.ctrlKey||event.metaKey)&&(key==='z'||redo)){
       event.preventDefault();
-      if(!event.repeat)byId('undo-sheet').click();
+      if(!event.repeat)byId(redo?'redo-sheet':'undo-sheet').click();
       return;
     }
     if(event.key!=='F8'||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
@@ -1217,6 +1223,7 @@ SOFTWARE.
     byId('sheet-empty').hidden=visible.length>0;
     byId('sheet-empty').textContent=sheetFilter==='fixed'?'还没有修正记录。请先对照原单。':count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
     byId('undo-sheet').disabled=!corrections.length;
+    byId('redo-sheet').disabled=!undone.length;
     byId('next-issue').disabled=!visible.some(row=>row.reason);
     const download=byId('export-sheet');
     download.disabled=!visible.length;
@@ -1227,13 +1234,20 @@ SOFTWARE.
     reviewLine=0;sheetFilter=button.dataset.sheet;
     renderSheet();
   };
-  byId('undo-sheet').onclick=()=>{
-    if(!corrections.length)return;
-    reviewLine=corrections.pop();sheetStorage();
-    if(!sheetSelection(auditSheet(slips,corrections),sheetFilter).some(row=>row.line===reviewLine))sheetFilter='pending';
-    renderSheet('已撤销第 '+reviewLine+' 行的修正。');
+  function moveCorrection(redo){
+    const from=redo?undone:corrections;
+    if(!from.length)return;
+    reviewLine=from.pop();
+    (redo?corrections:undone).push(reviewLine);
+    sheetStorage();
+    if(!sheetSelection(auditSheet(slips,corrections),sheetFilter).some(row=>row.line===reviewLine)){
+      sheetFilter=redo?'fixed':'pending';
+    }
+    renderSheet('已'+(redo?'重做':'撤销')+'第 '+reviewLine+' 行的修正。');
     if(!focusIssue(true))byId('sheet-status').focus();
-  };
+  }
+  byId('undo-sheet').onclick=()=>moveCorrection(false);
+  byId('redo-sheet').onclick=()=>moveCorrection(true);
 
   const workspaces=['overview','review','trace','handover'];
   function showWorkspace(focus=false){
