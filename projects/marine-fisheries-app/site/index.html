@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161c1f" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="查看模拟渔获趋势，复核样本，交班前查出漏填和重复编号，下载核对清单。">
+  <title>澜知海洋 · 渔获趋势、样本复核与交班检查</title>
+  <script>try{const saved=localStorage.getItem('marine.showcase.theme');if(saved==='dark'||saved==='light')document.documentElement.dataset.theme=saved;}catch{}</script>
+  <style>
+    /* Every colour is a token. Dark values follow the system unless the reader picks an appearance. */
+    :root{color-scheme:light;--font:"Inter Variable","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--r-sm:6px;--r-md:8px;--paper:#f3f5f1;--surface:#ffffff;--surface-2:#f5f8f7;--ink:#172f39;--muted:#526a73;--accent:#006b67;--on-accent:#ffffff;--line:#d9e2e1;--control-line:#bccdcc;--hover:#e5efeb;--focus:#d98642;--ok-bg:#e8f2eb;--ok-line:#bdd9cb;--warn-bg:#fcf1df;--warn-line:#e4c99d;--warn-ink:#805121;--off-bg:#e9edf1;--off-line:#bdcbd4;--good-bg:#e3f1e9;--good-ink:#215c45;--trace-line:#d7e5de;--trace-dot:#94ada4;--chart-grid:#e2e9e6;--chart-zone:#faf5ed;--chart-band:#f5dec1;--chart-start:#99aaa6;--chart-history:#087f78;--chart-forecast:#b76529;--map-bg:#eef5f2;--map-grid:#d3e1dd;--map-land:#d4dfd3;--map-current:#b5cecb;--map-gap:#ffffff;--ramp-1:#087f78;--ramp-2:#4e9d94;--ramp-3:#84bcb0;--ramp-4:#a6cdbd;--ramp-5:#bad9c6;--ramp-6:#d1e2d6;--ramp-ink:#173f3b;--ramp-ink-strong:#ffffff}
+    @media screen and (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#0f1416;--surface:#161c1f;--surface-2:#1b2326;--ink:#e4eaea;--muted:#9aaeb2;--accent:#5fc4ba;--on-accent:#0f1416;--line:#263136;--control-line:#36454b;--hover:#202a2e;--focus:#e8a05c;--ok-bg:#14251f;--ok-line:#274a3c;--warn-bg:#2a2013;--warn-line:#5c4721;--warn-ink:#e7bb7c;--off-bg:#1b2227;--off-line:#37444d;--good-bg:#173026;--good-ink:#8fd4b1;--trace-line:#2a3a37;--trace-dot:#566f6a;--chart-grid:#242f33;--chart-zone:#221d14;--chart-band:#4c3b22;--chart-start:#5a6c6f;--chart-history:#45b8ad;--chart-forecast:#e0914f;--map-bg:#121a1c;--map-grid:#1f2a2d;--map-land:#1d2924;--map-current:#2b3f40;--map-gap:#121a1c;}}
+    @media screen{:root[data-theme=dark]{color-scheme:dark;--paper:#0f1416;--surface:#161c1f;--surface-2:#1b2326;--ink:#e4eaea;--muted:#9aaeb2;--accent:#5fc4ba;--on-accent:#0f1416;--line:#263136;--control-line:#36454b;--hover:#202a2e;--focus:#e8a05c;--ok-bg:#14251f;--ok-line:#274a3c;--warn-bg:#2a2013;--warn-line:#5c4721;--warn-ink:#e7bb7c;--off-bg:#1b2227;--off-line:#37444d;--good-bg:#173026;--good-ink:#8fd4b1;--trace-line:#2a3a37;--trace-dot:#566f6a;--chart-grid:#242f33;--chart-zone:#221d14;--chart-band:#4c3b22;--chart-start:#5a6c6f;--chart-history:#45b8ad;--chart-forecast:#e0914f;--map-bg:#121a1c;--map-grid:#1f2a2d;--map-land:#1d2924;--map-current:#2b3f40;--map-gap:#121a1c;}}
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font)}
+    a{color:var(--accent);text-underline-offset:4px}
+    button,select,input{font:inherit}
+    button,select{min-height:40px;border:1px solid var(--control-line);border-radius:var(--r-sm);padding:8px 16px;background:var(--surface);color:var(--ink);transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+    button{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+    button:hover:not(:disabled),select:hover{background:var(--hover)}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+    :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+    [hidden]{display:none!important}
+    svg{display:block;max-width:100%;height:auto}
+    .icon{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+    .skip{position:absolute;left:16px;top:-80px;z-index:5;padding:8px;background:var(--surface)}
+    .skip:focus{top:16px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+    header{display:flex;align-items:center;gap:16px;padding:16px max(24px,calc((100vw - 1264px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+    .brand{font-size:16px;font-weight:600;letter-spacing:-.03em}
+    .brand small{display:block;margin-top:4px;font-size:10px;font-weight:400;letter-spacing:.08em;color:var(--muted)}
+    .theme-toggle{justify-content:center;width:40px;margin-left:auto;padding:0}
+    .theme-toggle .sun,.theme-toggle[data-shows=dark] .moon{display:none}
+    .theme-toggle[data-shows=dark] .sun{display:block}
+
+    main{max-width:1264px;margin:auto;padding:32px 24px 64px}
+    h1{margin:0 0 8px;font-size:30px;font-weight:550;line-height:1.25;letter-spacing:-.04em}
+    h2{margin:0;font-size:16px;font-weight:550}
+    p{margin:8px 0}
+    .intro{max-width:660px;margin:0;font-size:13px;color:var(--muted)}
+    .trial-note{margin:0;padding:8px 16px;border-radius:8px;background:var(--surface-2);font-size:12px;color:var(--muted)}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding-bottom:16px}
+    .controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .control-label{font-size:12px;color:var(--muted)}
+    .status{margin:0 0 24px;padding:8px 16px;border:1px solid var(--ok-line);border-radius:var(--r-sm);background:var(--ok-bg);font-size:12px}
+    .status.weak{border-color:var(--warn-line);background:var(--warn-bg)}
+    .status.offline{border-color:var(--off-line);background:var(--off-bg)}
+    .view-navigation{display:flex;gap:32px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+    .view-navigation a{display:flex;align-items:center;min-height:48px;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;text-decoration:none;transition:color .12s ease,border-color .12s ease}
+    .view-navigation a:hover{color:var(--ink)}
+    .view-navigation a[aria-current]{border-bottom-color:var(--accent);color:var(--ink);font-weight:550}
+    #overview,#review,#trace{scroll-margin-top:72px}
+    .observation-summary{margin:0 0 16px;font-size:12px;color:var(--muted)}
+
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:24px}
+    .metric,.panel{border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+    .metric{padding:16px 24px}
+    .metric .value{margin:8px 0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+    .metric .unit{display:block;margin-top:8px;font-size:12px;font-weight:400;letter-spacing:0}
+    .caption,.label{font-size:12px;color:var(--muted)}
+    .dot{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--accent)}
+    .grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-bottom:24px}
+    .panel{overflow:hidden}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:16px;padding:16px 24px;border-bottom:1px solid var(--line)}
+    .panel-body{padding:0 24px 24px}
+    .two>.panel{max-width:960px;margin:0 auto 24px}
+
+    .chart-wrap{padding:0 16px}
+    #trend{cursor:crosshair}
+    #trend text{font-size:11px;fill:var(--muted)}
+    .c-grid{stroke:var(--chart-grid)}
+    .c-zone{fill:var(--chart-zone);opacity:.6}
+    .c-band{fill:var(--chart-band);opacity:.8}
+    .c-start{stroke:var(--chart-start);stroke-dasharray:4 5}
+    .c-history,.c-forecast{fill:none;stroke:var(--chart-history);stroke-width:3}
+    .c-forecast{stroke:var(--chart-forecast);stroke-dasharray:6 5}
+    .c-history-point{fill:var(--chart-history)}
+    .c-forecast-point{fill:var(--chart-forecast)}
+    .c-cursor{stroke:var(--ink);stroke-opacity:.45;stroke-width:1.5}
+    .c-marker{fill:none;stroke:var(--ink);stroke-width:2}
+    .legend{display:flex;flex-wrap:wrap;gap:16px;padding:8px 24px 16px;font-size:12px;color:var(--muted)}
+    .swatch{display:inline-block;width:16px;height:3px;margin-right:8px;vertical-align:middle;background:var(--chart-history)}
+    .swatch.pred{background:var(--chart-forecast)}
+    .swatch.band{height:8px;background:var(--chart-band)}
+    .inspect{display:grid;grid-template-columns:auto minmax(120px,1fr);align-items:center;gap:8px 16px;padding:0 24px 16px;font-size:12px;color:var(--muted)}
+    .inspect input{width:100%;min-height:32px;accent-color:var(--accent)}
+
+    .map{background:var(--map-bg)}
+    .map text{font-size:11px;fill:var(--muted)}
+
+    .m-land{fill:var(--map-land)}
+
+    [data-area]{stroke:var(--map-gap);stroke-width:2;cursor:pointer;transition:stroke .12s ease}
+    [data-area]:hover{stroke:var(--muted)}
+    [data-area][aria-pressed=true]{stroke:var(--ink);stroke-width:3}
+    .ramp-1{fill:var(--ramp-1)}.ramp-2{fill:var(--ramp-2)}.ramp-3{fill:var(--ramp-3)}.ramp-4{fill:var(--ramp-4)}.ramp-5{fill:var(--ramp-5)}.ramp-6{fill:var(--ramp-6)}
+    .map .area-labels text{font-size:13px;text-anchor:middle;fill:var(--ramp-ink);pointer-events:none}
+    .map .area-labels .strong{fill:var(--ramp-ink-strong)}
+    .map-detail{padding:16px 24px;border-top:1px solid var(--line);background:var(--surface-2);font-size:12px}
+
+    .range-row{display:flex;align-items:center;gap:16px;margin:16px 0}
+    .range-row input{flex:1;min-width:80px;accent-color:var(--accent)}
+    .range-row output{font-weight:600;font-variant-numeric:tabular-nums}
+    .pill{padding:4px 8px;border-radius:999px;background:var(--good-bg);color:var(--good-ink);font-size:12px}
+    .pill.review{background:var(--warn-bg);color:var(--warn-ink)}
+    .trace-list{margin:16px 0;padding:0;list-style:none}
+    .trace-list li{position:relative;margin-left:8px;padding:0 0 16px 24px;border-left:2px solid var(--trace-line);font-size:13px}
+    .trace-list li::before{content:'';position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--trace-dot)}
+    .trace-list li.done::before{background:var(--accent)}
+    .trace-list li:last-child{padding-bottom:0}
+    .trace-result{padding:8px 16px;border:1px dashed var(--control-line);border-radius:var(--r-sm);background:var(--surface-2);font-size:12px}
+    .trace-actions{display:flex;gap:8px;margin-top:16px}
+
+    details{margin-top:16px}
+    summary{cursor:pointer;font-size:12px;color:var(--accent)}
+    .table-scroll{margin-top:16px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-sm)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+    tbody tr:last-child td{border-bottom:0}
+    th{background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:500}
+    .foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+    @media(max-width:850px){
+      .grid{grid-template-columns:1fr}
+      .metrics{grid-template-columns:repeat(2,1fr)}
+      .metric{padding:16px}
+      .metric .value{font-size:24px}
+      .view-navigation{position:sticky;top:0;z-index:4;gap:0;justify-content:space-around;background:var(--paper)}
+      .view-navigation a{padding:0 8px;font-size:12px}
+      h1{font-size:26px}
+      button,select{min-height:48px}
+      .inspect input,.range-row input{min-height:48px}
+      th,td{padding:8px;font-size:12px}
+    }
+    @media(max-width:560px){
+      .toolbar .controls{width:100%}
+      .controls select{flex:1;min-width:0}
+      .controls[role=group]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+      .controls[role=group] .control-label{grid-column:1/-1}
+      .trace-actions{display:grid;grid-template-columns:2fr 1fr}
+      #export-trend{width:100%;justify-content:center}
+      .range-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+      .range-row input{grid-area:2/1/3/3;width:100%;margin:0}
+    }
+    @media(max-width:440px){
+      main{padding:24px 16px 40px}
+      header{padding:16px}
+      .panel-head{padding:16px}
+      .panel-body{padding:0 16px 16px}
+      .legend,.inspect{padding-inline:16px}
+      .map-detail{padding:16px}
+    }
+    button,select{border-radius:8px;font-size:14px;justify-content:center}
+    .controls[role=group]{gap:0}
+    .controls[role=group] .control-label{margin-right:16px}
+    [data-mode]{border-radius:0;margin-left:-1px}
+    [data-mode]:first-of-type{border-radius:8px 0 0 8px}
+    [data-mode]:last-of-type{border-radius:0 8px 8px 0}
+    [data-mode]:focus-visible{position:relative;z-index:1}
+    .status{margin-bottom:8px;border:0;border-inline-start:3px solid var(--accent);border-radius:0 8px 8px 0}
+    .view-navigation a{font-size:14px;gap:8px}
+    .panel-head h2{scroll-margin-top:80px}
+    .queue-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0}
+    .queue-controls label{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;cursor:pointer}
+    .queue-controls input{width:16px;height:16px;accent-color:var(--accent)}
+    #export-review,#advance{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+    #export-review:hover:not(:disabled),#advance:hover:not(:disabled){box-shadow:0 0 0 3px var(--line)}
+    .sample{display:grid;align-items:center;border-top:1px solid var(--line);font-size:14px;grid-template-columns:auto 1fr auto;padding:16px 0;gap:24px;font-variant-numeric:tabular-nums}
+    .sample .sample-action{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+    .sample-action button{font-size:14px;min-height:44px;padding:4px 12px}
+    .review-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px;padding:8px 12px;background:var(--surface-2);border-radius:10px}
+    .review-tools .caption{flex:1;min-width:105px;font-size:14px;color:var(--ink)}
+    .review-tools button{min-height:44px}
+    #samples .sample:first-of-type{border-top:0}
+    @media(max-width:560px){
+      #samples .sample{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-block:12px}
+      .sample progress{grid-column:1}
+      .sample .sample-action{grid-area:1/2/3/3;flex-direction:column;gap:4px}
+    }
+    .sample progress{accent-color:var(--accent);width:100%;height:8px}
+    #empty{padding:24px 16px;background:var(--surface-2);border-radius:8px;font-size:14px;text-align:center}
+    @media(min-width:851px){
+      .view-navigation a::after{content:attr(aria-keyshortcuts);font:12px var(--font);color:var(--muted);padding:0 5px;border:1px solid var(--control-line);border-radius:4px}
+      .metric .unit{margin:8px 0}
+    }
+    @media(max-width:650px){
+      .trial-note{padding:0;background:none}
+      .view-navigation a{font-size:13px}
+      .controls[role=group] .control-label{margin:0 0 8px}
+      .sample{gap:8px}
+      #export-review{width:100%}
+      .panel-head{gap:8px}
+      .metric{padding:16px}
+    }
+    @media print{.toolbar,.trace-actions,.theme-toggle{display:none}.panel,.metric{break-inside:avoid}main{max-width:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+    .metric .label {font-size:14px;font-weight:550;color:var(--ink)}
+    .metric .value {margin:12px 0 8px}
+    .metric .unit {color:var(--muted);font-size:13px}
+    .metric:nth-child(2) .value {color:var(--accent)}
+    .view-navigation {margin-bottom:16px}
+    .view-navigation a[aria-current] {color:var(--accent);border-bottom-width:3px}
+    .metrics {overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--line);gap:1px}
+    .metrics .metric {border:none;border-radius:0;min-width:0}
+    .metric .value .unit {display:inline-block;margin:0 0 0 3px;color:var(--muted);font-size:13px}
+    .metric .value {font-size:clamp(24px,2.3vw,32px);letter-spacing:-.02em}
+    .metric .caption {font-variant-numeric:tabular-nums}
+    #overview .panel-head {align-items:start;flex-wrap:wrap;gap:8px}
+    #inspect-readout {font-variant-numeric:tabular-nums;font-size:14px;color:var(--accent);font-weight:600;max-width:100%}
+    #inspect-readout[data-forecast] {color:var(--warn-ink)}
+    .time-controls {display:flex;align-items:center;gap:8px;min-width:0}
+    .time-controls button {justify-content:center;width:40px;padding:0;flex-shrink:0}
+    @media(min-width:851px){
+      .toolbar {padding-bottom:8px}
+      .metrics .metric {padding:20px}
+      .panel {border-radius:12px}
+    }
+    .panel-head .caption {margin-top:6px;line-height:1.7;font-size:13px}
+    #network-status:not(.weak):not(.offline) {display:none}
+    #threshold-value {min-width:4ch;text-align:right}
+    #review .range-row {background:var(--paper);border-radius:12px;padding:8px 16px}
+    @media(max-width:600px){
+      .metric .label,.metric .unit {font-size:12px}
+      #review .range-row {gap:8px;padding:8px}
+      .range-row input {min-width:0}
+    }
+    /* Shared navigation stays in place while the selected data changes. */
+    @media screen {
+      header{padding:12px max(24px,calc(50% - 608px));gap:16px}
+      header .view-navigation{border:0;margin:0 0 0 32px;gap:8px}
+      header .view-navigation a{font-size:14px;min-height:40px;padding:0 16px;border:0;border-radius:10px}
+      header .view-navigation a:is(:hover,[aria-current]){background:var(--hover);color:var(--accent)}
+
+
+      #review-link{background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600}
+      #review-link:hover{background:var(--hover)}
+      #review-link:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+      .toolbar{align-items:center;gap:16px;margin:0 0 16px;padding:0}
+      .control-label{font-size:13px}
+      .metrics{border:0;background:transparent;gap:16px;overflow:visible}
+      .metrics .metric{border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px color-mix(in srgb,var(--ink) 3%,transparent)}
+      .metric .label{color:var(--muted);font-weight:500;display:flex;align-items:center}
+      .metric .value{font-weight:600;font-variant-numeric:tabular-nums;margin:4px 0}
+      .grid{gap:16px}
+      .panel-head{padding:20px 24px}
+      .panel h2{font-size:18px;font-weight:600}
+      .metric .dot{display:none}
+      #freshness{font-size:24px;line-height:2}
+      #inspect-readout{background:var(--surface-2);padding:6px 10px;border-radius:8px}
+      [data-showcase] {scroll-margin-top:96px}
+    }
+    @media screen and (max-width:850px) {
+      header{display:grid;grid-template-columns:36px 1fr auto;gap:8px;padding:12px 16px 8px}
+      header .view-navigation{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:4px}
+      header .view-navigation a{justify-content:center;padding:0 4px;font-size:13px}
+      .metrics{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+      .metrics .metric{padding:14px}
+
+      .toolbar{gap:10px}
+      .controls[role=group]{display:flex}
+      .controls[role=group] .control-label{margin:0 12px 0 0}
+      .controls[role=group] button{flex:1;min-width:0;padding:6px;justify-content:center}
+      #review-link{padding:10px 12px;font-size:13px}
+      .panel-head{padding:16px}
+      .metric .value .unit{font-size:11px;margin:0}
+      #freshness{line-height:1.6}
+    }
+    @media(max-width:500px){
+
+    }
+
+    @media screen {
+
+      #review-link{white-space:nowrap;background:var(--ink);color:var(--surface);padding:12px 20px}
+      #review-link:hover{background:var(--accent);color:var(--on-accent)}
+      .metrics{font-variant-numeric:tabular-nums}
+      .metric .label svg{opacity:.65}
+      main .panel,.metrics{border:0;box-shadow:0 4px 22px color-mix(in srgb,var(--ink) 4%,transparent)}
+      .panel-head{border-bottom:0;margin-bottom:0}
+      .metric .label svg{margin-left:auto;color:var(--accent);flex-shrink:0}
+      .metric .value{letter-spacing:-.025em}
+      .metric .unit{letter-spacing:normal}
+      .metrics .metric{border:0;border-radius:0;box-shadow:none;background:transparent}
+      .metrics{background:var(--surface);border:1px solid var(--line);border-radius:16px;gap:0;overflow:hidden}
+
+      .catch-area{fill:var(--accent);opacity:.09}
+      .panel-head h2{letter-spacing:.02em}
+      #inspect-readout{font-variant-numeric:tabular-nums}
+    }
+
+    @media screen and (max-width:600px) {
+
+      .metric .label svg{width:16px}
+      .metrics .metric{padding:16px 12px}
+      .metric .label{font-size:12px;gap:4px}
+    }
+    /* A compact register on desktop, one entry per disclosure on small screens. */
+    #handover .panel-head{align-items:center;gap:12px}
+    #handover h2{font-size:22px}
+    .shift-label{color:var(--accent);font-size:13px;font-weight:550;margin:0 0 4px}
+    #handover button{min-height:44px}
+    #handover .action{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+    #handover .action:hover:not(:disabled){background:color-mix(in srgb,var(--accent),var(--ink) 18%)}
+    .sheet-tools,.sheet-filters,.sheet-proof{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .sheet-tools{justify-content:space-between;margin:8px 0 16px}
+    .sheet-filters button,#undo-sheet{border-color:transparent;padding:8px 12px;font-size:14px}
+    .sheet-filters button[aria-pressed=true]{background:var(--hover);color:var(--accent);font-weight:600}
+    .sheet-tools button span{font-variant-numeric:tabular-nums}
+    #sheet-status{color:var(--muted);font-size:14px;margin:8px 0 12px}
+    #sheet-rows details{margin:0;border-top:1px solid var(--line);font-size:14px}
+    #sheet-rows summary{display:grid;grid-template-columns:64px minmax(150px,1.05fr) minmax(134px,1fr) minmax(180px,1.7fr) auto;gap:16px;align-items:center;padding:16px 8px;list-style:none;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+    #sheet-rows summary::-webkit-details-marker{display:none}
+    #sheet-rows summary:hover,#sheet-rows details[open]{background:var(--surface-2)}
+    #sheet-rows small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+    .sheet-issue{color:var(--warn-ink)}
+    .sheet-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--accent)}
+    .sheet-toggle::after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:0 4px 4px 0}
+    details[open] .sheet-toggle::after{transform:rotate(225deg);margin-top:6px}
+    .sheet-proof{justify-content:space-between;padding:8px 16px 16px}
+    .sheet-proof p{margin:0;line-height:1.8}
+    .sheet-proof strong{font-weight:600}
+    #sheet-empty{padding:24px;background:var(--surface-2);border-radius:var(--r-md);text-align:center}
+    .sheet-note{margin:16px 0 0;line-height:1.8;font-size:13px;color:var(--muted)}
+    @media screen and (max-width:850px){
+      #sheet-rows summary{grid-template-columns:1fr auto;gap:6px 12px;padding:16px 4px}
+      .sheet-label{grid-column:1;grid-row:2}
+      .sheet-values{grid-column:2;grid-row:2;text-align:right}
+      .sheet-result{grid-column:1/-1}
+      .sheet-toggle{grid-column:2;grid-row:1;justify-self:end}
+      .sheet-proof{padding:8px 12px 16px}
+      .sheet-proof button,#export-sheet{width:100%}
+      .sheet-filters{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+      .sheet-filters button{padding:6px;gap:6px}
+      .sheet-tools{gap:4px;margin-bottom:0}
+      #undo-sheet{margin-left:auto;padding:0 4px}
+      #handover h2{font-size:20px}
+    }
+    @media screen and (max-width:360px){
+      header .view-navigation a{padding:0;font-size:12px}
+    }
+      #trend-legend[hidden]{display:none}
+    .compare-shoals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 24px 12px}
+    .compare-shoals button{display:grid;grid-template-columns:1fr auto;gap:6px;text-align:left;align-items:baseline;background:var(--surface-2);border:1px solid transparent;border-radius:12px;color:var(--ink);padding:12px 16px;font-size:13px;white-space:normal}
+    .compare-shoals button[aria-pressed=true]{background:var(--hover);border-color:var(--accent);color:var(--accent)}
+    .compare-shoals button:hover{border-color:var(--accent)}
+    .compare-shoals strong{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .compare-shoals small{grid-column:1/-1;font-size:12px;color:var(--muted);font-weight:400}
+    .catch-note{padding:20px 24px 24px}
+    .catch-note h3{font-size:15px;margin:0}
+    .catch-note p{color:var(--muted);font-size:14px;line-height:1.65;margin:8px 0 16px}
+    .catch-note button{margin:0 8px 4px 0;min-height:44px;color:var(--accent);background:var(--surface-2);border:0}
+    .catch-note button:hover{background:var(--hover)}
+    @media(max-width:1040px){
+      .compare-shoals button{grid-template-columns:1fr;padding:10px 12px}
+    }
+    @media(max-width:650px){
+      .compare-shoals{margin:0 16px 12px;gap:6px}
+      .compare-shoals button{padding:10px 8px;gap:4px;line-height:1.4}
+      .compare-shoals small{font-size:11px}
+      .catch-note{padding:16px}
+    }
+      .window-values{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 8px}
+    .window-values div{flex:1;min-width:48px}
+    .window-values dt{font-size:12px;color:var(--muted)}
+    .window-values dd{margin:4px 0 0;font-size:21px;line-height:1.3;font-weight:550;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+    .catch-note button{margin-block:4px}
+      .hero:not([hidden]),.station,.plot-switch,.plot-switch button{display:flex;align-items:center;gap:12px}
+    .hero:not([hidden]){justify-content:space-between;flex-wrap:wrap;margin:24px 0 16px;padding:0;background:none;border:0;box-shadow:none}
+    .station h1{margin:0;font-size:clamp(23px,3vw,30px);letter-spacing:-.035em}
+    .station .trial-note{background:var(--hover);border-radius:6px;font-size:12px;padding:4px 8px;margin:0;color:var(--accent)}
+    #review-link{display:inline-flex;align-items:center;min-height:40px;background:var(--ink);color:var(--surface);padding:0 16px;text-decoration:none;border-radius:8px;font-size:14px}
+    #overview .grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(330px,1fr);gap:20px;align-items:start}
+    #overview .metrics{background:transparent;gap:12px;box-shadow:none;overflow:visible;border:0}
+    #overview .metric{background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:10px}
+    #overview .panel{border:1px solid var(--line);border-radius:12px;box-shadow:none}
+    #overview .panel-head{gap:12px;flex-wrap:wrap;padding:20px 24px}
+    #overview .chart-wrap{padding-inline:12px}
+    .plot-switch{justify-content:flex-end;padding:0 20px}
+    .plot-switch button{font:500 13px var(--font);color:var(--muted);background:none;border:0;gap:6px;min-height:36px;cursor:pointer}
+    .plot-switch button[aria-pressed=true]{color:var(--accent);background:var(--hover)}
+    .peer-line{display:none;fill:none;stroke-width:2.4}
+    .show-history .peer-line{display:block}
+    .fish-0{stroke:var(--map-current);stroke-dasharray:10 4}
+    .fish-1{stroke:var(--chart-forecast);stroke-dasharray:4 4}
+    .fish-2{stroke:var(--muted);stroke-dasharray:12 4 2 4}
+    #overview:has(.show-history) .compare-shoals [aria-pressed=false] span::before{content:"";display:inline-block;width:18px;margin:0 6px 3px 0;border-top:2px dashed var(--map-current)}
+    #overview:has(.show-history) .compare-shoals [data-fish="1"][aria-pressed=false] span::before{border-color:var(--chart-forecast)}
+    #overview:has(.show-history) .compare-shoals [data-fish="2"][aria-pressed=false] span::before{border-color:var(--muted)}
+    .area-register{display:grid;gap:4px;padding:16px}
+    .area-register button{display:grid;grid-template-columns:52px 1fr 104px;gap:10px;align-items:center;text-align:left;padding:10px 12px;min-height:44px;border:0;background:none;color:var(--muted);font-size:13px;border-radius:7px;cursor:pointer}
+    .area-register button:is(:hover,[aria-pressed=true]){background:var(--hover);color:var(--ink)}
+    .area-register strong{text-align:right;font-weight:550;font-variant-numeric:tabular-nums}
+    .area-register meter{min-width:0;width:100%;height:12px;border:0;background:none}
+    .area-register meter::-webkit-meter-bar{border:0;background:var(--surface-2)}
+    .area-register meter::-webkit-meter-optimum-value{background:var(--chart-history);border-radius:6px}
+    .area-register meter::-moz-meter-bar{background:var(--chart-history)}
+    #overview .catch-note{padding:16px 24px}
+    @media(max-width:950px){
+      #overview .grid{grid-template-columns:minmax(0,1fr)}
+      #overview .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #overview .metric{padding:14px}
+    }
+    @media(max-width:580px){
+      .station{gap:6px}.station .trial-note{padding:4px}
+      .hero:not([hidden]){gap:8px;margin:16px 0}#review-link{padding:0 10px;font-size:12px}
+      #overview .panel-head,#overview .catch-note{padding:16px}
+      #overview .chart-wrap{padding:0}
+      #overview .compare-shoals{margin-inline:12px}
+      #overview .compare-shoals button{display:flex;flex-wrap:wrap;padding:8px;gap:4px}
+      .plot-switch{padding-inline:12px}.plot-switch button{min-height:44px}
+    }
+
+:where(button, [role=button], .button, .action) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms, border-color 160ms, color 160ms, opacity 200ms, scale 200ms;
+}
+:is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: .98; }
+:is(button, [role=button], .button, .action):is(:disabled, [aria-disabled=true]) { opacity: .4; cursor: not-allowed; }
+:is(button, [role=button], .button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 3px;
+}
+:is(button, .button, .action) > svg { pointer-events: none; flex-shrink: 0; }
+:is(.view-navigation a,.time-controls button) { min-height: 32px; padding: 4px 10px; border-radius: 8px; }
+:is(.view-navigation a,.time-controls button):not(:disabled):hover { background-color: rgb(128 128 128 / .12); }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes enter-content { from { opacity: .45; translate: 0 4px; } }
+  :is([data-showcase],details[open] > .table-scroll):not([hidden]) { animation: enter-content 180ms ease-out; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(button, [role=button], .button, .action) { transition: none; }
+  :is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: 1; }
+}
+
+    body #main { max-width:1540px; padding-inline:clamp(20px,4vw,72px) }
+    #main .hero { padding-block:12px;margin-bottom:4px }
+    #main .hero h1 { font-weight:600;letter-spacing:-.04em }
+    #main .toolbar { gap:12px 24px;padding-block:8px }
+    #main #overview .grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);align-items:start;gap:clamp(28px,4vw,64px)}
+    #main #overview .panel {min-width:0;background:transparent;padding:0;border:0;box-shadow:none}
+    #overview .panel .panel-head {padding:20px 0 8px;gap:10px;display:flex;align-items:start;flex-wrap:wrap}
+    #overview .panel .panel-head .caption {display:none}
+    #main #inspect-readout{padding:2px 0;max-width:none;text-align:left;background:none}
+    .reading-figure {display:flex;gap:16px;align-items:baseline;padding:4px 0 20px}
+    .reading-figure strong {font:500 clamp(56px,5.6vw,88px)/1.05 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.055em;color:var(--ink)}
+    .reading-figure span{font-size:14px;color:var(--muted)}
+    #overview .panel .compare-shoals {margin:0 0 10px;gap:6px}
+    #overview .panel .compare-shoals button {padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;min-height:44px;border-radius:12px}
+    #overview .panel .compare-shoals button small{display:none}
+    #overview .panel .compare-shoals button strong {font-weight:600;font-size:16px}
+    #main #trend {cursor:crosshair;touch-action:pan-y}
+    #overview .panel .chart-wrap,#overview .panel .panel-body,#overview .panel .plot-switch {padding-inline:0}
+    #main .sea-map {isolation:isolate;position:relative;height:clamp(480px,62vh,700px);background:#23546a url(./sea.webp) center/100% 100% no-repeat;border-radius:16px;margin:8px 0 18px}
+    #main .site {position:absolute;translate:-50% -50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;border-radius:50%;width:60px;height:60px;padding:0;background:#123e4be8;color:white;box-shadow:0 0 0 1px #fff9;border:0;line-height:1.25}
+    #main .site strong{font-size:13px;font-weight:500}
+    #main .site[aria-pressed=true]{background:#fff7d9;color:#153e45;box-shadow:0 0 0 3px #173e4280,0 0 0 5px white}
+    #main .site:focus-visible{outline:3px solid white;outline-offset:7px}
+    #main .site:hover{scale:1.06}
+    .site[data-area=A]{left:46%;top:31%}.site[data-area=B]{left:79%;top:23%}.site[data-area=C]{left:81%;top:51%}
+    .site[data-area=D]{left:24%;top:63%}.site[data-area=E]{left:55%;top:55%}.site[data-area=F]{left:68%;top:72%}
+    .sea-map .chart-key,.sea-map #area-detail{position:absolute;background:#fafbf5ed;color:#173f40;padding:10px 14px;left:20px;border-radius:9px;font-size:14px;margin:0}
+    .sea-map .chart-key{top:18px;font-size:13px}
+    .sea-map #area-detail{bottom:20px;right:20px;padding:18px;font-weight:600;text-align:center}
+    #overview .metrics{margin:28px 0 12px}
+    #main :is(#review,#handover,#trace) {border-radius:16px;border:0;box-shadow:0 3px 18px #203a4008}
+    #main :is(#review,#handover,#trace) :is(button,select,input:not([type=checkbox])) {min-height:44px;border-radius:12px}
+    #main :is(button,#review-link):not(.site){font-weight:600;border-radius:12px;min-height:40px}
+    #main #review-link {background:var(--ink);color:var(--paper);min-height:44px}
+    #main :is(#review,#handover,#trace) tr:hover td{background:var(--surface-2)}
+    @media(max-width:900px){
+      #main #overview .grid{grid-template-columns:1fr;gap:12px}#main .sea-map{height:clamp(410px,119vw,600px)}
+      #main .site{height:50px;width:50px}.sea-map #area-detail{padding:12px;bottom:14px;left:14px;right:14px;font-size:13px}
+      #main .hero h1{font-size:24px}#main #overview .compare-shoals button{padding:8px}
+      #main .controls{gap:6px}#main .hero{flex-wrap:wrap}body #main{padding-inline:16px}
+    }
+    </style>
+<!--
+Lucide static 1.93.0 | https://lucide.dev
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</head>
+<body>
+<a class="skip" href="#main">跳转到内容</a>
+<header>
+  <img src="./marine.svg" width="40" height="40" alt="">
+  <div class="brand">澜知海洋<small>MARINE</small></div>
+  <nav class="view-navigation" aria-label="观测工作区"><a href="#overview" aria-current="page" aria-keyshortcuts="1" title="快捷键 1">观测总览</a><a href="#review" aria-keyshortcuts="2" title="快捷键 2">样本复核</a><a href="#trace" aria-keyshortcuts="3" title="快捷键 3">批次进度</a><a href="#handover" aria-keyshortcuts="4" title="快捷键 4">交班检查</a></nav>
+  <button type="button" id="theme-toggle" class="theme-toggle" aria-label="切换到深色外观">
+    <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="station"><h1>渔获观测</h1><span class="trial-note">模拟数据</span></div>
+    <a href="#review" id="review-link">查看待复核样本</a>
+  </section>
+  <p id="page-error" class="status weak" role="alert" hidden>页面出错了，刷新后再试。</p>
+
+  <div class="toolbar">
+    <div class="controls" id="species-control"><label class="control-label" for="species">选择鱼种</label><select id="species"><option value="0">示例鱼种 A</option><option value="1">示例鱼种 B</option><option value="2">示例鱼种 C</option></select></div>
+    <div class="controls" role="group" aria-label="模拟网络"><span class="control-label">模拟网络</span><button type="button" data-mode="online" aria-pressed="true">正常</button><button type="button" data-mode="weak" aria-pressed="false">弱网</button><button type="button" data-mode="offline" aria-pressed="false">离线</button></div>
+  </div>
+  <div id="network-status" class="status" role="status"><strong>正常：</strong>显示最新数据。</div>
+  <div id="overview" data-showcase="overview">
+    <p id="observation-summary" class="observation-summary" role="status"></p>
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-head"><div><h2>每小时渔获量</h2><div class="caption">选择曲线上的时间，查看每小时渔获量（公斤）。</div></div><output id="inspect-readout" for="inspect" role="status"></output></div>
+        <div class="reading-figure"><strong id="reading-kg"></strong><span>公斤 / 小时</span></div>
+        <div class="compare-shoals" role="group" aria-label="对比同一时间的每小时渔获量，选择鱼种查看曲线">
+          <button type="button" data-fish="0" aria-pressed="true"><span>鱼种 A</span><strong></strong><small></small></button>
+          <button type="button" data-fish="1" aria-pressed="false"><span>鱼种 B</span><strong></strong><small></small></button>
+          <button type="button" data-fish="2" aria-pressed="false"><span>鱼种 C</span><strong></strong><small></small></button>
+        </div>
+        <div class="plot-switch"><button id="compare-history" aria-pressed="false" type="button"><svg aria-hidden="true" focusable="false" class="lucide lucide-chart-no-axes-combined" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16v5" /><path d="M16 14.639V21" /><path d="M20 10.656V21" /><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /><path d="M4 18.463V21" /><path d="M8 14.656V21" /></svg>对照三种鱼的历史曲线</button></div>
+        <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="每小时渔获量的历史与预测曲线" aria-describedby="observation-summary"></svg></div>
+        <div class="legend" id="trend-legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
+        <div class="inspect"><label for="inspect">选择时间</label><div class="time-controls"><button id="earlier" type="button" aria-label="前 15 分钟">←</button><input id="inspect" type="range" min="0" max="10" step="1" value="6"><button id="later" type="button" aria-label="后 15 分钟">→</button></div></div>
+        <section class="catch-note" aria-labelledby="change-title"><h3 id="change-title">过去 90 分钟</h3><dl class="window-values"><div><dt>最低</dt><dd id="low-value"></dd></div><div><dt>平均</dt><dd id="mean-value"></dd></div><div><dt>最高</dt><dd id="high-value"></dd></div></dl><p id="change-summary"></p>
+          <button type="button" id="jump-low">查看最低点</button><button type="button" id="jump-peak">查看最高点</button><button type="button" id="jump-current">回到最近观测</button>
+        </section>
+        <div class="panel-body">
+          <button type="button" id="export-trend"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>下载渔情表（CSV）</button>
+          <details><summary>查看趋势数据表</summary><div class="table-scroll"><table><caption class="sr-only">曲线对应的数值</caption><thead><tr><th>相对时间</th><th>公斤 / 小时</th><th>类型</th><th>范围下限</th><th>范围上限</th></tr></thead><tbody id="chart-data"></tbody></table></div></details>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
+        <div class="sea-map" role="group" aria-label="模拟海区轨迹分布，位置仅作示意">
+          <span class="chart-key">示意海区　·　轨迹数</span>
+          <button class="site" data-area="A" aria-pressed="false"><span>A</span><strong></strong></button>
+          <button class="site" data-area="B" aria-pressed="false"><span>B</span><strong></strong></button>
+          <button class="site" data-area="C" aria-pressed="false"><span>C</span><strong></strong></button>
+          <button class="site" data-area="D" aria-pressed="false"><span>D</span><strong></strong></button>
+          <button class="site" data-area="E" aria-pressed="false"><span>E</span><strong></strong></button>
+          <button class="site" data-area="F" aria-pressed="false"><span>F</span><strong></strong></button>
+          <span id="map-values" hidden></span>
+          <div class="map-detail" id="area-detail" role="status">海区 A</div>
+        </div>
+        <div class="area-register" role="group" aria-label="各海区轨迹数和占比"></div>
+
+
+      </section>
+    </div>
+    <section class="metrics" aria-label="观测概况">
+      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12 2 18 12Q12 22 2 12ZM18 12L22 8V16ZM7 11v1"/></svg></div><div class="value" id="observations">128 <span class="unit">条</span></div><div class="caption">近 30 分钟内记录的轨迹</div></div>
+      <div class="metric"><div class="label">1 小时后预计渔获<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17L9 11L13 15L21 6M14 6H21V13"/></svg></div><div class="value" id="point">12.4 <span class="unit">公斤 / 小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
+      <div class="metric"><div class="label">水体浊度<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2ZM9 15Q9 18 12 18"/></svg></div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
+      <div class="metric"><div class="label">数据状态<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V16M9 19V12M14 19V8M19 19V4"/></svg></div><div class="value" id="freshness">在线</div><div class="caption" id="freshness-detail">数据时间：2026-10-09 10:00</div></div>
+    </section>
+  </div>
+  <div class="two">
+    <section id="review" data-showcase="review" class="panel" hidden>
+      <div class="panel-head">
+        <h2 tabindex="-1">样本复核清单</h2>
+        <button type="button" id="export-review"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>下载清单（CSV）</button>
+      </div>
+      <div class="panel-body">
+        <p class="caption">低于所选分数的样本需人工复核。下载只包含当前显示的样本。</p>
+        <div class="range-row"><label for="threshold">最低分数</label><input id="threshold" type="range" min="50" max="95" value="80" step="5"><output id="threshold-value" for="threshold">80%</output></div>
+        <div class="queue-controls">
+          <label><input type="checkbox" id="pending-only" aria-controls="samples">只看待复核</label>
+          <span class="caption" id="review-count" role="status"></span>
+        </div>
+        <div class="review-tools">
+          <span class="caption" id="review-action" role="status">刷新后可继续复核</span>
+          <button type="button" id="undo-review" disabled>撤销上一步</button>
+          <button type="button" id="clear-review" disabled>重置复核</button>
+          <span class="caption" id="review-storage" role="status" hidden></span>
+        </div>
+        <div id="samples"></div>
+        <p id="empty" hidden>目前没有需要人工检查的样本。取消“只看待复核”可查看全部记录。</p>
+      </div>
+    </section>
+    <section id="handover" data-showcase="handover" class="panel" hidden aria-labelledby="sheet-title">
+      <div class="panel-head">
+        <div>
+          <p class="shift-label">模拟登记表 · 10 月 9 日早班</p>
+          <h2 id="sheet-title" tabindex="-1">交班前核对渔获</h2>
+          <p class="caption">展开一行对照原单。下载的清单只包含当前显示的行。</p>
+        </div>
+        <button type="button" class="action" id="export-sheet">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>下载清单（CSV）</span>
+        </button>
+      </div>
+      <div class="panel-body">
+        <div class="sheet-tools">
+          <div class="sheet-filters" role="group" aria-label="筛选登记行">
+            <button type="button" data-sheet="pending" aria-pressed="true">待核对 <span></span></button>
+            <button type="button" data-sheet="fields" aria-pressed="false">漏填或无效 <span></span></button>
+            <button type="button" data-sheet="duplicate" aria-pressed="false">重复编号 <span></span></button>
+            <button type="button" data-sheet="all" aria-pressed="false">全部 <span></span></button>
+          </div>
+          <button type="button" id="undo-sheet" disabled>撤销上次修正</button>
+        </div>
+        <p id="sheet-status" role="status" tabindex="-1"></p>
+        <div id="sheet-rows"></div>
+        <p id="sheet-empty" hidden></p>
+        <p class="sheet-note">仅检查示例表的登记编号、渔获量和作业时长。同号记录一起核对，不会自动删行。修正只在本页生效，刷新后恢复原表。</p>
+      </div>
+    </section>
+    <section id="trace" data-showcase="trace" class="panel" hidden><div class="panel-head"><h2 tabindex="-1">这批记录保存到哪一步了？</h2></div><div class="panel-body"><p class="caption">示例批次 001 · 点击下方按钮逐步演示。不会上传文件，也不会提交真实记录。</p><ol class="trace-list"><li class="done">保存到本机</li><li>上传加密副本</li><li>提交给协作方</li><li>更新来源记录</li></ol><div class="trace-result" id="trace-result" role="status">已保存到本机，还没有上传。</div><div class="trace-actions"><button type="button" id="advance">下一步</button><button type="button" id="reset">重新演示</button></div></div></section>
+  </div>
+  <footer class="foot">澜知海洋 · MIT 许可</footer>
+</main>
+<script>
+  'use strict';
+  const byId = id => document.getElementById(id);
+  // A script failure is said on the page instead of leaving controls that silently do nothing.
+  const showPageError = () => { byId('page-error').hidden = false; };
+  addEventListener('error', showPageError);
+  addEventListener('unhandledrejection', showPageError);
+
+  // Appearance follows the system until the reader chooses; only that choice is stored.
+  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+  let chosenTheme = document.documentElement.dataset.theme || null;
+  function paintTheme() {
+    const theme = chosenTheme || (darkQuery.matches ? 'dark' : 'light'), toggle = byId('theme-toggle');
+    toggle.dataset.shows = theme;
+    toggle.setAttribute('aria-label', theme === 'dark' ? '切换到浅色外观' : '切换到深色外观');
+  }
+  byId('theme-toggle').addEventListener('click', () => {
+    chosenTheme = byId('theme-toggle').dataset.shows === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = chosenTheme;
+    try { localStorage.setItem('marine.showcase.theme', chosenTheme); } catch {}
+    paintTheme();
+  });
+  darkQuery.addEventListener('change', paintTheme);
+  paintTheme();
+
+  const series = [
+    {history:[6.8,7.4,7.2,8.9,9.2,8.8,10.2],forecast:[10.2,11.3,12.0,13.1,12.4],point:12.4,lower:8.1,upper:17.8,count:128},
+    {history:[3.8,4.4,4.1,5.7,6.1,5.2,6.4],forecast:[6.4,7.2,7.5,8.2,7.8],point:7.8,lower:4.2,upper:12.2,count:84},
+    {history:[10.1,10.6,9.8,11.2,12.6,11.8,13.4],forecast:[13.4,14.2,14.9,15.7,15.1],point:15.1,lower:10.6,upper:20.4,count:163}
+  ];
+  // Eleven points share one geometry: the chart, the scrubber, a click on the chart and the table.
+  const left=53, right=639, upper=28, lower=241;
+  const x=i=>left+(right-left)*i/(mode==='offline'?6:10), y=v=>lower-v/24*(lower-upper);
+  let currentRows=[];
+  // One chart and table per species and availability state (six at most).
+  function trendRows(item,offline) {
+    const rows=item.history.map((value,i)=>[(i-6)*15,value,'历史','','']);
+    if(!offline)item.forecast.slice(1).forEach((value,i)=>rows.push([(i+1)*15,value,'预测',
+      Math.max(0,value-(item.point-item.lower)).toFixed(1),(value+item.upper-item.point).toFixed(1)]));
+    return rows;
+  }
+  function catchChange(item,index) {
+    const value=index<=6?item.history[index]:item.forecast[index-6];
+    const base=index===6?item.history[0]:item.history[6];
+    const delta=Math.round(value*10)-Math.round(base*10);
+    return {value,delta};
+  }
+  const views=[];
+  const compareHistory=byId('compare-history');
+  compareHistory.onclick=()=>{
+    const enabled=compareHistory.getAttribute('aria-pressed')!=='true';
+    compareHistory.setAttribute('aria-pressed',String(enabled));
+    byId('trend').classList.toggle('show-history',enabled);
+    byId('trend').setAttribute('aria-describedby',enabled?'observation-summary compare-history':'observation-summary');
+  };
+  function buildView(item,offline) {
+    const path=(values,offset)=>values.map((v,i)=>`${i?'L':'M'}${x(i+offset).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const low=item.forecast.map(v=>Math.max(0,v-(item.point-item.lower))), high=item.forecast.map(v=>v+(item.upper-item.point));
+    let markup='';
+    [0,6,12,18,24].forEach(v=>{markup+=`<line class="c-grid" x1="${left}" y1="${y(v)}" x2="${right}" y2="${y(v)}"/><text x="38" y="${y(v)+4}" text-anchor="end">${v}</text>`;});
+    if(!offline){
+      markup+=`<rect class="c-zone" x="${x(6)}" y="${upper}" width="${right-x(6)}" height="${lower-upper}"/>`;
+      markup+=`<path class="c-band" d="${path(high,6)} ${low.map((v,i)=>`L${x(i+6)},${y(v)}`).reverse().join(' ')} Z"/>`;
+      markup+=`<line class="c-start" x1="${x(6)}" y1="${upper}" x2="${x(6)}" y2="${lower}"/><text x="${x(6)+8}" y="20">预测起点</text>`;
+      markup+=`<path class="c-forecast" d="${path(item.forecast,6)}"/>`;
+    }
+    markup+=`<path class="catch-area" d="${path(item.history,0)} L${x(6)},${lower} H${left} Z"/>`;
+    // Shared axes, measured points only. Never extend other series into the forecast.
+    series.forEach((other,id)=>{
+      if(other!==item)markup+=`<path class="peer-line fish-${id}" d="${path(other.history,0)}"/>`;
+    });
+    markup+=`<path class="c-history" d="${path(item.history,0)}"/>`;
+    item.history.forEach((v,i)=>{markup+=`<circle class="c-history-point" cx="${x(i)}" cy="${y(v)}" r="3.5"/>`;});
+    if(!offline)item.forecast.slice(1).forEach((v,i)=>{markup+=`<circle class="c-forecast-point" cx="${x(i+7)}" cy="${y(v)}" r="3.5"/>`;});
+    [[0,'−90 min'],[3,'−45 min'],[6,offline?'最后观测':'现在'],[8,'+30 min'],[10,'+60 min']].filter(([i])=>!offline||i<=6).forEach(([i,label])=>{markup+=`<text x="${x(i)}" y="270" text-anchor="middle">${label}</text>`;});
+    markup+=`<line id="trend-cursor" class="c-cursor" y1="${upper}" y2="${lower}"/><circle id="trend-marker" class="c-marker" r="6"/>`;
+    const plot=document.createElementNS('http://www.w3.org/2000/svg','g');
+    plot.innerHTML=markup;
+    const rows=trendRows(item,offline);
+    const cells=rows.map(([minute,...values])=>{
+      const row=document.createElement('tr');
+      for(const v of [minute+' min',...values])row.insertCell().textContent=v===''?'—':v;
+      return row;
+    });
+    return {plot,rows,cells};
+  }
+  byId('export-trend').onclick=()=>{
+    const select=byId('species'), name=select.selectedOptions[0].textContent;
+    downloadCSV('cpue-example-'+(Number(select.value)+1)+'.csv',[
+      '鱼种,相对分钟,CPUE(kg/标准化作业小时),类型,范围下限,范围上限',
+      ...currentRows.map(row=>csvLine([name,...row]))
+    ]);
+  };
+  function drawChart(index) {
+    const item=series[index], offline=mode==='offline';
+    const label=byId('species').selectedOptions[0].textContent;
+    byId('observation-summary').textContent=label+(offline?' · 仅显示已保存的 90 分钟观测':' · 过去 90 分钟的观测与未来 1 小时的预测');
+    const {plot,rows,cells}=views[index+(offline?series.length:0)]??=buildView(item,offline);
+    byId('inspect').max=String(rows.length-1);
+    byId('trend').replaceChildren(plot);
+    byId('trend').setAttribute('aria-label',label+(offline?'已保存的每小时渔获量':'每小时渔获量的历史与预测曲线'));
+    byId('trend-legend').hidden=offline;
+    byId('chart-data').replaceChildren(...cells);
+    byId('point').innerHTML=offline?'—':`${item.point} <span class="unit">公斤 / 小时</span>`;
+    byId('interval').textContent=offline?'离线时暂停预测':`预测范围 ${item.lower}–${item.upper}`;
+    const observations=item.history;
+    byId('low-value').textContent=Math.min(...observations).toFixed(1);
+    byId('mean-value').textContent=(observations.reduce((a,b)=>a+b,0)/observations.length).toFixed(1);
+    byId('high-value').textContent=Math.max(...observations).toFixed(1);
+    const peak=Math.max(...item.history), ago=(6-item.history.indexOf(peak))*15;
+    byId('change-summary').textContent=label+' 在'+(ago?ago+' 分钟前':'最后一次观测时')+'达到最高值，每小时 '+peak.toFixed(1)+' 公斤。';
+    byId('observations').innerHTML=`${item.count} <span class="unit">条</span>`;
+    currentRows=rows;renderInspect();renderArea();
+  }
+  function renderInspect() {
+    const index=Number(byId('inspect').value), row=currentRows[index];if(!row)return;
+    const [minute,value,kind,low,high]=row, when=minute===0?'现在':(minute>0?'+':'−')+Math.abs(minute)+' min';
+    byId('reading-kg').textContent=Number(value).toFixed(1);
+    byId('inspect-readout').textContent=`${minute===0?(mode==='offline'?'最后观测':'当前观测'):when+' · '+kind} · 每小时 ${value} 公斤`+(low===''?'':` · 范围 ${low}–${high}`);
+    byId('inspect-readout').toggleAttribute('data-forecast',minute>0);
+    byId('inspect').setAttribute('aria-valuetext',byId('inspect-readout').textContent);
+    for(const button of fishButtons){
+      const id=Number(button.dataset.fish);
+      const {value,delta}=catchChange(series[id],index);
+      const suffix=index===6?'较起点':'较最近观测';
+      button.setAttribute('aria-pressed',String(id===byId('species').selectedIndex));
+      button.querySelector('strong').textContent=value.toFixed(1);
+      button.querySelector('small').textContent=suffix+(delta===0?' 持平':(delta>0?' +':' −')+(Math.abs(delta)/10).toFixed(1));
+    }
+    byId('earlier').disabled=index===0;
+    byId('later').disabled=index===currentRows.length-1;
+    byId('trend-cursor').setAttribute('x1',x(index));byId('trend-cursor').setAttribute('x2',x(index));
+    byId('trend-marker').setAttribute('cx',x(index));byId('trend-marker').setAttribute('cy',y(value));
+  }
+  const fishButtons=document.querySelectorAll('[data-fish]');
+  for(const button of fishButtons)button.onclick=()=>{
+    byId('species').value=button.dataset.fish;
+    drawChart(Number(button.dataset.fish));
+  };
+  function seek(index) {
+    byId('inspect').value=String(index);
+    renderInspect();
+    byId('inspect').focus();
+  }
+  byId('jump-current').onclick=()=>seek(6);
+  byId('jump-low').onclick=()=>{
+    const values=series[byId('species').selectedIndex].history;
+    seek(values.indexOf(Math.min(...values)));
+  };
+  byId('jump-peak').onclick=()=>{
+    const values=series[byId('species').selectedIndex].history;
+    seek(values.indexOf(Math.max(...values)));
+  };
+  byId('inspect').addEventListener('input',renderInspect);
+  byId('earlier').onclick=()=>{byId('inspect').stepDown();renderInspect();};
+  byId('later').onclick=()=>{byId('inspect').stepUp();renderInspect();};
+  function inspectPoint(event){
+    const box=byId('trend').getBoundingClientRect(), position=(event.clientX-box.left)/box.width*680;
+    if(!box.width||!currentRows.length)return;
+    const step=Math.max(0,Math.min(currentRows.length-1,Math.round((position-left)/(right-left)*(currentRows.length-1))));
+    if(Number(byId('inspect').value)!==step){byId('inspect').value=String(step);renderInspect();}
+  }
+  byId('trend').addEventListener('click',inspectPoint);
+  byId('trend').addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse'||e.buttons)inspectPoint(e);
+  });
+  // Each area takes a fixed share of the selected species' count; choosing one changes no data.
+  const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};let area='A';
+  const areaRows=Object.keys(areaShare).map(name=>{
+    const button=document.createElement('button');
+    button.type='button';
+    const label=document.createElement('span'), bar=document.createElement('meter'), value=document.createElement('strong');
+    label.textContent='海区 '+name;
+    bar.min=0;bar.max=1;bar.setAttribute('aria-hidden','true');
+    button.append(label,bar,value);
+    button.onclick=()=>{ area=name; renderArea(); };
+    document.querySelector('.area-register').append(button);
+    return {button,bar,value};
+  });
+  function renderArea() {
+    const item=series[Number(byId('species').value)], counts=Object.entries(areaShare).map(([name,share])=>[name,Math.round(item.count*share)]);
+    const total=counts.reduce((sum,[,count])=>sum+count,0), chosen=counts.find(([name])=>name===area)[1];
+    counts.forEach(([name,count],i)=>{
+      const {button,bar,value}=areaRows[i];
+      bar.value=count/total;
+      value.textContent=count+' 条 · '+Math.round(bar.value*100)+'%';
+      button.setAttribute('aria-pressed',String(area===name));
+    });
+    byId('map-values').textContent=counts.map(([name,count])=>`${name} ${count}`).join(' · ');
+    document.querySelectorAll('[data-area]').forEach((cell,i)=>{
+      const [name,count]=counts[i];
+      cell.setAttribute('aria-pressed',String(name===area));
+      cell.setAttribute('aria-label','海区 '+name+'，'+count+' 条轨迹');
+      cell.querySelector('strong').textContent=count;
+    });
+    byId('area-detail').textContent=`选定区域 ${area} · ${chosen} 条 · 占六区合计 ${Math.round(chosen/total*100)}%`;
+  }
+  document.querySelectorAll('[data-area]').forEach(cell=>{
+    const choose=()=>{area=cell.dataset.area;renderArea();};
+    cell.addEventListener('click',choose);
+
+  });
+  byId('species').addEventListener('change',event=>drawChart(Number(event.target.value)));
+  let mode='online', traceStep=0;
+  const states={online:{label:'正常：',text:'显示最新数据。',freshness:'在线',detail:'数据时间：2026-10-09 10:00'},weak:{label:'弱网：',text:'只保留概要和趋势。',freshness:'弱网',detail:'数据时间：2026-10-09 10:00'},offline:{label:'离线：',text:'显示最后一次保存的数据，预测已失效。',freshness:'离线',detail:'最后保存：2026-10-09 10:00'}};
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));const state=states[mode];byId('network-status').className=`status ${mode}`;byId('network-status').replaceChildren();const strong=document.createElement('strong');strong.textContent=state.label;byId('network-status').append(strong,document.createTextNode(state.text));byId('freshness').textContent=state.freshness;byId('freshness-detail').textContent=state.detail;drawChart(byId('species').selectedIndex);renderTrace();}));
+  // All fields come from the fixed example datasets, never from uploaded user input.
+  function csvLine(fields){
+    return fields.map(value=>{
+      const text=String(value??'');
+      return /[",\r\n]/.test(text)?'"'+text.replaceAll('"','""')+'"':text;
+    }).join(',');
+  }
+  function downloadCSV(filename,lines){
+    const blob=new Blob(['\uFEFF',lines.join('\r\n'),'\r\n'],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=filename;link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  const samples=[{id:'样本 01',p:.96},{id:'样本 02',p:.87},{id:'样本 03',p:.76},{id:'样本 04',p:.62},{id:'样本 05',p:.54}];
+  const checked=new Set(), edits=[];
+  const reviewKey='marine.review.example.v1';
+  function parseProgress(raw,samples){
+    if(!raw||raw.length>2048)return null;
+    let value;
+    try{value=JSON.parse(raw);}catch{return null;}
+    if(!Number.isInteger(value?.threshold)||value.threshold<50||value.threshold>95||value.threshold%5||
+       typeof value.pending!=='boolean'||!Array.isArray(value.ids)||value.ids.length>samples.length||
+       !value.ids.every(id=>samples.some(sample=>sample.id===id)))return null;
+    return value;
+  }
+  function storageWarning(){
+    byId('review-storage').hidden=false;
+    byId('review-storage').textContent='浏览器无法保存进度，离开前请下载清单。';
+  }
+  try{
+    const saved=parseProgress(sessionStorage.getItem(reviewKey),samples);
+    if(saved){
+      saved.ids.forEach(id=>checked.add(id));
+      byId('pending-only').checked=saved.pending;
+      byId('threshold').value=String(saved.threshold);
+      byId('review-action').textContent='已恢复本标签页的复核进度';
+    }
+  }catch{storageWarning();}
+  function updateProgress(){
+    renderSamples();
+    try{
+      if(byId('clear-review').disabled)sessionStorage.removeItem(reviewKey);
+      else sessionStorage.setItem(reviewKey,JSON.stringify({ids:[...checked],pending:byId('pending-only').checked,threshold:Number(byId('threshold').value)}));
+      byId('review-storage').hidden=true;
+    }catch{storageWarning();}
+  }
+  byId('clear-review').onclick=()=>{
+    if(checked.size&&!confirm('清除本页的复核标记，恢复默认筛选？'))return;
+    checked.clear();
+    edits.length=0;
+    byId('pending-only').checked=false;
+    byId('threshold').value='80';
+    updateProgress();
+    byId('review-action').textContent='已恢复默认设置';
+    byId('threshold').focus();
+  };
+  function toggleReview(id){
+    if(checked.has(id))checked.delete(id);else checked.add(id);
+    updateProgress();
+  }
+  byId('undo-review').onclick=()=>{
+    if(!edits.length)return;
+    const id=edits.pop();
+    toggleReview(id);
+    byId('review-action').textContent='已撤销'+id+'的操作';
+    const entry=sampleRows[samples.findIndex(sample=>sample.id===id)];
+    (entry.row.hidden?byId('pending-only'):entry.button).focus();
+  };
+  const sampleRows=samples.map(sample=>{
+    const row=document.createElement('div');
+    row.className='sample';
+    const text=document.createElement('span');
+    text.textContent=`${sample.id} · ${Math.round(sample.p*100)}%`;
+    const tag=document.createElement('span');
+    const meter=document.createElement('progress');
+    meter.value=sample.p;
+    meter.setAttribute('aria-label',sample.id+' 识别分数');
+    const actions=document.createElement('div'),button=document.createElement('button');
+    actions.className='sample-action';button.type='button';
+    button.onclick=()=>{
+      edits.push(sample.id);
+      if(edits.length>50)edits.shift();
+      toggleReview(sample.id);
+      byId('review-action').textContent=sample.id+(checked.has(sample.id)?' 已复核':' 已取消标记');
+      if(row.hidden)(sampleRows.find(entry=>!entry.row.hidden)?.button??byId('undo-review')).focus();
+    };
+    actions.append(tag,button);
+    row.append(text,meter,actions);
+    byId('samples').append(row);
+    return {row,tag,button};
+  });
+  function reviewList(samples,threshold,onlyPending,reviewed=new Set()){
+    return samples.map(({id,p})=>{
+      const done=reviewed.has(id),pending=!done&&p<threshold;
+      return {id,p,pending,visible:!onlyPending||pending,label:done?'已复核':pending?'人工复核':'保留自动结果'};
+    });
+  }
+  function renderSamples(){
+    const threshold=Number(byId('threshold').value)/100;
+    const list=reviewList(samples,threshold,byId('pending-only').checked,checked);
+    byId('undo-review').disabled=!edits.length;
+    byId('clear-review').disabled=!checked.size&&!byId('pending-only').checked&&threshold===.8;
+    const visible=list.filter(item=>item.visible);
+    const score=byId('threshold').value+'%';
+    byId('threshold-value').textContent=score;
+    byId('threshold').setAttribute('aria-valuetext',score);
+    list.forEach(({pending,label,visible},index)=>{
+      const {tag,row,button}=sampleRows[index];
+      row.hidden=!visible;
+      if(tag.textContent===label)return;
+      const id=samples[index].id;
+      button.textContent=checked.has(id)?'取消标记':'标为已复核';
+      button.setAttribute('aria-label',id+' '+button.textContent);
+      tag.className=pending?'pill review':'pill';
+      tag.textContent=label;
+    });
+    const count=list.filter(item=>item.pending).length;
+    byId('review-link').textContent=count ? '复核 '+count+' 个样本 →' : '查看复核结果 →';
+    byId('review-count').textContent=count+' / '+list.length+' 个待复核 · 已复核 '+checked.size+' 个 · 显示 '+visible.length+' 条';
+    byId('empty').hidden=visible.length>0;
+    const save=byId('export-review');
+    save.disabled=!visible.length;
+    save.onclick=()=>downloadCSV('marine-review-example.csv',[
+      '样本,置信度,阈值,处理方式',
+      ...visible.map(({id,p,label})=>csvLine([id,p.toFixed(2),threshold.toFixed(2),label]))
+    ]);
+  }
+  byId('threshold').addEventListener('input',updateProgress);
+  byId('pending-only').addEventListener('change',updateProgress);
+  const traceTexts=['已保存到本机，还没有上传。','加密副本已上传，还没有提交给协作方。','已提交给协作方，正在等待确认。','协作方已确认，这批记录的来源已更新。'];
+  function renderTrace(){document.querySelectorAll('.trace-list li').forEach((li,index)=>li.classList.toggle('done',index<=traceStep));byId('trace-result').textContent=mode==='offline'&&traceStep<3?'离线时暂停上传和提交，恢复网络后可以继续。':traceTexts[traceStep];byId('advance').disabled=mode==='offline'||traceStep===3;byId('advance').textContent=['模拟上传副本','模拟提交记录','模拟确认','已完成'][traceStep];}
+  byId('advance').addEventListener('click',()=>{traceStep=Math.min(3,traceStep+1);renderTrace();});byId('reset').addEventListener('click',()=>{traceStep=0;renderTrace();});
+  // Seven fixed paper slips. The optional entry contains only transcription differences.
+  // The source spreadsheet starts with a header. Its row numbers survive every filter.
+  const slips=[
+    {requestId:'LAN-1001',at:'08:00',species:'鲐鱼',catchKg:12.4,effortHours:1},
+    {requestId:'LAN-1002',at:'08:15',species:'带鱼',catchKg:8.4,effortHours:1.5,entry:{effortHours:null}},
+    {requestId:'LAN-1003',at:'08:30',species:'鲐鱼',catchKg:7.6,effortHours:1.5},
+    {requestId:'LAN-1004',at:'08:45',species:'鳀鱼',catchKg:0,effortHours:0.5},
+    {requestId:'LAN-1005',at:'09:00',species:'带鱼',catchKg:6.8,effortHours:1,entry:{catchKg:null,effortHours:0}},
+    {requestId:'LAN-1006',at:'09:15',species:'鳀鱼',catchKg:9.8,effortHours:0.75,entry:{requestId:'LAN-1003'}},
+    {requestId:'LAN-1007',at:'09:30',species:'带鱼',catchKg:9.6,effortHours:1.25}
+  ];
+  function auditSheet(slips,corrected){
+    const groups=new Map();
+    const rows=slips.map(({entry,...paper},i)=>{
+      const line=i+2, fixed=corrected.includes(line);
+      const record=fixed?paper:{...paper,...entry};
+      const {requestId,catchKg,effortHours}=record;
+      const errors=[];
+      if(!requestId?.trim())errors.push('漏填登记编号');
+      else{
+        if(!groups.has(requestId))groups.set(requestId,[]);
+        groups.get(requestId).push(line);
+      }
+      if(catchKg==null)errors.push('漏填渔获量');
+      else if(!Number.isFinite(catchKg)||catchKg<0||catchKg>1000000)errors.push('渔获量超出范围');
+      if(effortHours==null)errors.push('漏填作业时长');
+      else if(!Number.isFinite(effortHours)||effortHours>100000)errors.push('作业时长超出范围');
+      else if(effortHours<=0)errors.push('作业时长需大于 0');
+      return {line,record,paper,fixed,errors};
+    });
+    for(const row of rows){
+      const group=groups.get(row.record.requestId)??[];
+      row.related=group.filter(line=>line!==row.line);
+      const reasons=[...row.errors];
+      if(row.related.length)reasons.push('与第 '+row.related.join('、')+' 行编号相同');
+      row.reason=reasons.join('，');
+      row.status=row.reason||(row.fixed?'已按原单修正':'未发现问题');
+    }
+    return rows;
+  }
+  function sheetSelection(rows,filter){
+    if(filter==='all')return rows;
+    if(filter==='fields')return rows.filter(row=>row.errors.length);
+    if(filter==='duplicate')return rows.filter(row=>row.related.length);
+    return rows.filter(row=>row.reason);
+  }
+  function sheetCSV(rows){
+    return ['原表行号,登记编号,时间,鱼种,渔获量(公斤),作业时长(小时),核对结果,关联行号',
+      ...rows.map(({line,record:r,status,related})=>
+        csvLine([line,r.requestId,r.at,r.species,r.catchKg,r.effortHours,status,related.join('、')]))];
+  }
+  const corrections=[];
+  const sheetFilters=document.querySelectorAll('[data-sheet]');
+  let sheetFilter='pending';
+  function part(tag,text,cls=''){
+    const node=document.createElement(tag);
+    node.className=cls;
+    node.textContent=text;
+    return node;
+  }
+  function sheetEntry(row,rows){
+    const details=document.createElement('details'),summary=document.createElement('summary');
+    const {line,record:r,reason,status,related}=row;
+    const label=part('strong',r.requestId||'未填编号','sheet-label');
+    label.append(part('small',r.at+' · '+r.species));
+    const values=part('span',r.catchKg==null?'未填渔获量':r.catchKg+' 公斤','sheet-values');
+    values.append(part('small',r.effortHours==null?'未填时长':r.effortHours+' 小时'));
+    summary.append(part('span','第 '+line+' 行'),label,values,
+      part('span',status,reason?'sheet-result sheet-issue':'sheet-result'),
+      part('span','对照原单','sheet-toggle'));
+    details.append(summary);
+    for(const number of [line,...related]){
+      const {paper,record}=rows[number-2];
+      const proof=part('div','','sheet-proof'),text=part('p','');
+      text.append(part('strong','第 '+number+' 行原单 · '+paper.requestId),
+        part('small',[paper.at,paper.species,paper.catchKg+' 公斤',paper.effortHours+' 小时'].join(' · ')));
+      proof.append(text);
+      if(paper.requestId!==record.requestId||paper.catchKg!==record.catchKg||paper.effortHours!==record.effortHours){
+        const fix=part('button','按原单修正第 '+number+' 行','action');
+        fix.type='button';
+        fix.onclick=()=>{
+          corrections.push(number);
+          renderSheet('已修正第 '+number+' 行。');
+          byId('sheet-status').focus();
+        };
+        proof.append(fix);
+      }
+      details.append(proof);
+    }
+    return details;
+  }
+  function renderSheet(message=''){
+    const rows=auditSheet(slips,corrections);
+    const pending=sheetSelection(rows,'pending');
+    const count=pending.length;
+    let visible=pending;
+    for(const button of sheetFilters){
+      const filter=button.dataset.sheet;
+      const selected=filter==='pending'?pending:sheetSelection(rows,filter);
+      if(filter===sheetFilter)visible=selected;
+      button.setAttribute('aria-pressed',String(filter===sheetFilter));
+      button.querySelector('span').textContent=selected.length;
+    }
+    byId('sheet-status').textContent=message+'共 '+rows.length+' 行，'+count+' 行待核对。当前显示 '+visible.length+' 行。';
+    byId('sheet-rows').replaceChildren(...visible.map(row=>sheetEntry(row,rows)));
+    byId('sheet-empty').hidden=visible.length>0;
+    byId('sheet-empty').textContent=count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
+    byId('undo-sheet').disabled=!corrections.length;
+    const download=byId('export-sheet');
+    download.disabled=!visible.length;
+    download.querySelector('span').textContent=sheetFilter==='all'?'下载登记表（CSV）':'下载清单（CSV）';
+    download.onclick=()=>downloadCSV('marine-handover-'+sheetFilter+'.csv',sheetCSV(visible));
+  }
+  for(const button of sheetFilters)button.onclick=()=>{
+    sheetFilter=button.dataset.sheet;
+    renderSheet();
+  };
+  byId('undo-sheet').onclick=()=>{
+    if(!corrections.length)return;
+    renderSheet('已撤销第 '+corrections.pop()+' 行的修正。');
+    byId('sheet-status').focus();
+  };
+
+  const workspaces=['overview','review','trace','handover'];
+  function showWorkspace(focus=false){
+    const key=workspaces.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
+    const overview=key==='overview';
+    byId('species-control').hidden=!overview;
+    document.querySelector('.toolbar').hidden=key==='handover';
+    byId('network-status').hidden=key==='handover';
+    if(key==='handover'&&!byId('sheet-status').textContent)renderSheet();
+    document.querySelector('.hero').hidden=!overview;
+    for(const panel of document.querySelectorAll('[data-showcase]'))panel.hidden=panel.dataset.showcase!==key;
+    for(const link of document.querySelectorAll('.view-navigation a')){if(link.hash==='#'+key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
+    if(focus){const heading=byId(key).querySelector('h2')||byId(key);heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0);}
+  }
+  addEventListener('hashchange',()=>showWorkspace(true));showWorkspace();
+  // Keep the first three keyboard shortcuts stable when adding workspaces.
+  addEventListener('keydown',event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest?.('input,select,textarea'))return;
+    const key=workspaces[Number(event.key)-1];if(key)location.hash=key;
+  });
+
+  drawChart(0);renderSamples();renderTrace();
+</script>
+</body>
+</html>

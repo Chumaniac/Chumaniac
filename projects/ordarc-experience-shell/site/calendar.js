@@ -1,0 +1,156 @@
+const civil=document.getElementById('civil');
+  const copy=document.getElementById('copy-date');
+  const hint=document.getElementById('hint');
+  const instruction=hint.textContent;
+  const lunar=document.getElementById('lunar');
+  const year=document.getElementById('year');
+  const choices=document.querySelectorAll('[data-date]');
+  let formatter;
+  function calendarEntry(date){
+    const examples={'2024-02-10':['甲辰','正月初一'],'2023-03-22':['癸卯','闰二月初一']};
+    if(Object.hasOwn(examples,date))return examples[date];
+    const calendar=formatter??=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{
+      timeZone:'Asia/Hong_Kong',year:'numeric',month:'long',day:'numeric'
+    });
+    if(calendar.resolvedOptions().calendar!=='chinese')return null;
+    const parts=Object.fromEntries(calendar.formatToParts(new Date(date+'T12:00:00+08:00')).map(p=>[p.type,p.value]));
+    const day=Number(parts.day);
+    if(!parts.yearName||!parts.month||!Number.isInteger(day)||day<1||day>30)return null;
+    const dayName=day===10?'初十':day===20?'二十':day===30?'三十':
+      ['初','十','廿'][Math.floor(day/10)]+'〇一二三四五六七八九'[day%10];
+    return [parts.yearName,parts.month+dayName];
+  }
+  const currentDate=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+  civil.value=currentDate();
+  document.getElementById('today').onclick=()=>{civil.value=currentDate();updateCalendar();};
+  const days=document.getElementById('month-days');
+  const previous=document.getElementById('back-month'),next=document.getElementById('forward-month');
+  function monthShift(date,delta){
+    const [y,m,d]=date.split('-').map(Number);
+    const last=new Date(Date.UTC(y,m+delta,0)).getUTCDate();
+    return new Date(Date.UTC(y,m-1+delta,Math.min(d,last))).toISOString().slice(0,10);
+  }
+  function showMonth(){
+
+    const ok=civil.value && civil.validity.valid, month=ok?civil.value.slice(0,7):'';
+    previous.disabled=!ok||month==='1901-01';
+    next.disabled=!ok||month==='2100-12';
+    document.getElementById('month-name').textContent=ok?month.slice(0,4)+' 年 '+Number(month.slice(5))+' 月':'先选择有效日期';
+    if(days.dataset.month!==month){
+      days.dataset.month=month;
+      days.replaceChildren();
+      if(!ok)return;
+      for(const weekday of '一二三四五六日'){
+        const label=document.createElement('small');label.textContent=weekday;days.append(label);
+      }
+      const offset=(new Date(month+'-01T00:00Z').getUTCDay()+6)%7;
+      for(let i=0;i<offset;i++)days.append(document.createElement('span'));
+      const [year,number]=month.split('-').map(Number);
+      const count=new Date(Date.UTC(year,number,0)).getUTCDate();
+      for(let i=1;i<=count;i++){
+        const date=month+'-'+String(i).padStart(2,'0');
+        let result;
+        try{result=calendarEntry(date);}catch{}
+        const button=document.createElement('button'),small=document.createElement('small');
+        button.dataset.civil=date;button.textContent=String(i);
+        button.setAttribute('aria-label',date+' '+(result?.[1]||'暂不可换算'));
+        small.textContent=result?(result[1].endsWith('初一')?result[1].slice(0,-2):result[1].slice(-2)):'—';
+        button.append(small);days.append(button);
+      }
+    }
+    const today=currentDate();
+    for(const button of days.querySelectorAll('button')){
+      const selected=button.dataset.civil===civil.value;
+      button.classList.toggle('today',button.dataset.civil===today);
+      button.setAttribute('aria-pressed',String(selected));
+      button.tabIndex=selected?0:-1;
+    }
+  }
+  days.onkeydown=event=>{
+    const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];
+    if(!offset||event.altKey||event.ctrlKey||event.metaKey||!civil.validity.valid)return;
+    event.preventDefault();
+    const target=new Date(civil.valueAsNumber+offset*86400000).toISOString().slice(0,10);
+    if(target<civil.min||target>civil.max)return;
+    civil.value=target;updateCalendar();
+    days.querySelector('[aria-pressed="true"]')?.focus();
+  };
+  previous.onclick=()=>{civil.value=monthShift(civil.value,-1);updateCalendar();};
+  next.onclick=()=>{civil.value=monthShift(civil.value,1);updateCalendar();};
+  days.onclick=event=>{
+    const date=event.target.closest('button')?.dataset.civil;
+    if(date){civil.value=date;updateCalendar();}
+  };
+  function updateCalendar(){
+    showMonth();
+    if(copy.lastChild?.nodeType===Node.TEXT_NODE)copy.lastChild.textContent='复制日期';
+    const date=civil.value;
+    for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.date===date));
+    const valid=date&&civil.validity.valid;
+    let entry;
+    if(valid)try{entry=calendarEntry(date);}catch{}
+    copy.disabled=!entry;
+    if (entry && lunar.textContent !== entry[1] && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      lunar.animate?.([{opacity:.52,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:180});
+    }
+    lunar.textContent=entry?entry[1]:'待核对';
+    year.textContent=entry?entry[0]+'年 · '+date:'请选择公历日期';
+    hint.textContent=entry?instruction:valid?'此浏览器不支持农历换算，可查看两个示例。':'请选择 1901 至 2100 年的有效日期。';
+  }
+  for(const b of choices)b.onclick=()=>{civil.value=b.dataset.date;updateCalendar();};
+  civil.addEventListener('input',updateCalendar);
+  copy.onclick=async()=>{
+    const date=civil.value;
+    const text='公历 '+date+' · 农历 '+year.textContent.split(' · ')[0]+lunar.textContent+' · 香港 UTC+08:00';
+    try{await navigator.clipboard.writeText(text);if(date===civil.value){hint.textContent='已复制公历、农历和时区。'; copy.lastChild.textContent='已复制';}}
+    catch{if(date===civil.value)hint.textContent='请选中并复制以下日期。'+text;}
+  };
+  updateCalendar();
+
+
+// Draw a single, deterministic ink landscape on resize. No animation loop or remote assets.
+const artwork=document.getElementById('mountains');
+function paintLandscape(){
+  const w=artwork.clientWidth,h=artwork.clientHeight;
+  if(!w||!h)return;
+  const ratio=Math.min(window.devicePixelRatio||1,2);
+  artwork.width=w*ratio;artwork.height=h*ratio;
+  const ctx=artwork.getContext('2d');
+  if(!ctx)return;
+  ctx.scale(ratio,ratio);
+  const compact=h<w*.9;
+  const sky=ctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,'#eeecdd');sky.addColorStop(.65,'#e2e2d0');sky.addColorStop(1,'#adc0b5');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#c67c54';ctx.beginPath();
+  ctx.arc(.78*w,(compact ? .37 : .36)*h,Math.min(w*.095,h*.12),0,Math.PI*2);ctx.fill();
+  let seed=731;
+  const random=()=>((seed=seed*16807%2147483647)/2147483647);
+  const tones=['#c4cabc','#9eafa1','#78968a','#54786f','#335b51','#173e36'];
+  for(const [layer,tone] of tones.entries()){
+    const ridge=[];
+    function split(x,y,end,level,rough){
+      if(end-x<=1){ridge[x]=y;return;}
+      const mid=(x+end)>>1,peak=(y+level)/2+(random()-.5)*rough;
+      split(x,y,mid,peak,rough*.54);split(mid,peak,end,level,rough*.54);
+    }
+    const line=(compact ? .60 : .47)+layer*(compact ? .056 : .082);
+    split(0,h*(line+(layer%2?-.05:.1)),w,h*(line+(layer%2 ? .055 : -.09)),h*.24);
+    const gradient=ctx.createLinearGradient(0,h*(line-.08),0,h*(line+.19));
+    gradient.addColorStop(0,tone);gradient.addColorStop(1,layer===5?'#123a33':'#d4ddd0');
+    ctx.fillStyle=gradient;ctx.beginPath();ctx.moveTo(0,h);
+    ridge.forEach((v,x)=>ctx.lineTo(x,v));ctx.lineTo(w,h);ctx.fill();
+    if(layer>=3)for(let x=0;x<w;x+=1+Math.floor(random()*3)){
+      const y=ridge[x]+2,size=(.1+random()**3)*(layer-1)*h*.008;
+      ctx.fillStyle=tone;ctx.beginPath();ctx.moveTo(x-size*.16,y);ctx.lineTo(x,y-size);
+      ctx.lineTo(x+size*.16,y);ctx.fill();
+    }
+  }
+  const grain=ctx.getImageData(0,0,artwork.width,artwork.height);
+  for(let i=0;i<grain.data.length;i+=4){
+    const n=(random()-.5)*15;
+    for(let c=0;c<3;c++)grain.data[i+c]+=n;
+  }
+  ctx.putImageData(grain,0,0);
+}
+new ResizeObserver(paintLandscape).observe(artwork);

@@ -1,0 +1,586 @@
+import { preset, maxFileBytes } from './preset.js';
+
+import { retimeSteps, playbackPosition, androidWaveform, appleHapticPattern, trailingPauseMs, validatedPeriod, amplitude, readLibrary, copyName, patternLimit } from './android-waveform.js';
+
+const showPageError = () => { document.querySelector('#page-error').hidden = false; };
+window.addEventListener('error', showPageError);
+window.addEventListener('unhandledrejection', showPageError);
+
+const exportButton = document.querySelector('#export-android');
+const appleButton = document.querySelector('#export-apple');
+const appleTiming = document.querySelector('#apple-timing');
+const list = document.querySelector('#steps');
+const trace = document.querySelector('#trace');
+const output = document.querySelector('output');
+const platformPreview = document.querySelector('#android-preview');
+const platformRows = document.querySelector('#android-steps');
+const platformSummary = document.querySelector('#android-summary');
+function field(parent, text, value, min, max) {
+  const label = document.createElement('label');
+  label.textContent = text;
+  const input = document.createElement('input');
+  Object.assign(input, { type:'number', required:true, value, min, max, step:1 });
+  label.append(input); parent.append(label);
+  return input;
+}
+const addStep = document.querySelector('#insert-step');
+const steps = [];
+const jumpSteps = document.querySelector('#jump-steps');
+const segment = document.querySelector('#segment');
+const segmentInfo = document.querySelector('#segment-info');
+const axis = document.querySelector('.axis');
+
+// Geometry is calculated once per valid shape, shared by the trace and the focused field.
+// Invert the SVG transform so a tap uses elapsed time, even after resizing.
+const scope = document.querySelector('#scope');
+const dividers = document.querySelector('#dividers');
+scope.addEventListener('click', event => {
+  if (shapeChanged || jumpSteps.hidden) return;
+  const matrix = scope.getScreenCTM();
+  if (!matrix) return;
+  const {x} = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+  const step = steps.findLast(item => item.start <= x);
+  step?.jump.click();
+});
+
+function highlightStep(target) {
+  const index = shapeChanged ? -1 : steps.findIndex(step => step.row.contains(target));
+  const active = steps[index];
+  jumpSteps.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  active?.jump.setAttribute('aria-current','step');
+  segment.setAttribute('x', active?.start ?? 0);
+  segment.setAttribute('width', active?.width ?? 0);
+  segmentInfo.textContent = active
+    ? `步骤 ${index+1} · ${active.level.value}% · ${active.time.value} 毫秒`
+    : '强度 0–100%';
+}
+list.addEventListener('focusin', event => highlightStep(event.target));
+list.addEventListener('focusout', event => {
+  if (!list.contains(event.relatedTarget)) highlightStep(null);
+});
+function addRow(step) {
+  const row = document.createElement('fieldset');
+  const title = document.createElement('legend');
+  row.append(title);
+  const level = field(row,'强度（%）',step.value,0,100);
+  const time = field(row,'时长（毫秒）',step.durationMs,100,30000);
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.textContent = '−';
+  remove.addEventListener('click', () => {
+    const index = steps.findIndex(s => s.row === row);
+    if (index < 0 || steps.length === 1) return;
+    recordEdit();
+    steps.splice(index,1);
+    row.remove();
+    updateRows();
+    editorDirty = true;
+    refresh(true);
+    steps[Math.min(index,steps.length-1)].level.focus();
+  });
+  row.append(remove);
+  list.append(row);
+  const jump = document.createElement('button');
+  jump.type = 'button';
+  jump.addEventListener('click', () => {
+    level.focus();
+    level.select();
+  });
+  steps.push({row,title,level,time,remove,jump});
+}
+function updateRows() {
+  jumpSteps.replaceChildren(...steps.map(step => step.jump));
+  steps.forEach(({title,remove},index) => {
+    title.textContent = '步骤 ' + (index + 1);
+    remove.setAttribute('aria-label','移除步骤 ' + (index + 1));
+    remove.disabled = steps.length === 1;
+  });
+  addStep.disabled = steps.length >= 64;
+  document.querySelector('#step-count').textContent = steps.length + ' 步，最多 64 步';
+}
+preset.steps.forEach(addRow);
+updateRows();
+const form = document.querySelector('form');
+const cyclesInput = document.querySelector('#cycles');
+let editorDirty=false;
+const selector = document.querySelector('#pattern-select');
+let patterns = [{...preset,id:newId()}];
+let active = 0;
+let shapeChanged = true;
+let preferences = {defaultIntensity:20,defaultDurationMs:1000};
+const patternName = document.querySelector('#pattern-name');
+patternName.value = preset.name;
+const status = document.querySelector('#file-status');
+// Keep only plain values, including incomplete number fields. No DOM nodes or device commands.
+const undoButton = document.querySelector('#undo-edit');
+const redoButton = document.querySelector('#redo-edit');
+const undo = [], redo = [];
+let beforeFocus = null;
+function snapshot() {
+  return {name:patternName.value, cycles:cyclesInput.value,
+    steps:steps.map(({level,time})=>({value:level.value,durationMs:time.value}))};
+}
+function updateHistory() {
+  undoButton.disabled = !undo.length;
+  redoButton.disabled = !redo.length;
+}
+function recordEdit(previous = snapshot()) {
+  undo.push(previous);
+  if (undo.length > 40) undo.shift();
+  redo.length = 0;
+  updateHistory();
+}
+// One undo record per field visit, including spinner buttons and paste.
+form.addEventListener('focusin', event => {
+  beforeFocus = event.target instanceof HTMLInputElement ? snapshot() : null;
+});
+form.addEventListener('focusout', () => { beforeFocus = null; });
+function restore(from, to) {
+  if (!from.length) return;
+  to.push(snapshot());
+  const saved = from.pop();
+  patternName.value = saved.name;
+  cyclesInput.value = saved.cycles;
+  steps.length = 0;
+  list.replaceChildren();
+  saved.steps.forEach(addRow);
+  editorDirty = true;
+  beforeFocus = null;
+  updateRows();
+  updateHistory();
+  refresh(true);
+  status.textContent = from === undo ? '已撤销上一步' : '已重做上一步';
+}
+undoButton.onclick = () => restore(undo, redo);
+redoButton.onclick = () => restore(redo, undo);
+addStep.addEventListener('click', () => {
+  if (steps.length >= 64) return;
+  recordEdit();
+  addRow({value:preferences.defaultIntensity,durationMs:preferences.defaultDurationMs});
+  updateRows();
+  editorDirty = true;
+  refresh(true);
+  steps.at(-1).level.focus();
+});
+const libraryButton = document.querySelector('#export-library');
+const fieldError = document.createElement('p');
+fieldError.id = 'step-error';
+fieldError.setAttribute('role','alert');
+let invalidField;
+function explainField(field) {
+  if (invalidField && invalidField !== field) {
+    invalidField.removeAttribute('aria-invalid');
+    invalidField.removeAttribute('aria-describedby');
+  }
+  invalidField = field;
+  if (!field) {
+    fieldError.hidden = true;
+    return;
+  }
+  const index = steps.findIndex(step => step.level === field || step.time === field);
+  const title = index < 0 ? '总轮数' : '第 '+(index+1)+' 步的'+(steps[index].level === field ? '强度' : '时长（毫秒）');
+  const message = field === patternName ? '请填写节奏名称。' : title+'应为 '+field.min+' 至 '+field.max+' 的整数。';
+  const parent = field.closest('fieldset') || field.closest('label');
+  if (fieldError.parentElement !== parent) parent.append(fieldError);
+  field.setAttribute('aria-invalid','true');
+  field.setAttribute('aria-describedby','step-error');
+  fieldError.hidden = false;
+  if (fieldError.textContent !== message) fieldError.textContent = message;
+  clear(message);
+}
+const play = document.querySelector('#play');
+const playLabel = document.querySelector('#play-label');
+const rewind = document.querySelector('#rewind');
+const playhead = document.querySelector('#playhead');
+const scrub = document.querySelector('#scrub');
+const clock = document.querySelector('#clock');
+const playStatus = document.querySelector('#play-status');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let track = null, frame = 0, timer = 0, running = false, started = 0, elapsed = 0;
+let lit = null;
+function pausePlayback(at) {
+  running = false;
+  cancelAnimationFrame(frame);
+  clearTimeout(timer);
+  play.removeAttribute('data-playing');
+  if (at !== undefined && track) paintPlayback(at);
+  playLabel.textContent = !track || elapsed === 0 ? '播放' : elapsed >= track.total ? '重播' : '继续';
+}
+function resetPlayback() {
+  elapsed = 0;
+  pausePlayback();
+  track = null;
+  lit?.removeAttribute('data-playing');
+  lit = null;
+  playhead.setAttribute('visibility','hidden');
+  playStatus.textContent = '';
+  clock.textContent = '0 秒';
+  scrub.value = '0';
+  scrub.removeAttribute('aria-valuetext');
+  rewind.disabled = play.disabled = scrub.disabled = true;
+}
+function paintPlayback(ms) {
+  const {draft,period,cycles,total} = track;
+  elapsed = Math.max(0, Math.min(total, Math.round(ms)));
+  const {cycle,index,within,remaining} = playbackPosition(draft,period,cycles,elapsed);
+  const next = steps[index].jump;
+  if (lit !== next) {
+    lit?.removeAttribute('data-playing');
+    lit = next;
+    lit.setAttribute('data-playing','');
+  }
+  const description = '第 '+cycle+' 轮 · 步骤 '+(index+1)+' · '+(draft[index].value ? draft[index].value+'%' : '停顿');
+  if (playStatus.textContent !== description) playStatus.textContent = description;
+  const time = running && elapsed < total
+    ? (Math.floor(elapsed/100)/10).toFixed(1)+' 秒' : elapsed/1000+' 秒';
+  if (clock.textContent !== time || elapsed === total || !running || reduceMotion.matches) {
+    clock.textContent = time;
+    scrub.value = String(elapsed);
+    scrub.setAttribute('aria-valuetext',time+'，'+description);
+  }
+  playhead.setAttribute('visibility','visible');
+  playhead.setAttribute('transform','translate('+(600*within/period)+' 0)');
+  const atStart = elapsed === 0 && !running;
+  if (rewind.disabled !== atStart) rewind.disabled = atStart;
+  return remaining;
+}
+function tick() {
+  if (!running) return;
+  const remaining = paintPlayback(performance.now()-started);
+  if (elapsed >= track.total) { pausePlayback(); return; }
+  // Reduced motion moves only on a step boundary. Neither clock accumulates drift.
+  if (reduceMotion.matches) timer = setTimeout(tick, Math.max(1, remaining));
+  else frame = requestAnimationFrame(tick);
+}
+function pauseAtCurrentTime() {
+  if (!running) return;
+  pausePlayback(performance.now()-started);
+}
+play.onclick = () => {
+  if (running) { pauseAtCurrentTime(); return; }
+  if (!track || document.hidden) return;
+  if (elapsed >= track.total) elapsed = 0;
+  running = true;
+  playLabel.textContent = '暂停';
+  play.setAttribute('data-playing','');
+  started = performance.now()-elapsed;
+  tick();
+};
+rewind.onclick = () => pausePlayback(0);
+scrub.oninput = () => pausePlayback(scrub.valueAsNumber);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAtCurrentTime(); });
+window.addEventListener('pagehide', pauseAtCurrentTime);
+reduceMotion.addEventListener('change', pauseAtCurrentTime);
+
+function refresh(changed) {
+  resetPlayback();
+  shapeChanged ||= changed;
+  const invalid = form.querySelector('input:invalid');
+  explainField(invalid);
+  if (!invalid && form.checkValidity()) preview(true);
+}
+function clear(message) {
+  resetPlayback();
+  dividers.removeAttribute('d');
+  jumpSteps.hidden = true;
+  shapeChanged = true;
+  document.querySelector('#trace-fill').removeAttribute('d');
+  trace.style.visibility = 'hidden';
+  axis.hidden = true;
+  highlightStep(null);
+  platformPreview.hidden = true;
+  exportButton.disabled = appleButton.disabled = libraryButton.disabled = true;
+  appleTiming.textContent = '';
+  output.textContent = message;
+}
+function readDraft() {
+  return {
+    draft: steps.map(step => ({value:step.level.valueAsNumber, durationMs:step.time.valueAsNumber})),
+    cycles: cyclesInput.valueAsNumber,
+  };
+}
+function adjustTime(percent) {
+  const {draft,cycles}=readDraft();
+  try {
+    const next=retimeSteps(draft,cycles,percent);
+    recordEdit();
+    next.forEach((step,index)=>{ steps[index].time.value=String(step.durationMs); });
+    editorDirty=true;
+    refresh(true);
+    status.textContent='每一步和停顿已同步调整，强度不变。可用撤销还原。';
+  } catch(error) { status.textContent=error.message; }
+}
+document.querySelector('#shorten').onclick=()=>adjustTime(80);
+document.querySelector('#lengthen').onclick=()=>adjustTime(120);
+function download(value, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(value)], {type:'application/json'}));
+  try {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    if (filename === 'haptic-studio-library.json') editorDirty = false;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+function preview(validForm = false) {
+  if (!validForm && !form.reportValidity()) return null;
+  const {draft, cycles} = readDraft();
+  let period;
+  try {
+    period = validatedPeriod(draft, cycles);
+  } catch (error) {
+    clear(error.message);
+    return null;
+  }
+  const total = period * cycles;
+  if (!track) {
+    track = {draft,period,cycles,total};
+    scrub.max = String(total);
+    play.disabled = scrub.disabled = false;
+  }
+  if (shapeChanged) {
+    let elapsed=0;
+    const points = ['M0 120'];
+    // Share rows across edits so typing in one field keeps the other cells intact.
+    while (platformRows.rows.length > draft.length) platformRows.deleteRow(-1);
+    draft.forEach(({value,durationMs},index)=>{
+      const jump = steps[index].jump;
+      const label = '步骤 '+(index+1)+'，强度 '+value+'%，'+durationMs+' 毫秒';
+      if (jump.getAttribute('aria-label') !== label) {
+        jump.setAttribute('aria-label',label);
+        jump.textContent = String(index+1).padStart(2,'0')+' · '+value+'%';
+      }
+      steps[index].start = 600*elapsed/period;
+      steps[index].width = 600*durationMs/period;
+      elapsed += durationMs;
+      points.push('V'+(120-value),'H'+(600*elapsed/period).toFixed(2));
+      const row = platformRows.rows[index] ?? platformRows.insertRow();
+      [index+1,durationMs,amplitude(value),value ? value / 100 : '停顿'].forEach((number,column) => {
+        const cell = row.cells[column] ?? row.insertCell();
+        const text = String(number);
+        if (cell.textContent !== text) cell.textContent = text;
+      });
+    });
+    dividers.setAttribute('d',steps.slice(1).map(({start}) => 'M'+start+' 20V120').join(' '));
+    const line=points.join(' ');
+    trace.setAttribute('d',line);
+    document.querySelector('#trace-fill').setAttribute('d',line+'V120H0Z');
+    document.querySelector('#midpoint').textContent = period/2000+' 秒';
+    document.querySelector('#endpoint').textContent = period/1000+' 秒';
+    shapeChanged = false;
+  }
+  jumpSteps.hidden = false;
+  trace.style.visibility = '';
+  axis.hidden = false;
+  highlightStep(document.activeElement);
+  output.textContent = `每轮 ${period/1000} 秒 × ${cycles} 轮 · 共 ${total/1000} 秒`;
+  const pause = trailingPauseMs(draft);
+  appleButton.disabled = pause === period;
+  appleTiming.textContent = appleButton.disabled
+    ? '当前只有停顿。把至少一步的强度调到 0 以上，即可导出 Apple 文件。'
+    : pause ? `Apple 文件在第 ${(total-pause)/1000} 秒结束，末尾 ${pause/1000} 秒停顿不写入文件。`
+            : `两个平台的节奏都在第 ${total/1000} 秒结束。`;
+  platformSummary.textContent = `Android 共 ${draft.length * cycles} 步，Apple 共 ${draft.filter(step=>step.value>0).length * cycles} 段振动。停顿通过时间间隔保留。`;
+  exportButton.disabled = libraryButton.disabled = false;
+  platformPreview.hidden = false;
+  return {draft, cycles};
+}
+function exportCurrent(convert, filename) {
+  const params = preview();
+  if (!params) return;
+  try {
+    download(convert(params.draft, params.cycles), filename);
+  } catch (error) { output.textContent=error.message; }
+}
+exportButton.onclick = () => exportCurrent(androidWaveform, 'android-waveform.json');
+appleButton.onclick = () => exportCurrent(appleHapticPattern, 'haptic-pattern.ahap');
+form.addEventListener('input', event => {
+  if (event.target === selector) return;
+  if (beforeFocus) {
+    recordEdit(beforeFocus);
+    beforeFocus = null;
+  }
+  editorDirty = true;
+  refresh(list.contains(event.target));
+});
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  preview(true);
+  output.scrollIntoView({block:'nearest'});
+});
+preview();
+
+function keepCurrent() {
+  if (!form.reportValidity()) return false;
+  try {
+    const name = patternName.value.trim();
+    if (!name || /[\u0000-\u001f\u007f]/u.test(name)) throw Error('请填写节奏名称。');
+    const {draft,cycles} = readDraft();
+    validatedPeriod(draft,cycles);
+    patterns[active] = {id:patterns[active].id,name,cycles,steps:draft};
+    if (selector.options.length) selector.options[active].textContent = label(patterns[active],active);
+    return true;
+  } catch (error) { output.textContent=error.message; return false; }
+}
+libraryButton.addEventListener('click', () => {
+  if (keepCurrent()) download({version:1,preferences,patterns}, 'haptic-studio-library.json');
+});
+function label(pattern,index) {return (index+1)+' / '+patterns.length+' · '+pattern.name;}
+selector.addEventListener('change', () => {
+  const next = selector.selectedIndex;
+  if (!keepCurrent()) { selector.selectedIndex=active; return; }
+  active = next;
+  showPattern(patterns[active]);
+});
+
+const examples={
+ wave:{name:'轻微起伏',values:[0,10,20,0],durations:[1000,1000,1000,1000]},
+ double:{name:'双击提醒',values:[25,0,16,0],durations:[200,200,200,600]},
+ pulse:{name:'规律间歇',values:[18,0,18,0],durations:[600,600,600,600]},
+};
+const templateChoice=document.querySelector('#template-choice');
+function describeTemplate(){const e=examples[templateChoice.value];if(!e)return;document.querySelector('#template-detail').textContent=`${e.name} · 最高 ${Math.max(...e.values)}% · 每轮 ${e.durations.reduce((n,v)=>n+v,0)/1000} 秒`;}
+templateChoice.addEventListener('change',describeTemplate);
+function replacePattern(library) {
+  if (editorDirty && !window.confirm('打开文件会替换所有尚未保存的节奏。继续吗？')) {
+    status.textContent = '已取消，当前节奏已保留。';
+    return;
+  }
+  patterns = library.patterns;
+  preferences = library.preferences;
+  active = 0;
+  editorDirty = false;
+  syncLibrary();
+}
+const newPattern = document.querySelector('#new-pattern');
+const copyPattern = document.querySelector('#copy-pattern');
+const removePattern = document.querySelector('#remove-pattern');
+function syncLibrary() {
+  selector.replaceChildren(...patterns.map((pattern,i)=>new Option(label(pattern,i),pattern.id)));
+  selector.selectedIndex = active;
+  selector.parentElement.hidden = patterns.length < 2;
+  newPattern.disabled = copyPattern.disabled = patterns.length >= patternLimit;
+  removePattern.disabled = patterns.length === 1;
+  document.querySelector('#library-hint').textContent = patterns.length >= patternLimit
+    ? '已有 20 条节奏。请先保存文件，再移除不需要的节奏。'
+    : '切换时保留修改，关闭前请保存全部节奏。';
+  showPattern(patterns[active]);
+}
+function appendPattern(duplicate) {
+  if (patterns.length >= patternLimit || !keepCurrent()) return;
+  const source = patterns[active];
+  patterns.push(duplicate ? {
+    ...source, id:newId(), name:copyName(source.name,patterns),
+    steps:source.steps.map(step=>({...step}))
+  } : {
+    id:newId(), name:'新节奏', cycles:1,
+    steps:[{value:preferences.defaultIntensity,durationMs:preferences.defaultDurationMs}]
+  });
+  active = patterns.length-1;
+  editorDirty = true;
+  syncLibrary();
+  patternName.focus();
+  patternName.select();
+  status.textContent = (duplicate ? '已复制当前节奏' : '已新建节奏')+'，请为它命名并保存全部节奏。';
+}
+newPattern.onclick = () => appendPattern(false);
+copyPattern.onclick = () => appendPattern(true);
+removePattern.onclick = () => {
+  if (patterns.length < 2 || !confirm('从当前列表移除「'+(patternName.value.trim()||patterns[active].name)+'」和它的修改？原文件不受影响。')) return;
+  patterns.splice(active,1);
+  active = Math.min(active,patterns.length-1);
+  editorDirty = true;
+  syncLibrary();
+  status.textContent = '已移除。当前为「'+patterns[active].name+'」，保存全部节奏后生效。';
+};
+function showPattern(pattern) {
+  resetPlayback();
+  undo.length = redo.length = 0;
+  beforeFocus = null;
+  updateHistory();
+  shapeChanged = true;
+  patternName.value = pattern.name;
+  cyclesInput.value = pattern.cycles;
+  list.replaceChildren();
+  steps.length = 0;
+  explainField(null);
+  pattern.steps.forEach(addRow);
+  updateRows();
+  preview();
+  status.textContent = '已载入「' + pattern.name + '」 · ' + steps.length + ' 步';
+  steps[0].level.focus();
+}
+document.querySelector('#template-load').addEventListener('click',()=>{
+  const example=examples[templateChoice.value];
+  if (!example || (editorDirty && !confirm('用示例替换当前节奏？其他节奏会保留。'))) return;
+  editorDirty = true;
+  showPattern({
+    name:example.name, cycles:1,
+    steps:example.values.map((value,i)=>({value,durationMs:example.durations[i]}))
+  });
+});
+const picker = document.querySelector('#open-file');
+const openButton = document.querySelector('#open-library');
+openButton.addEventListener('click',()=>picker.click());
+picker.addEventListener('change',async()=>{
+  const file = picker.files[0];
+  picker.value = '';
+  if (!file || openButton.disabled) return;
+  openButton.disabled = true;
+  status.textContent = '正在打开节奏文件…';
+  try {
+    if (file.size > maxFileBytes) throw Error('文件太大，请选择不超过 128 KiB 的节奏文件。');
+    const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    replacePattern(readLibrary(text));
+  } catch (error) {
+    const message = error instanceof SyntaxError || error instanceof TypeError
+      ? '文件格式不对，请打开用“保存全部节奏”下载的 JSON 文件。' : error.message;
+    status.textContent = message + ' 当前节奏已保留。';
+  } finally {
+    openButton.disabled = false;
+  }
+});
+window.addEventListener('beforeunload',event=>{if(editorDirty){event.preventDefault();event.returnValue='';}});
+describeTemplate();
+
+// crypto.randomUUID exists only on HTTPS and localhost; a copy opened from another host still has to export.
+function newId() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40; bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+
+// Ctrl/⌘ + Enter plays or pauses, Ctrl/⌘ + S exports the library file, with Shift the Android parameters.
+window.addEventListener('keydown', event => {
+  if (event.isComposing || event.repeat || !(event.ctrlKey || event.metaKey) || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key === 'z' && !event.target.closest?.('input,textarea,[contenteditable]')) {
+    event.preventDefault();
+    (event.shiftKey ? redoButton : undoButton).click();
+  } else if (key === 'enter' && !event.shiftKey) { event.preventDefault(); if (play.disabled) preview(); else play.click(); }
+  else if (key === 'o' && !event.shiftKey) { event.preventDefault(); openButton.click(); }
+  else if (key === 's') { event.preventDefault(); (event.shiftKey ? exportButton : libraryButton).click(); }
+});
+
+// Appearance follows the system until the reader chooses; only that choice is stored.
+const themeToggle = document.querySelector('#theme-toggle');
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+let chosenTheme = null;
+try { const saved = localStorage.getItem('haptic.editor.theme'); if (saved === 'dark' || saved === 'light') chosenTheme = saved; } catch {}
+function paintTheme() {
+  const theme = chosenTheme || (darkQuery.matches ? 'dark' : 'light');
+  if (chosenTheme) document.documentElement.dataset.theme = chosenTheme;
+  themeToggle.dataset.shows = theme;
+  themeToggle.setAttribute('aria-label', theme === 'dark' ? '切换到浅色外观' : '切换到深色外观');
+}
+themeToggle.addEventListener('click', () => {
+  chosenTheme = themeToggle.dataset.shows === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('haptic.editor.theme', chosenTheme); } catch {}
+  paintTheme();
+});
+darkQuery.addEventListener('change', paintTheme);
+paintTheme();
