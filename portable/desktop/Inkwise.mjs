@@ -11,7 +11,9 @@ export async function exercise(page, { source, capture }) {
   await page.locator('#revision-text').fill(edited.join(''));
   await page.locator('#run-comparison').click();
   assert.match(await page.locator('#revision-result').innerText(), /共 2 处/);
+  await page.locator('#revision-forward').focus();
   await page.locator('#revision-forward').click();
+  if (source === 'candidate') assert.equal(await page.evaluate(() => document.activeElement.id), 'revision-back');
   await page.keyboard.press('Shift+F7');
   assert.match(await page.locator('#next-draft').innerText(), /新增0/);
   if (source === 'candidate') {
