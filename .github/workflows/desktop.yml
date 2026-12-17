@@ -5,7 +5,7 @@ on:
       project:
         description: Application to exercise
         type: choice
-        options: [ordarc-experience-shell]
+        options: [ordarc-experience-shell, skillsync]
       source:
         description: Build a candidate or check the pinned previous release
         type: choice

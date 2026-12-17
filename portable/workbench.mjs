@@ -36,9 +36,11 @@ if (process.argv.includes('--check')) {
   } finally { await instance.close(); }
 } else {
   console.log(address+'\nKeep this window open. Press Ctrl+C to quit.');
-  const child = process.platform === 'win32'
+  if (!process.argv.includes('--no-open')) {
+    const child = process.platform === 'win32'
     ? spawn(join(process.env.SystemRoot,'System32','rundll32.exe'),['url.dll,FileProtocolHandler',address],{stdio:'ignore'})
     : spawn('xdg-open',[address],{stdio:'ignore'});
-  child.once('error',()=>console.log('Open the address above in your browser.'));
-  child.unref();
+    child.once('error',()=>console.log('Open the address above in your browser.'));
+    child.unref();
+  }
 }
