@@ -1,7 +1,7 @@
 {
  "ordarc-experience-shell":["Ordarc", "31db6fbcccb14462a362aa2b49056be1497c70d4", "guide", 19216, "本机对照公历与农历，按月翻查。排盘、记录和整库恢复请联网打开正式站。"],
  "inkwise-app":["Inkwise", "e46058ccd15418ce4b60d98cd6a19af8c906fb1c", "demo/dist", 19211, "给作文打分，写评语。打开两稿对照，按上一处、下一处核对修改。"],
- "marine-fisheries-app":["Marine", "063beea87807e6945fcf029a8c30e6fc22392338", "showcase", 19212, "查看三种鱼的渔获变化，定位高低点，练习样本复核与交班。自带模拟数据。"],
+ "marine-fisheries-app":["Marine", "1962611cb69bda2bde121e6522dd855f2eb49659", "showcase", 19212, "查看三种鱼的渔获变化，定位高低点，练习样本复核与交班。自带模拟数据。"],
  "haptic-bridge-app":["HapticBridge", "1050e40ef6fce85174620a69713fba2d55014a64", "browser-dist", 19213, "编辑振动与停顿，批量调整时长，导出 Android 和 Apple 触感文件。"],
  "shiye-notes":["ShiyeNotes", "4645f86870972fac5ef1478154c72b645e5cac27", "dist", 19214, "写笔记、整理提纲和还原旧稿。与在线版分开保存，请用“备份全部记录”和“打开记录文件”迁移。"],
  "skillsync":["SkillSync", "71ba4619d03fcf1143b5eafb1112d4bfc6b81865", "browser-dist", 19215, "检查文档格式和名称，预览修改。使用本机工作台检查目录、比较报告或恢复副本。"]
