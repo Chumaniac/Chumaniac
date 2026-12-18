@@ -55,6 +55,13 @@ export async function exercise(page,{capture}) {
   assert.match(csv,/7,LAN-1006/);
   assert.doesNotMatch(csv,/LAN-1003/);
   await page.locator('.sheet-transfer summary').click();
+  const report=page.waitForEvent('download');
+  await page.locator('#save-handover').click();
+  const all=await readFile(await (await report).path(),'utf8');
+  assert.match(all,/待核对,3,/);
+  assert.match(all,/待核对,6,/);
+  assert.match(all,/已修正,7,/);
+  assert.equal(all.trim().split('\n').length,4);
   const pending=page.waitForEvent('download');
   await page.locator('#save-progress').click();
   const path=await (await pending).path();
