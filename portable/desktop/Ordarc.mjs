@@ -7,6 +7,26 @@ export async function exercise(page, { capture }) {
     assert.equal(await page.locator('#lunar').innerText(), lunar);
     assert.equal(await civil.inputValue(), day);
   }
+  await civil.fill('2024-02-28');
+  await page.locator('#offset-tool summary').click();
+  const offset=page.locator('#day-offset');
+  await offset.fill('12');
+  await offset.press('Enter');
+  assert.equal(await civil.inputValue(),'2024-03-11');
+  assert.match(await page.locator('#day-distance').innerText(),/晚 12 天/);
+  await page.locator('#offset-direction').selectOption('-1');
+  await offset.fill('1');
+  await page.locator('#apply-offset').click();
+  assert.equal(await civil.inputValue(),'2024-02-27');
+  await offset.fill('73048');
+  await offset.press('Enter');
+  assert.equal(await civil.inputValue(),'2024-02-27');
+  assert.match(await page.locator('#offset-note').innerText(),/1901/);
+  await offset.fill('1');
+  await offset.press('Enter');
+  await capture('offset');
+  await page.locator('#pin-day').click();
+  await page.locator('#offset-tool summary').click();
   await civil.fill('2024-01-31');
   await page.locator('#forward-month').click();
   assert.equal(await civil.inputValue(), '2024-02-29');
