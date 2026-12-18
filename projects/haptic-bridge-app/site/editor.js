@@ -26,6 +26,45 @@ function field(parent, text, value, min, max) {
 const addStep = document.querySelector('#insert-step');
 const moveTarget = document.querySelector('#move-step');
 const mergeButton = document.querySelector('#merge-step');
+const openSplit = document.querySelector('#precise-split');
+const splitDialog = document.querySelector('#split-dialog');
+const splitPoint = document.querySelector('#split-point');
+const splitPreview = document.querySelector('#split-preview');
+const splitMeter = document.querySelector('#split-meter');
+const applySplit = document.querySelector('#apply-split');
+openSplit.onclick = () => {
+  if (!form.reportValidity()) return;
+  const duration = steps[selected].time.valueAsNumber;
+  if (duration < 200) {
+    copyState.textContent = '这一步至少要有 200 毫秒，拆开后每步才够 100 毫秒。';
+    return;
+  }
+  splitPoint.max = String(duration - 100);
+  splitPoint.value = String(Math.floor(duration / 2));
+  splitMeter.max = duration;
+  function previewSplit() {
+    const first = splitPoint.valueAsNumber;
+    applySplit.disabled = !splitPoint.validity.valid;
+    splitMeter.hidden = applySplit.disabled;
+    if (!applySplit.disabled) splitMeter.value = first;
+    splitPreview.textContent = applySplit.disabled
+      ? '请输入 100 到 ' + splitPoint.max + ' 之间的整数'
+      : first + ' 毫秒 + ' + (duration - first) + ' 毫秒，共 ' + duration + ' 毫秒';
+  }
+  splitPoint.oninput = previewSplit;
+  previewSplit();
+  splitDialog.showModal();
+  splitPoint.focus();
+  splitPoint.select();
+};
+document.querySelector('#cancel-split').onclick = () => splitDialog.close();
+document.querySelector('#split-form').onsubmit = event => {
+  event.preventDefault();
+  if (!splitPoint.validity.valid || openSplit.disabled) return;
+  splitDialog.close();
+  insertStep(true, splitPoint.valueAsNumber);
+};
+
 const splitButton = document.querySelector('#split-step');
 const copyStep = document.querySelector('#copy-step');
 const copyState = document.querySelector('#copy-state');
@@ -150,7 +189,7 @@ function updateRows() {
     remove.setAttribute('aria-label','移除步骤 ' + (index + 1));
     remove.disabled = steps.length === 1;
   });
-  addStep.disabled = splitButton.disabled = copyStep.disabled = steps.length >= 64;
+  openSplit.disabled = addStep.disabled = splitButton.disabled = copyStep.disabled = steps.length >= 64;
   copyState.textContent = '';
   document.querySelector('#step-count').textContent = steps.length + ' 步，最多 64 步';
 }
@@ -269,12 +308,12 @@ mergeButton.onclick = () => {
   copyState.textContent = '已合并为 ' + merged.durationMs + ' 毫秒';
   undoButton.focus({preventScroll:true});
 };
-function insertStep(split) {
+function insertStep(split, first) {
   if (steps.length >= 64 || !form.reportValidity()) return;
   const {draft,cycles} = readDraft();
   const index = selected + 1;
   try {
-    if (split) draft.splice(selected,1,...splitStep(draft[selected]));
+    if (split) draft.splice(selected,1,...splitStep(draft[selected], first));
     else draft.splice(index,0,{...draft[selected]});
     validatedPeriod(draft, cycles);
   }
@@ -699,6 +738,7 @@ function newId() {
 
 // Ctrl/⌘ + Enter plays or pauses, Ctrl/⌘ + S exports the library file, with Shift the Android parameters.
 window.addEventListener('keydown', event => {
+  if (splitDialog.open) return;
   if (event.target === document.body && !event.defaultPrevented && !event.isComposing &&
       !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
     if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) play.click(); }

@@ -2,10 +2,10 @@ name: Public experiences
 
 on:
   pull_request:
-    paths: ['projects/**', '.github/workflows/experiences.yml']
+    paths: ['README.md', 'projects/**', '.github/workflows/experiences.yml']
   push:
     branches: [main]
-    paths: ['projects/**', '.github/workflows/experiences.yml']
+    paths: ['README.md', 'projects/**', '.github/workflows/experiences.yml']
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,7 @@ jobs:
         run: |
           mkdir public
           cp projects/index.html public/index.html
+          node projects/downloads.mjs > public/downloads.json
           for site in projects/*/site; do
             name="$(basename "$(dirname "$site")")"
             test -f "$site/index.html"

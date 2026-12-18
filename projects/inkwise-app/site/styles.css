@@ -423,7 +423,7 @@ main { max-width:1296px; width:92%; padding:32px 0 0 }
   #revision-result {width:100%}
   .revision-actions:has(#revision-result) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #revision-result {grid-column:1/-1}
-  #revision .revision-actions :is(#change-picker,#change-kind,#jump-control) {grid-column:1/-1;width:100%;min-width:0}
+  #revision .revision-actions :is(#change-picker,#change-kind,#jump-control,#change-search) {grid-column:1/-1;width:100%;min-width:0}
   #revision-note {margin-block:8px 16px}
   #revision #revision-text {max-height:20dvh}
   #revision .revision-actions {margin-top:12px}
@@ -614,3 +614,6 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #change-kind:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 #revision #measure-revision{position:absolute;visibility:hidden;height:0;min-height:0;overflow:hidden;pointer-events:none}
+
+#revision #change-search{font:inherit;flex:1 1 160px;min-width:0;min-height:44px;padding:8px 12px;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:10px}
+#change-search:focus-visible{outline:2px solid currentColor;outline-offset:2px}

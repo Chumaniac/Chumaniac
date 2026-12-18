@@ -191,6 +191,14 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   .jump-confirm{width:100%;border-radius:12px}
   @media(max-width:420px){.bar{gap:6px}.bar strong{font-size:18px}.tools button{padding:4px}.jump-months button{padding:0 4px}}
   @media(prefers-reduced-motion:no-preference){#jump-dialog[open]{animation:month-open 180ms ease-out}@keyframes month-open{from{opacity:.6;translate:0 6px;scale:.985}}}
+  #offset-tool{font-size:14px;margin-top:8px}
+  #offset-tool summary{cursor:pointer;color:var(--accent);padding:12px 0}
+  #offset-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #offset-form :is(input,select,button){color:inherit;font:inherit;background:var(--soft);border:0;border-radius:10px;min-height:44px;padding:8px 12px}
+  #offset-form input{width:6em;font-variant-numeric:tabular-nums}
+  #offset-form button{background:var(--accent);color:var(--on);flex:auto}
+  #offset-note{color:var(--muted);line-height:1.6;margin:8px 0}
+  @media(prefers-reduced-motion:no-preference){#offset-form button{transition:transform .15s}#offset-form button:active{transform:scale(.97)}}
   .interval{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
   .interval span{flex:1 1 140px;font-variant-numeric:tabular-nums}
   .interval button{min-height:44px;padding:8px 12px;border-radius:10px;color:var(--accent);background:var(--soft)}
@@ -290,6 +298,15 @@ SOFTWARE.
         <button type="button" id="swap-days" hidden>交换起止</button>
         <button type="button" id="go-start" hidden>回起点</button>
       </div>
+      <details id="offset-tool">
+        <summary>往前或往后推算日期</summary>
+        <form id="offset-form" novalidate>
+          <select id="offset-direction" aria-label="推算方向"><option value="1">往后</option><option value="-1">往前</option></select>
+          <label><input id="day-offset" aria-label="相隔天数" type="number" inputmode="numeric" value="7" min="1" max="73048" step="1" required> 天</label>
+          <button type="submit" id="apply-offset">查看日期</button>
+        </form>
+        <p id="offset-note" role="status"></p>
+      </details>
       <p id="keys">方向键选日期　·　Page Up / Down 翻月　·　加 Shift 翻年</p>
       <p id="hint" role="status">选日期查看农历。排盘时请用出生地的当地时间。</p>
     </section>
@@ -305,7 +322,7 @@ SOFTWARE.
   <section class="transfer" id="transfer" aria-labelledby="transfer-heading">
     <h2 id="transfer-heading">换机前，先备份记录</h2>
     <p>记录保存在当前浏览器。请在新设备上核对完再删除原件。下方勾选只用来记进度。</p>
-    <a class="backup-link" href="https://chumanic.com/library#backup-tools" target="_blank" rel="noopener noreferrer">打开备份与恢复（新标签页）</a>
+    <a class="backup-link" href="https://chumanic.com/library#backup-tools" target="_blank" rel="noopener noreferrer">联网打开备份与恢复（新标签页）</a>
     <div class="checklist">
       <div class="check-progress"><span id="transfer-count" role="status"></span><button id="transfer-reset" type="button">清空勾选</button></div>
       <label><input type="checkbox" autocomplete="off">在旧设备导出整库资料，确认文件已下载</label>

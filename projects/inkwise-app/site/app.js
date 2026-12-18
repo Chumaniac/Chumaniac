@@ -380,8 +380,11 @@ const revision=$('revision'), secondDraft=$('revision-text');
 let allChanges=[], differences=[], position=0;
 const changeKind=$('change-kind');
 const kindOf = change => !change.from ? 'add' : !change.to ? 'remove' : 'rewrite';
+const changeSearch=$('change-search');
 function clearChanges(message=''){
   allChanges=[];
+  changeSearch.hidden=true;
+  changeSearch.value='';
   changeKind.hidden=true;
   changeKind.value='all';
   $('change-picker').replaceChildren();$('change-picker').hidden=true;
@@ -416,6 +419,7 @@ function showChange(index){
   for(const id of ['revision-back','revision-forward','passages','find-sentence','find-revision'])$(id).hidden=false;
   const active=document.activeElement;
   const back=$('revision-back'),forward=$('revision-forward');
+  back.hidden=forward.hidden=differences.length===1;
   back.disabled=index===0;
   forward.disabled=index===differences.length-1;
   // Disabling the focused arrow may otherwise send the next F7 outside the dialog.
@@ -438,6 +442,8 @@ function compareDrafts(){
   allChanges=revisionChanges(original,text);
   if(!allChanges.length)return clearChanges('两稿文字相同。');
   changeKind.value='all';
+  changeSearch.hidden=false;
+  changeSearch.value='';
   changeKind.hidden=allChanges.length<2;
   const counts={add:0,remove:0,rewrite:0};
   for(const change of allChanges)counts[kindOf(change)]++;
@@ -450,9 +456,13 @@ function compareDrafts(){
   filterChanges();
 }
 changeKind.onchange=filterChanges;
+changeSearch.oninput=filterChanges;
 function filterChanges(){
   const current=differences[position];
-  differences=changeKind.value==='all'?allChanges:allChanges.filter(item=>kindOf(item)===changeKind.value);
+  const query=changeSearch.value.toLowerCase();
+  differences=allChanges.filter(item=>
+    (changeKind.value==='all'||kindOf(item)===changeKind.value) &&
+    (!query||item.from.toLowerCase().includes(query)||item.to.toLowerCase().includes(query)));
   const picker=$('change-picker');
   const longList=differences.length>80;
   $('jump-control').hidden=!longList;
@@ -464,6 +474,14 @@ function filterChanges(){
     option.value=String(index);return option;
   }));
   picker.hidden=longList||differences.length<2;
+  if(!differences.length){
+    position=0;
+    $('jump-change').value='';
+    $('revision-result').textContent='没找到匹配的改动';
+    for(const id of ['revision-back','revision-forward','passages','find-sentence','find-revision'])$(id).hidden=true;
+    for(const id of ['first-draft','next-draft'])$(id).replaceChildren();
+    return;
+  }
   showChange(Math.max(0,differences.indexOf(current)));
 }
 $('run-comparison').onclick=compareDrafts;

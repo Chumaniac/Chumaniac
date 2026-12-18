@@ -54,6 +54,27 @@
       .summary {font-size:13px}
       footer,nav {gap:16px}
     }
+    #downloads {width:min(460px,calc(100% - 32px));max-height:90dvh;padding:24px;border:1px solid var(--edge);border-radius:20px;color:var(--ink);background:var(--surface);box-shadow:0 24px 80px #0002}
+    #downloads::backdrop {background:rgb(17 20 19 / .4)}
+    #downloads form,#platforms section {display:flex;align-items:center;gap:8px}
+    #downloads h2 {font-size:21px;letter-spacing:-.02em;margin:0 auto 0 0}
+    #downloads button,#platforms a {display:inline-flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);color:inherit;cursor:pointer}
+    #downloads button {width:44px;background:transparent;border-color:transparent}
+    #downloads button svg {width:20px}
+    #downloads p {color:var(--quiet);font-size:14px;margin:12px 0}
+    #platforms section {flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--edge)}
+    #platforms h3 {margin:0 auto 0 0;min-width:88px;font-size:15px;font-weight:600}
+    #platforms a {padding:0 14px;font-size:14px;font-weight:500}
+    #release {display:inline-flex;align-items:center;min-height:44px;color:var(--key);font-weight:500}
+    #downloads button:focus-visible {outline:2px solid var(--key)}
+    @media(hover:hover){#platforms a:hover,#downloads button:hover {background:var(--ink);color:var(--paper)}}
+    @media(prefers-reduced-motion:no-preference){
+      #platforms a,#downloads button {transition:background-color .16s,color .16s,transform .14s}
+      #platforms a:active,#downloads button:active {transform:scale(.97)}
+      #downloads[open] {animation:show-downloads .18s ease-out}
+      @keyframes show-downloads {from {opacity:0;transform:translateY(8px)}}
+    }
+    @media(max-width:460px){#downloads{padding:16px}#platforms h3{flex-basis:100%}#platforms a{flex-grow:1}}
   </style>
 </head>
 <body>
@@ -63,7 +84,7 @@
       <li>
         <a class="open" href="ordarc-experience-shell/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 4h4v3h-4z"/></svg>
-          <span><strong>Ordarc</strong><span class="summary">选两个日期，查农历，算相隔天数。</span></span>
+          <span><strong>Ordarc</strong><span class="summary">查农历，算相隔天数或截止日期。</span></span>
           <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
         <a class="download" href="https://github.com/Chumaniac/ordarc-experience-shell/releases/latest" aria-label="下载 Ordarc">下载</a>
@@ -71,7 +92,7 @@
       <li>
         <a class="open" href="https://chumaniac.github.io/skillsync/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm5 6 3 3 5-6"/></svg>
-          <span><strong>SkillSync</strong><span class="summary">检查多份技能文件，接着修改上次选中的内容。</span></span>
+          <span><strong>SkillSync</strong><span class="summary">检查技能文件，按行修改，导出检查统计。</span></span>
           <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
         <a class="download" href="https://github.com/Chumaniac/skillsync/releases/latest" aria-label="下载 SkillSync">下载</a>
@@ -79,7 +100,7 @@
       <li>
         <a class="open" href="https://chumaniac.github.io/skilltape/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h7m-7 6h5m-5 6h7m4-12h5m-7 6h7m-5 6h5"/></svg>
-          <span><strong>SkillTape</strong><span class="summary">对比运行日志，按错误码筛选并导出差异。</span></span>
+          <span><strong>SkillTape</strong><span class="summary">对比两次运行，查找上次或本次的报错。</span></span>
           <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
         <a class="download" href="https://github.com/Chumaniac/skilltape/releases/latest" aria-label="下载 SkillTape">下载</a>
@@ -87,7 +108,7 @@
       <li>
         <a class="open" href="inkwise-app/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4a2.12 2.12 0 0 1 3 3L9 18l-5 2zm9-9 3 3m-4 11h6"/></svg>
-          <span><strong>墨评</strong><span class="summary">对照两稿，直接定位到原文或修改后的句子。</span></span>
+          <span><strong>墨评</strong><span class="summary">批注作文，在两稿的改动中查找字词。</span></span>
           <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
         <a class="download" href="https://github.com/Chumaniac/inkwise-app/releases/latest" aria-label="下载 墨评">下载</a>
@@ -95,7 +116,7 @@
       <li>
         <a class="open" href="marine-fisheries-app/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 9 5-5 4 3 7-4M3 14q3-3 6 0t6 0 6 0M3 19q3-3 6 0t6 0 6 0"/></svg>
-          <span><strong>澜知海洋</strong><span class="summary">查渔获，核对交班表，撤销或重做修正。</span></span>
+          <span><strong>澜知海洋</strong><span class="summary">按编号或鱼种核对渔获，下载交班清单。</span></span>
           <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
         <a class="download" href="https://github.com/Chumaniac/marine-fisheries-app/releases/latest" aria-label="下载 澜知海洋">下载</a>
@@ -103,7 +124,7 @@
       <li>
         <a class="open" href="haptic-bridge-app/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-9v6"/></svg>
-          <span><strong>Haptic Bridge</strong><span class="summary">拆分或合并振动节奏，预览并导出触感文件。</span></span>
+          <span><strong>Haptic Bridge</strong><span class="summary">按毫秒调节振动，导出触感文件。</span></span>
           <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
         <a class="download" href="https://github.com/Chumaniac/haptic-bridge-app/releases/latest" aria-label="下载 Haptic Bridge">下载</a>
@@ -114,5 +135,62 @@
       <a href="https://chumanic.com/">chumanic.com ↗</a>
     </footer>
   </main>
+  <dialog aria-labelledby="download-name" id="downloads">
+    <form method="dialog">
+      <h2 id="download-name"></h2>
+      <button aria-label="关闭" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </form>
+    <p id="edition-note"></p>
+    <div id="platforms"></div>
+    <p>Windows 和 Linux 适用 x64。Mac 应用已本地签名，未经 Apple 公证。</p>
+    <a id="release">版本说明与校验值 ↗</a>
+  </dialog>
+  <script>
+    const dialog = document.getElementById('downloads');
+    const list = document.getElementById('platforms');
+    const notes = {
+      'ordarc-experience-shell': '离线版可以查日期，排盘和记录管理需要联网。',
+      skillsync: '工作台可对比检查结果。只查文件格式可选离线版。',
+      skilltape: 'Windows 和 Linux 含命令行与本机控制台。Windows 暂不支持重放和验证。',
+      'inkwise-app': 'Windows 和 Linux 可手动评分。在 Mac 上可配置本机评分模型。',
+      'marine-fisheries-app': 'Windows 和 Linux 使用示例数据。现场采集和批次管理请选 Mac 版。',
+      'haptic-bridge-app': '工作台可用虚拟设备预览。离线版可编排节奏、导出参数。'
+    };
+    // Keep the original GitHub link for modified clicks, failed loads and older browsers.
+    if (dialog.showModal) fetch('./downloads.json', {cache:'no-cache'})
+      .then(response => response.ok ? response.json() : null)
+      .then(files => {
+        for (const link of document.querySelectorAll('.download')) {
+          const repo = new URL(link.href).pathname.split('/')[2];
+          const platforms = files?.[repo];
+          if (!platforms || !Object.values(platforms).flat().every(item =>
+            item.url.startsWith('https://github.com/Chumaniac/' + repo + '/releases/download/'))) continue;
+          link.setAttribute('aria-haspopup', 'dialog');
+          link.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button) return;
+            document.getElementById('download-name').textContent = '下载 ' + link.closest('li').querySelector('strong').textContent;
+            document.getElementById('edition-note').textContent = notes[repo];
+            document.getElementById('release').href = link.href;
+            list.replaceChildren();
+            for (const [name, choices] of Object.entries(platforms)) {
+              const group = document.createElement('section');
+              const title = document.createElement('h3');
+              title.textContent = name;
+              group.append(title);
+              for (const {edition, url} of choices) {
+                const item = document.createElement('a');
+                item.href = url;
+                item.textContent = edition + ' ↓';
+                item.setAttribute('aria-label', '下载 ' + name + ' ' + edition);
+                group.append(item);
+              }
+              list.append(group);
+            }
+            dialog.showModal();
+            event.preventDefault();
+          });
+        }
+      }).catch(() => { /* The links still open Releases. */ });
+  </script>
 </body>
 </html>

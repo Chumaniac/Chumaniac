@@ -38,6 +38,25 @@ const civil=document.getElementById('civil');
   const swap = document.getElementById('swap-days');
   const rangeKey = 'ordarc.calendar.range.v1';
   let startDay = '';
+  const offsetNote=document.getElementById('offset-note');
+  const offsetInput=document.getElementById('day-offset');
+  document.getElementById('offset-form').onsubmit=event=>{
+    event.preventDefault();
+    const base=startDay||civil.value;
+    const count=offsetInput.valueAsNumber;
+    if(!validDay(base)){offsetNote.textContent='请先选择有效的公历日期。';civil.focus();return;}
+    if(!Number.isInteger(count)||count<1||count>73048){
+      offsetNote.textContent='请输入 1 到 73048 之间的整数。';
+      offsetInput.focus();return;
+    }
+    const direction=Number(document.getElementById('offset-direction').value);
+    const day=new Date(Date.parse(base)+direction*count*86400000).toISOString().slice(0,10);
+    if(!validDay(day)){offsetNote.textContent='结果超出 1901 至 2100 年，请减少天数或换个方向。';return;}
+    startDay=base;
+    civil.value=day;
+    updateCalendar();
+    offsetNote.textContent=base+(direction===1?' 往后 ':' 往前 ')+count+' 天是 '+day+'。';
+  };
   function validDay(value) {
     return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
       value >= civil.min && value <= civil.max && Number.isFinite(Date.parse(value)) &&
@@ -73,6 +92,7 @@ const civil=document.getElementById('civil');
   let transition;
   function showMonth(){
 
+    offsetNote.textContent=startDay?'从固定起点 '+startDay+' 计算，取消起点即可换日期。':'从当前选中的日期计算。';
     const ok=civil.value && civil.validity.valid, month=ok?civil.value.slice(0,7):'';
     pin.disabled = !ok && !startDay;
     pin.textContent = startDay ? '取消起点' : '设为起点';

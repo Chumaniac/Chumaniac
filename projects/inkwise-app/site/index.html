@@ -88,6 +88,7 @@ SOFTWARE.
           </div>
           <div class="revision-actions"><strong id="revision-result" role="status"></strong>
             <div id="jump-control" hidden>跳至第 <input id="jump-change" type="number" inputmode="numeric" min="1" step="1" aria-label="改动序号"> 处 <button type="button" id="go-change" class="button secondary">前往</button></div>
+            <input type="search" id="change-search" maxlength="128" aria-label="在改动中查找" placeholder="在改动中查找" autocomplete="off" spellcheck="false" hidden>
             <select id="change-kind" aria-label="筛选改动" hidden>
               <option value="all">全部改动</option><option value="add">只看新增</option>
               <option value="remove">只看删除</option><option value="rewrite">只看改写</option>

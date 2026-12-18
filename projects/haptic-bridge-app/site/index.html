@@ -72,7 +72,7 @@ SOFTWARE.
     <strong id="current-step">第 1 步</strong><button type="button" id="next-step" aria-label="下一步">›</button></div>
   <label>强度 <span id="level-value"></span><input type="range" id="level-slider" min="0" max="100" step="1"></label>
   <label>时长 <span id="time-value"></span><input type="range" id="time-slider" min="100" max="30000" step="1"></label>
-  <div class="step-copy-tools"><select id="move-step" aria-label="移动当前步骤到指定位置" title="也可在步骤数值框按 Alt 加上下方向键"><option value="">移动到…</option></select><button type="button" id="split-step" title="分成两步，总时长不变。也可在数值框按 Alt + Enter" aria-keyshortcuts="Alt+Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3"/></svg>拆成两步</button><button type="button" id="copy-step" title="在当前步骤后插入副本，编辑步骤时也可按 Shift + Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg>复制这步</button><button type="button" id="merge-step" title="合并相邻且强度相同的两步，总时长不变" disabled>与上一步合并</button><span role="status" id="copy-state"></span></div>
+  <div class="step-copy-tools"><select id="move-step" aria-label="移动当前步骤到指定位置" title="也可在步骤数值框按 Alt 加上下方向键"><option value="">移动到…</option></select><button type="button" id="split-step" title="分成两步，总时长不变。也可在数值框按 Alt + Enter" aria-keyshortcuts="Alt+Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3"/></svg>拆成两步</button><button type="button" id="precise-split" aria-haspopup="dialog">指定毫秒数</button><button type="button" id="copy-step" title="在当前步骤后插入副本，编辑步骤时也可按 Shift + Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg>复制这步</button><button type="button" id="merge-step" title="合并相邻且强度相同的两步，总时长不变" disabled>与上一步合并</button><span role="status" id="copy-state"></span></div>
 </div>
 <details id="android-preview" class="scope-caption" hidden><summary>对照 Android 和 Apple 参数</summary>
 <p id="android-summary" role="status"></p>
@@ -101,4 +101,14 @@ SOFTWARE.
 </section>
 <p class="handoff-note">下次继续编辑，请先保存全部节奏。导入工作台会替换节奏和设置，请先备份。</p>
 </aside>
-</div></main><script type="module" src="./editor.js"></script></body></html>
+</div></main><script type="module" src="./editor.js"></script><dialog id="split-dialog" aria-labelledby="split-heading">
+  <form id="split-form">
+    <h2 id="split-heading">指定拆分位置</h2>
+    <label for="split-point">前一段时长（毫秒）</label>
+    <input id="split-point" type="number" inputmode="numeric" min="100" step="1" required aria-describedby="split-preview">
+    <meter id="split-meter" min="0" aria-label="前一段占比"></meter>
+    <p id="split-preview" role="status"></p>
+    <div><button type="button" id="cancel-split">取消</button><button type="submit" class="primary" id="apply-split">确认拆分</button></div>
+  </form>
+</dialog>
+</body></html>

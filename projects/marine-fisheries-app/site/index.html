@@ -316,6 +316,8 @@
     .sheet-filters button,#undo-sheet,#redo-sheet{border-color:transparent;padding:8px 12px;font-size:14px}
     .sheet-filters button[aria-pressed=true]{background:var(--hover);color:var(--accent);font-weight:600}
     .sheet-tools button span{font-variant-numeric:tabular-nums}
+    #sheet-search{width:min(100%,24rem);min-height:44px;margin:12px 0 0;padding:8px 12px;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:10px;font:inherit}
+    #sheet-search:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     #sheet-status{color:var(--muted);font-size:14px;margin:8px 0 12px}
     #sheet-rows details{margin:0;border-top:1px solid var(--line);font-size:14px}
     #sheet-rows summary{display:grid;grid-template-columns:64px minmax(150px,1.05fr) minmax(134px,1fr) minmax(180px,1.7fr) auto;gap:16px;align-items:center;padding:16px 8px;list-style:none;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
@@ -698,6 +700,7 @@ SOFTWARE.
             <button type="button" id="next-issue" class="action" aria-keyshortcuts="F8" title="F8">下一条待核对</button>
           </div>
         </div>
+        <input id="sheet-search" type="search" autocomplete="off" maxlength="80" placeholder="查登记编号或鱼种" aria-label="查登记编号或鱼种">
         <p id="sheet-status" role="status" tabindex="-1"></p>
         <div id="sheet-rows"></div>
         <p id="sheet-empty" hidden></p>
@@ -1100,7 +1103,9 @@ SOFTWARE.
     }
     return rows;
   }
-  function sheetSelection(rows,filter){
+  function sheetSelection(rows,filter,query=''){
+    const term=query.trim().toLowerCase();
+    if(term)rows=rows.filter(({record})=>[record.requestId,record.species].some(field=>String(field??'').toLowerCase().includes(term)));
     if(filter==='all')return rows;
     if(filter==='fixed')return rows.filter(row=>row.fixed);
     if(filter==='fields')return rows.filter(row=>row.errors.length);
@@ -1206,14 +1211,26 @@ SOFTWARE.
     event.preventDefault();
     if(!event.repeat)focusIssue();
   });
+  const search=byId('sheet-search');
+  search.oninput=()=>{reviewLine=0;renderSheet();};
+  search.onkeydown=event=>{
+    if(event.isComposing)return;
+    if(event.key==='Escape'){event.preventDefault();search.value='';search.oninput();}
+    if(event.key==='Enter'){
+      event.preventDefault();
+      const first=byId('sheet-rows').querySelector('details');
+      if(first){reviewLine=Number(first.dataset.line);focusIssue(true);}
+    }
+  };
   function renderSheet(message=''){
     const rows=auditSheet(slips,corrections);
-    const pending=sheetSelection(rows,'pending');
-    const count=pending.length;
-    let visible=pending;
+    const count=sheetSelection(rows,'pending').length;
+    const query=search.value.trim();
+    const matching=sheetSelection(rows,'all',query);
+    let visible=[];
     for(const button of sheetFilters){
       const filter=button.dataset.sheet;
-      const selected=filter==='pending'?pending:sheetSelection(rows,filter);
+      const selected=sheetSelection(matching,filter);
       if(filter===sheetFilter)visible=selected;
       button.setAttribute('aria-pressed',String(filter===sheetFilter));
       button.querySelector('span').textContent=selected.length;
@@ -1221,13 +1238,13 @@ SOFTWARE.
     byId('sheet-status').textContent=message+'共 '+rows.length+' 行，'+count+' 行待核对。当前显示 '+visible.length+' 行。';
     byId('sheet-rows').replaceChildren(...visible.map(row=>sheetEntry(row,rows)));
     byId('sheet-empty').hidden=visible.length>0;
-    byId('sheet-empty').textContent=sheetFilter==='fixed'?'还没有修正记录。请先对照原单。':count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
+    byId('sheet-empty').textContent=query?'当前分类下没有找到该编号或鱼种。请清空查找或切换分类。':sheetFilter==='fixed'?'还没有修正记录。请先对照原单。':count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
     byId('undo-sheet').disabled=!corrections.length;
     byId('redo-sheet').disabled=!undone.length;
     byId('next-issue').disabled=!visible.some(row=>row.reason);
     const download=byId('export-sheet');
     download.disabled=!visible.length;
-    download.querySelector('span').textContent=sheetFilter==='all'?'下载登记表（CSV）':'下载清单（CSV）';
+    download.querySelector('span').textContent=query?'下载这 '+visible.length+' 行（CSV）':sheetFilter==='all'?'下载登记表（CSV）':'下载清单（CSV）';
     download.onclick=()=>downloadCSV('marine-handover-'+sheetFilter+'.csv',sheetCSV(visible));
   }
   for(const button of sheetFilters)button.onclick=()=>{
@@ -1240,7 +1257,9 @@ SOFTWARE.
     reviewLine=from.pop();
     (redo?corrections:undone).push(reviewLine);
     sheetStorage();
-    if(!sheetSelection(auditSheet(slips,corrections),sheetFilter).some(row=>row.line===reviewLine)){
+    const rows=auditSheet(slips,corrections);
+    if(!sheetSelection(rows,'all',search.value).some(row=>row.line===reviewLine))search.value='';
+    if(!sheetSelection(rows,sheetFilter).some(row=>row.line===reviewLine)){
       sheetFilter=redo?'fixed':'pending';
     }
     renderSheet('已'+(redo?'重做':'撤销')+'第 '+reviewLine+' 行的修正。');

@@ -7,12 +7,14 @@ export function mergeSteps(left, right) {
     }
     return { value: left.value, durationMs };
 }
-export function splitStep(step) {
+export function splitStep(step, first = Math.floor(step.durationMs / 2)) {
     const { durationMs } = step;
     if (!Number.isInteger(durationMs) || durationMs < 200 || durationMs > 30000) {
         throw Error('这一步至少要有 200 毫秒，拆开后每步才够 100 毫秒。');
     }
-    const first = Math.floor(durationMs / 2);
+    if (!Number.isInteger(first) || first < 100 || first > durationMs - 100) {
+        throw Error('拆分后每步至少保留 100 毫秒。');
+    }
     return [{ ...step, durationMs: first }, { ...step, durationMs: durationMs - first }];
 }
 export function validatedPeriod(steps, cycles) {
