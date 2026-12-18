@@ -46,7 +46,14 @@ export async function exercise(page, { capture }) {
   await capture('review');
   await unread.click();
   assert.match(await page.locator('#revision-result').innerText(),/第 1 处/);
+  const only = page.locator('#only-unread');
+  await only.click();
+  assert.match(await page.locator('#revision-result').innerText(),/共 1 处/);
   await mark.click();
+  assert.match(await page.locator('#reading-status').innerText(),/全部看完/);
+  assert.ok(await only.isVisible());
+  await only.click();
+  assert.equal(await mark.getAttribute('aria-pressed'),'true');
   assert.ok(await unread.isDisabled());
   await mark.click();
   await page.locator('#revision-forward').click();
