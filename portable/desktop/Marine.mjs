@@ -54,6 +54,23 @@ export async function exercise(page,{capture}) {
   const csv=await readFile(await file.path(),'utf8');
   assert.match(csv,/7,LAN-1006/);
   assert.doesNotMatch(csv,/LAN-1003/);
+  await page.locator('.sheet-transfer summary').click();
+  const pending=page.waitForEvent('download');
+  await page.locator('#save-progress').click();
+  const path=await (await pending).path();
+  assert.deepEqual(JSON.parse(await readFile(path,'utf8')),{shift:'marine.sample.1009.am.v1',lines:[7]});
+  const open=page.locator('#progress-file');
+  await open.setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"shift":"wrong","lines":[7]}')});
+  await page.getByText(/无法读取此班次/).waitFor();
+  assert.equal(await page.locator('#sheet-rows details').count(),1);
+  await page.locator('#undo-sheet').click();
+  await open.setInputFiles(path);
+  await page.getByText(/已合并 1 处/).waitFor();
+  assert.equal(await page.locator('#sheet-rows details').count(),1);
+  await capture('handover');
+  await open.setInputFiles(path);
+  await page.getByText(/这些修正都已记录/).waitFor();
+
   await page.locator('#undo-sheet').click();
   assert.match(await status.innerText(),/4 行待核对/);
   await page.reload();
