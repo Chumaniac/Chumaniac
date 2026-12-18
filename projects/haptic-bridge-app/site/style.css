@@ -462,3 +462,10 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #split-form div{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 #split-form button{min-height:44px;padding:8px 16px;border-radius:10px}
 #apply-split{background:var(--ink);color:var(--surface)}
+
+.step-copy-tools :is(#rotate-steps,#reverse-steps) {transition:background-color .15s,transform .12s}
+.step-copy-tools :is(#rotate-steps,#reverse-steps):focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.step-copy-tools #copy-state:not(:empty) {flex-basis:100%;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  .step-copy-tools :is(#rotate-steps,#reverse-steps):enabled:active {transform:translateY(1px)}
+}

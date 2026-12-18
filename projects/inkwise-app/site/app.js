@@ -381,7 +381,40 @@ let allChanges=[], differences=[], position=0;
 const changeKind=$('change-kind');
 const kindOf = change => !change.from ? 'add' : !change.to ? 'remove' : 'rewrite';
 const changeSearch=$('change-search');
+// Object identity keeps repeated sentences distinct. Nothing is saved with the grade.
+const seenChanges=new Set();
+let unreadCount=0;
+function updateReading(){
+  const item=differences[position];
+  $('reading-progress').hidden=!item;
+  if(!item)return;
+  const seen=seenChanges.has(item);
+  $('reading-status').textContent='本次已看 '+seenChanges.size+' / '+allChanges.length+
+    (differences.length===allChanges.length?'':' · 筛选内剩 '+unreadCount+' 处');
+  $('mark-read').setAttribute('aria-pressed',String(seen));
+  $('mark-read').textContent=seen?'撤销已看':'标为已看';
+  $('next-unread').disabled=unreadCount<=(seen?0:1);
+}
+$('mark-read').addEventListener('click',()=>{
+  const item=differences[position];
+  if(!item)return;
+  if(seenChanges.delete(item))unreadCount++;
+  else {seenChanges.add(item);unreadCount--;}
+  updateReading();
+});
+$('next-unread').addEventListener('click',()=>{
+  for(let step=1;step<differences.length;step++){
+    const target=(position+step)%differences.length;
+    if(!seenChanges.has(differences[target])){
+      showChange(target);
+      if($('next-unread').disabled)$('mark-read').focus();
+      break;
+    }
+  }
+});
 function clearChanges(message=''){
+  seenChanges.clear();
+  $('reading-progress').hidden=true;
   allChanges=[];
   changeSearch.hidden=true;
   changeSearch.value='';
@@ -413,6 +446,7 @@ function showChange(index){
   const change=differences[index];
   if(!change)return;
   position=index;
+  updateReading();
   $('change-picker').value=String(index);
   $('jump-change').value=String(index+1);
   $('revision-result').textContent='第 '+(position+1)+' 处改动，共 '+differences.length+' 处';
@@ -434,11 +468,19 @@ function showChange(index){
     if(mark.getBoundingClientRect().top>node.getBoundingClientRect().bottom-32)
       node.scrollTop=mark.getBoundingClientRect().top-node.getBoundingClientRect().top-32;
   }
+  // Keep search in view while typing. Navigation should reveal both marked passages.
+  if(active!==changeSearch){
+    const passages=$('passages').getBoundingClientRect();
+    const panel=revision.getBoundingClientRect();
+    if(passages.bottom>panel.bottom||passages.top<panel.top)
+      revision.scrollTop+=passages.bottom-panel.bottom+16;
+  }
 }
 function compareDrafts(){
   const text=secondDraft.value, original=$('essay').value;
   if(!text.trim())return clearChanges('请先粘贴修改稿。');
   if(codePointLength(text)>15000 || codePointLength(original)>15000)return clearChanges('每篇最多 15,000 字符，请精简后再对照。');
+  if(allChanges.length){filterChanges();return;}
   allChanges=revisionChanges(original,text);
   if(!allChanges.length)return clearChanges('两稿文字相同。');
   changeKind.value='all';
@@ -463,6 +505,9 @@ function filterChanges(){
   differences=allChanges.filter(item=>
     (changeKind.value==='all'||kindOf(item)===changeKind.value) &&
     (!query||item.from.toLowerCase().includes(query)||item.to.toLowerCase().includes(query)));
+  unreadCount=differences.length;
+  for(const item of differences)if(seenChanges.has(item))unreadCount--;
+  $('reading-progress').hidden=!differences.length;
   const picker=$('change-picker');
   const longList=differences.length>80;
   $('jump-control').hidden=!longList;
@@ -500,6 +545,7 @@ revision.addEventListener('keydown',event=>{
 });
 $('revision-example').onclick=()=>{
   if(secondDraft.value&&!window.confirm('用示例替换对照框中的修改稿？'))return;
+  clearChanges();
   secondDraft.value=samples.zh.text.replace('叶尖已经发黄','叶尖卷成了淡黄的小钩子').replace('过了几天，叶子又抬起了头','星期一早读时，最底下那片叶子碰到了我的手背');
   compareDrafts();
 };

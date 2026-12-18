@@ -89,11 +89,37 @@ const civil=document.getElementById('civil');
     updateCalendar();
     days.querySelector('[aria-pressed=true]')?.focus();
   };
+  const saveCalendar=document.getElementById('save-calendar');
+  const eventScope=document.getElementById('event-scope');
+  saveCalendar.onclick=()=>{
+    if(!validDay(civil.value))return;
+    const range=eventScope.value==='range' && validDay(startDay) && startDay!==civil.value;
+    const [first,last]=[range?startDay:civil.value,civil.value].sort();
+    // All-day events use civil dates. The end date is exclusive in iCalendar.
+    const compact=date=>date.replaceAll('-','');
+    const next=new Date(Date.parse(last)+86400000).toISOString().slice(0,10);
+    const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ordarc//Calendar//ZH',
+      'BEGIN:VEVENT','UID:ordarc-'+compact(first)+'-'+compact(last)+'@chumanic.com',
+      'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(first),'DTEND;VALUE=DATE:'+compact(next),
+      'SUMMARY:Ordarc '+first+(range?' 至 '+last:''),'END:VEVENT','END:VCALENDAR',''];
+    const file=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(file);
+    link.download='Ordarc-'+first+(range?'_'+last:'')+'.ics';
+    try {
+      link.click();
+      hint.textContent='打开下载的 .ics 文件即可添加到日历。'+(range?'包含起止两天。':'这是全天日程。');
+    } finally { setTimeout(()=>URL.revokeObjectURL(link.href),1000); }
+  };
   let transition;
   function showMonth(){
 
     offsetNote.textContent=startDay?'从固定起点 '+startDay+' 计算，取消起点即可换日期。':'从当前选中的日期计算。';
     const ok=civil.value && civil.validity.valid, month=ok?civil.value.slice(0,7):'';
+    saveCalendar.disabled=!ok;
+    eventScope.options[1].disabled=!ok || !startDay || startDay===civil.value;
+    if(eventScope.options[1].disabled)eventScope.value='day';
     pin.disabled = !ok && !startDay;
     pin.textContent = startDay ? '取消起点' : '设为起点';
     pin.setAttribute('aria-pressed', String(Boolean(startDay)));

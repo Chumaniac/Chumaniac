@@ -96,7 +96,12 @@ SOFTWARE.
             <select id="change-picker" aria-label="跳到指定改动" hidden></select>
             <button class="button secondary" id="revision-back" aria-keyshortcuts="Shift+F7" title="Shift + F7" hidden>上一处</button><button class="button secondary" id="revision-forward" aria-keyshortcuts="F7" title="F7" hidden>下一处</button>
           </div>
-          <div id="passages" hidden>
+          <div class="reading-progress" hidden id="reading-progress">
+  <span role="status" id="reading-status"></span>
+  <button type="button" id="mark-read" aria-pressed="false">标为已看</button>
+  <button type="button" id="next-unread">下一处未看</button>
+</div>
+<div id="passages" hidden>
             <section><h3>原文</h3><p id="first-draft"></p></section>
             <section><h3>修改稿</h3><p id="next-draft"></p></section>
           </div>

@@ -332,6 +332,10 @@
     .sheet-proof p{margin:0;line-height:1.8}
     .sheet-proof strong{font-weight:600}
     #sheet-empty{padding:24px;background:var(--surface-2);border-radius:var(--r-md);text-align:center}
+    .sheet-transfer{margin:16px 0;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,currentColor 4%,transparent)}
+    .sheet-transfer summary{cursor:pointer;font-weight:600;line-height:2}
+    .sheet-transfer p{color:var(--muted);font-size:14px;line-height:1.7;margin:8px 0}
+    .sheet-transfer button{min-height:44px}
     .sheet-note{margin:16px 0 0;line-height:1.8;font-size:13px;color:var(--muted)}
     @media screen and (max-width:850px){
       #sheet-rows summary{grid-template-columns:1fr auto;gap:6px 12px;padding:16px 4px}
@@ -702,6 +706,15 @@ SOFTWARE.
         </div>
         <input id="sheet-search" type="search" autocomplete="off" maxlength="80" placeholder="查登记编号或鱼种" aria-label="查登记编号或鱼种">
         <p id="sheet-status" role="status" tabindex="-1"></p>
+        <details class="sheet-transfer">
+          <summary>换台电脑继续核对</summary>
+          <p>保存整张示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
+          <div class="review-actions">
+            <button type="button" id="save-progress" disabled>保存进度</button>
+            <button type="button" id="load-progress">打开进度文件</button>
+            <input type="file" hidden id="progress-file" accept=".json,application/json">
+          </div>
+        </details>
         <div id="sheet-rows"></div>
         <p id="sheet-empty" hidden></p>
         <p class="sheet-note">仅检查示例表的登记编号、渔获量和作业时长。同号记录一起核对，不会自动删行。<span id="sheet-save">本标签页会记住修正进度。</span></p>
@@ -1126,6 +1139,16 @@ SOFTWARE.
     }catch{}
     return [];
   }
+  // The format is specific to this immutable synthetic shift. Change the key with the slips.
+  const shiftKey='marine.sample.1009.am.v1';
+  function readProgress(raw){
+    if(!raw||raw.length>2048)return [];
+    try{
+      const data=JSON.parse(raw);
+      if(data?.shift===shiftKey&&Array.isArray(data.lines))return readCorrections(JSON.stringify(data.lines));
+    }catch{}
+    return [];
+  }
   const corrections=[];
   const undone=[];
   const sheetKey='marine.handover.slips.v1';
@@ -1140,6 +1163,37 @@ SOFTWARE.
     }
   }
   sheetStorage(true);
+  const progressFile=byId('progress-file');
+  byId('save-progress').onclick=()=>{
+    if(!corrections.length)return;
+    const file=new Blob([JSON.stringify({shift:shiftKey,lines:corrections})],{type:'application/json'});
+    const url=URL.createObjectURL(file),link=document.createElement('a');
+    link.href=url;link.download='marine-sample-progress.json';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  byId('load-progress').onclick=()=>progressFile.click();
+  progressFile.onchange=async()=>{
+    const file=progressFile.files[0];
+    if(!file)return;
+    progressFile.value='';
+    const history=JSON.stringify([corrections,undone]);
+    byId('load-progress').disabled=true;
+    try{
+      if(file.size>2048)throw Error();
+      const incoming=readProgress(await file.text());
+      if(!incoming.length)throw Error();
+      if(history!==JSON.stringify([corrections,undone]))return renderSheet('读取时进度有变，请重新打开文件。');
+      const added=incoming.filter(line=>!corrections.includes(line));
+      if(!added.length)return renderSheet('这些修正都已记录。');
+      undone.length=0;
+      corrections.push(...added);
+      sheetStorage();
+      reviewLine=0;sheetFilter='fixed';search.value='';
+      renderSheet('已合并 '+added.length+' 处修正。');
+    }catch{
+      byId('sheet-status').textContent='无法读取此班次的进度，当前修改已保留。请使用本页保存的 JSON 文件。';
+    }finally{byId('load-progress').disabled=false;}
+  };
   const sheetFilters=document.querySelectorAll('[data-sheet]');
   let sheetFilter='pending';
   function part(tag,text,cls=''){
@@ -1239,6 +1293,7 @@ SOFTWARE.
     byId('sheet-rows').replaceChildren(...visible.map(row=>sheetEntry(row,rows)));
     byId('sheet-empty').hidden=visible.length>0;
     byId('sheet-empty').textContent=query?'当前分类下没有找到该编号或鱼种。请清空查找或切换分类。':sheetFilter==='fixed'?'还没有修正记录。请先对照原单。':count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
+    byId('save-progress').disabled=!corrections.length;
     byId('undo-sheet').disabled=!corrections.length;
     byId('redo-sheet').disabled=!undone.length;
     byId('next-issue').disabled=!visible.some(row=>row.reason);

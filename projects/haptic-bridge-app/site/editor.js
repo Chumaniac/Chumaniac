@@ -100,6 +100,8 @@ function highlightStep(target) {
   jumpSteps.querySelector('[aria-current]')?.removeAttribute('aria-current');
   active.jump.setAttribute('aria-current','step');
   mergeButton.disabled = previous.disabled = selected === 0;
+  document.querySelector('#rotate-steps').disabled = selected === 0;
+  document.querySelector('#reverse-steps').disabled = steps.length < 2;
   following.disabled = selected === steps.length - 1;
   document.querySelector('#current-step').textContent = '第 ' + (selected + 1) + ' 步';
   segment.setAttribute('x', shapeChanged ? 0 : active.start);
@@ -288,6 +290,26 @@ list.addEventListener('keydown', event => {
 });
 copyStep.onclick = () => insertStep(false);
 splitButton.onclick = () => insertStep(true);
+function arrangeCycle(reverse) {
+  if (steps.length < 2 || (!reverse && !selected) || !form.reportValidity()) return;
+  const {draft,cycles} = readDraft();
+  try { validatedPeriod(draft,cycles); }
+  catch (error) { copyState.textContent = error.message; return; }
+  recordEdit();
+  const from = selected;
+  if (reverse) steps.reverse();
+  else steps.push(...steps.splice(0,from));
+  selected = reverse ? steps.length - 1 - from : 0;
+  list.replaceChildren(...steps.map(step => step.row));
+  updateRows();
+  editorDirty = true;
+  refresh(true);
+  selectStep(selected);
+  copyState.textContent = '原第 ' + (from + 1) + ' 步现为第 ' + (selected + 1) + ' 步，整轮时长不变';
+  undoButton.focus({preventScroll:true});
+}
+document.querySelector('#rotate-steps').onclick = () => arrangeCycle(false);
+document.querySelector('#reverse-steps').onclick = () => arrangeCycle(true);
 mergeButton.onclick = () => {
   if (!selected || !form.reportValidity()) return;
   const {draft,cycles} = readDraft();
