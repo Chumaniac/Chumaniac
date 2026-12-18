@@ -25,6 +25,22 @@ export async function exercise(page, { capture }) {
   await offset.fill('1');
   await offset.press('Enter');
   await capture('offset');
+  const save = page.locator('#save-calendar');
+  const exported = async () => {
+    const pending = page.waitForEvent('download');
+    await save.click();
+    const file = await pending;
+    const {readFile} = await import('node:fs/promises');
+    assert.match(file.suggestedFilename(),/\.ics$/);
+    return readFile(await file.path(),'utf8');
+  };
+  const single=await exported();
+  assert.match(single,/DTSTART;VALUE=DATE:20240227\r\nDTEND;VALUE=DATE:20240228/);
+  await page.locator('#event-scope').selectOption('range');
+  const span=await exported();
+  assert.match(span,/DTSTART;VALUE=DATE:20240227\r\nDTEND;VALUE=DATE:20240229/);
+  assert.equal(span.replaceAll('\r\n','').includes('\n'),false);
+  await capture('calendar-file');
   await page.locator('#pin-day').click();
   await page.locator('#offset-tool summary').click();
   await civil.fill('2024-01-31');
@@ -62,6 +78,11 @@ export async function exercise(page, { capture }) {
   await page.locator('#pin-day').click();
   assert.equal(await page.locator('.between').count(), 0);
   await capture('calendar');
+  await civil.fill('2100-12-31');
+  assert.match(await exported(),/DTEND;VALUE=DATE:21010101/);
+  await civil.fill('');
+  assert.ok(await save.isDisabled());
+  await civil.fill('2024-02-28');
   const checks = page.locator('.checklist input');
   assert.equal(await checks.count(), 3);
   for (const check of await checks.all()) await check.check();
