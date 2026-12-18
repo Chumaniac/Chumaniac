@@ -25,7 +25,16 @@ export async function exercise(page, { capture, edition }) {
     await page.locator('#history-reorder').click();
     await page.locator('#history-compare-result').waitFor();
     assert.deepEqual([await before.inputValue(), await after.inputValue()], pair);
+    const exported=page.waitForEvent('download');
+    await page.locator('#save-comparison').click();
+    const file=await exported;
+    const summary=JSON.parse(await readFile(await file.path(),'utf8'));
+    assert.deepEqual(Object.keys(summary).sort(),['counts','kind','schema']);
+    assert.deepEqual(Object.keys(summary.counts).sort(),['added','changed','ongoing','resolved']);
+    assert.ok(Object.values(summary.counts).every(n=>Number.isInteger(n)&&n>=0));
     await capture('compare');
+    await after.fill('');
+    assert.equal(await page.locator('#save-comparison').count(),0);
     return;
   }
   const valid = '---\nname: inventory-check\ndescription: Compare stock.\n---\n\nprivate sample';
@@ -56,4 +65,19 @@ export async function exercise(page, { capture, edition }) {
   assert(await page.locator('#next-draft').isHidden());
   assert.equal(copy.suggestedFilename(),'02-SKILL.md');
   assert.equal(await readFile(await copy.path(),'utf8'),valid+' edited');
+  const long=valid+'\n'+Array.from({length:700},(_,i)=>'line '+(i+1)).join('\n');
+  await page.locator('#picker').setInputFiles([file(long)]);
+  const editor=page.locator('#source');
+  await page.waitForFunction(length=>document.querySelector('#source').value.length===length,long.length);
+  await editor.press('Control+g');
+  const line=page.locator('#line-target');
+  await line.fill('720');
+  await line.press('Enter');
+  assert.match(await page.locator('#line-feedback').innerText(),/706/);
+  await line.fill('706');
+  await line.press('Enter');
+  assert.equal(await editor.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),'line 700');
+  assert.ok(await editor.evaluate(el=>el.scrollTop>0));
+  assert.equal(await editor.inputValue(),long);
+  await capture('line');
 }
