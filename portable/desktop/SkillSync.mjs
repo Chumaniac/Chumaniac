@@ -32,6 +32,12 @@ export async function exercise(page, { capture, edition }) {
     assert.deepEqual(Object.keys(summary).sort(),['counts','kind','schema']);
     assert.deepEqual(Object.keys(summary.counts).sort(),['added','changed','ongoing','resolved']);
     assert.ok(Object.values(summary.counts).every(n=>Number.isInteger(n)&&n>=0));
+    await page.locator('#show-summary').click();
+    const report=page.locator('#comparison-text');
+    assert.match(await report.inputValue(),/新增/);
+    const contents=await report.inputValue();
+    assert.ok(pair.every(id=>!contents.includes(id)));
+    await capture('share');
     await capture('compare');
     await after.fill('');
     assert.equal(await page.locator('#save-comparison').count(),0);
@@ -52,6 +58,20 @@ export async function exercise(page, { capture, edition }) {
     {number:2,file:'SKILL.md',result:'valid',unsaved:true},
   ]);
   await capture('checklist');
+  const backup=page.waitForEvent('download');
+  await page.locator('#backup-batch').click();
+  const bundle=await backup;
+  const restore=page.locator('#picker');
+  await restore.setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('保留'));
+  assert.equal(await page.locator('#source').inputValue(),valid+' edited');
+  await page.locator('#source').fill('replacement');
+  page.once('dialog',d=>d.accept());
+  await restore.setInputFiles({name:bundle.suggestedFilename(),mimeType:'application/json',buffer:await readFile(await bundle.path())});
+  await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('已恢复'));
+  assert.equal(await page.locator('#batch').inputValue(),'1');
+  assert.equal(await page.locator('#source').inputValue(),valid+' edited');
+  await capture('resume');
   await page.locator('#source').evaluate(input => input.setSelectionRange(9, 18, 'backward'));
   await page.locator('#batch').selectOption('0');
   await page.locator('#next-draft').click();

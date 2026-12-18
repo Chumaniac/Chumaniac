@@ -4,5 +4,5 @@
  "marine-fisheries-app":["Marine", "ac8c30ec7c6a656b475a96da9c87f2a2b580cc7e", "showcase", 19212, "查看三种鱼的渔获变化，定位高低点，练习样本复核与交班。自带模拟数据。"],
  "haptic-bridge-app":["HapticBridge", "d74d8b5d6912e3a8164f6d3ff9fbfd463d35cdfe", "browser-dist", 19213, "编辑振动与停顿，批量调整时长，导出 Android 和 Apple 触感文件。"],
  "shiye-notes":["ShiyeNotes", "4645f86870972fac5ef1478154c72b645e5cac27", "dist", 19214, "写笔记、整理提纲和还原旧稿。与在线版分开保存，请用“备份全部记录”和“打开记录文件”迁移。"],
- "skillsync":["SkillSync", "b7746e5f444e8f2130a6c10f497622ba68c1de92", "browser-dist", 19215, "检查文档格式和名称，预览修改。使用本机工作台检查目录、比较报告或恢复副本。"]
+ "skillsync":["SkillSync", "9fcf87503e0a2bd916e73a48e76ce3c8c0585639", "browser-dist", 19215, "检查文档格式和名称，预览修改。使用本机工作台检查目录、比较报告或恢复副本。"]
 }
