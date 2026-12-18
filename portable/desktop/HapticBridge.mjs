@@ -23,6 +23,14 @@ export async function exercise(page, { edition, capture }) {
   const undo=page.locator(studio?'#undo-copy':'#undo-edit');
   await undo.click();
   assert.deepEqual(await times(),before);
+  const cycle=page.locator('#cycle-ms');
+  await cycle.fill('2401');
+  await cycle.press('Enter');
+  assert.equal((await times()).reduce((sum,n)=>sum+n,0),2401);
+  assert.equal(await fields.first().inputValue(),'37');
+  await capture('fit');
+  await undo.click();
+  assert.deepEqual(await times(),before);
   const precise=page.locator('#precise-split');
   const point=page.locator('#split-point');
   await precise.click();
