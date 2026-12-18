@@ -708,8 +708,9 @@ SOFTWARE.
         <p id="sheet-status" role="status" tabindex="-1"></p>
         <details class="sheet-transfer">
           <summary>换台电脑继续核对</summary>
-          <p>保存整张示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
+          <p>「导出整班待办」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
           <div class="review-actions">
+            <button type="button" id="save-handover">导出整班待办</button>
             <button type="button" id="save-progress" disabled>保存进度</button>
             <button type="button" id="load-progress">打开进度文件</button>
             <input type="file" hidden id="progress-file" accept=".json,application/json">
@@ -1130,6 +1131,13 @@ SOFTWARE.
       ...rows.map(({line,record:r,status,related})=>
         csvLine([line,r.requestId,r.at,r.species,r.catchKg,r.effortHours,status,related.join('、')]))];
   }
+  function handoverCSV(rows){
+    const outstanding=rows.filter(row=>row.reason);
+    const corrected=rows.filter(row=>row.fixed&&!row.reason);
+    return ['示例班次,处理状态,原表行号,登记编号,鱼种,核对结果,关联行号',
+      ...[...outstanding,...corrected].map(({line,record,status,reason,related})=>
+        csvLine([shiftKey,reason?'待核对':'已修正',line,record.requestId,record.species,status,related.join('、')]))];
+  }
   function readCorrections(raw){
     if(!raw||raw.length>128)return [];
     try{
@@ -1293,6 +1301,9 @@ SOFTWARE.
     byId('sheet-rows').replaceChildren(...visible.map(row=>sheetEntry(row,rows)));
     byId('sheet-empty').hidden=visible.length>0;
     byId('sheet-empty').textContent=query?'当前分类下没有找到该编号或鱼种。请清空查找或切换分类。':sheetFilter==='fixed'?'还没有修正记录。请先对照原单。':count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
+    const handover=byId('save-handover');
+    handover.textContent='导出整班待办（剩 '+count+' 行）';
+    handover.onclick=()=>downloadCSV('marine-shift-review.csv',handoverCSV(rows));
     byId('save-progress').disabled=!corrections.length;
     byId('undo-sheet').disabled=!corrections.length;
     byId('redo-sheet').disabled=!undone.length;

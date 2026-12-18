@@ -71,7 +71,15 @@
     #platforms section {flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--edge)}
     #platforms h3 {margin:0 auto 0 0;min-width:88px;font-size:15px;font-weight:600}
     #platforms a {padding:0 14px;font-size:14px;font-weight:500}
-    #release {display:inline-flex;align-items:center;min-height:44px;color:var(--key);font-weight:500}
+    #platforms .editions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #platforms .editions h3,#platforms .editions a:first-of-type {grid-column:1/-1}
+    #platforms .editions a {padding:0 4px}
+    @media(max-width:379px){#platforms .editions{grid-template-columns:1fr}}
+    #help-links {flex-wrap:wrap;gap:0 16px;font-size:14px}
+    #help-links a {display:inline-flex;align-items:center;min-height:44px;color:var(--key);font-weight:500}
+    #help-links a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+    #release {margin-right:auto}
+    @media(max-width:420px){#release{flex-basis:100%}}
     #downloads button:focus-visible {outline:2px solid var(--key)}
     @media(hover:hover){#platforms a:hover,#downloads button:hover {background:var(--ink);color:var(--paper)}}
     @media(prefers-reduced-motion:no-preference){
@@ -90,7 +98,7 @@
       <li>
         <a class="open" href="ordarc-experience-shell/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 4h4v3h-4z"/></svg>
-          <span><strong>Ordarc</strong><span class="summary">查农历，算两个日期相隔多少天。</span></span>
+          <span><strong>Ordarc</strong><span class="summary">查农历、按周翻看日期，导出日程。</span></span>
         </a>
         <a class="source" href="https://github.com/Chumaniac/ordarc-experience-shell" aria-label="查看 Ordarc 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/ordarc-experience-shell/releases/latest" aria-label="下载 Ordarc">下载</a>
@@ -98,7 +106,7 @@
       <li>
         <a class="open" href="https://chumaniac.github.io/skillsync/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm5 6 3 3 5-6"/></svg>
-          <span><strong>SkillSync</strong><span class="summary">批量检查并修正 SKILL.md 格式。</span></span>
+          <span><strong>SkillSync</strong><span class="summary">批量检查技能说明，定位格式问题。</span></span>
         </a>
         <a class="source" href="https://github.com/Chumaniac/skillsync" aria-label="查看 SkillSync 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/skillsync/releases/latest" aria-label="下载 SkillSync">下载</a>
@@ -106,7 +114,7 @@
       <li>
         <a class="open" href="https://chumaniac.github.io/skilltape/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h7m-7 6h5m-5 6h7m4-12h5m-7 6h7m-5 6h5"/></svg>
-          <span><strong>SkillTape</strong><span class="summary">粘贴两份日志，找到变动的行。</span></span>
+          <span><strong>SkillTape</strong><span class="summary">对比两份日志，按行号找出改动。</span></span>
         </a>
         <a class="source" href="https://github.com/Chumaniac/skilltape" aria-label="查看 SkillTape 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/skilltape/releases/latest" aria-label="下载 SkillTape">下载</a>
@@ -114,7 +122,7 @@
       <li>
         <a class="open" href="inkwise-app/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4a2.12 2.12 0 0 1 3 3L9 18l-5 2zm9-9 3 3m-4 11h6"/></svg>
-          <span><strong>墨评</strong><span class="summary">批改作文，逐句对照两稿。</span></span>
+          <span><strong>墨评</strong><span class="summary">对照两稿，接着看未核对的修改。</span></span>
         </a>
         <a class="source" href="https://github.com/Chumaniac/inkwise-app" aria-label="查看 墨评 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/inkwise-app/releases/latest" aria-label="下载 墨评">下载</a>
@@ -122,7 +130,7 @@
       <li>
         <a class="open" href="marine-fisheries-app/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 9 5-5 4 3 7-4M3 14q3-3 6 0t6 0 6 0M3 19q3-3 6 0t6 0 6 0"/></svg>
-          <span><strong>澜知海洋</strong><span class="summary">用示例渔获表练习查重和补漏。</span></span>
+          <span><strong>澜知海洋</strong><span class="summary">用示例渔获表查重，导出交班清单。</span></span>
         </a>
         <a class="source" href="https://github.com/Chumaniac/marine-fisheries-app" aria-label="查看 澜知海洋 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/marine-fisheries-app/releases/latest" aria-label="下载 澜知海洋">下载</a>
@@ -130,7 +138,7 @@
       <li>
         <a class="open" href="haptic-bridge-app/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-9v6"/></svg>
-          <span><strong>Haptic Bridge</strong><span class="summary">预览振动节奏，导出触感文件。</span></span>
+          <span><strong>Haptic Bridge</strong><span class="summary">设定每轮时长，导出手机触感文件。</span></span>
         </a>
         <a class="source" href="https://github.com/Chumaniac/haptic-bridge-app" aria-label="查看 Haptic Bridge 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/haptic-bridge-app/releases/latest" aria-label="下载 Haptic Bridge">下载</a>
@@ -141,7 +149,7 @@
       <a href="https://chumanic.com/">在线排盘 ↗</a>
     </footer>
   </main>
-  <dialog aria-labelledby="download-name" id="downloads">
+  <dialog aria-labelledby="download-name" aria-describedby="edition-note" id="downloads">
     <form method="dialog">
       <h2 id="download-name"></h2>
       <button aria-label="关闭" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -149,7 +157,11 @@
     <p id="edition-note"></p>
     <div id="platforms"></div>
     <p>Windows 和 Linux 适用 x64。Mac 应用已本地签名，未经 Apple 公证。</p>
-    <a id="release">版本说明与校验值 ↗</a>
+    <nav id="help-links" aria-label="版本与反馈">
+      <a id="release">版本说明与校验值 ↗</a>
+      <a id="issues">公开反馈问题</a>
+      <a id="report">私下报告漏洞</a>
+    </nav>
   </dialog>
   <script>
     const dialog = document.getElementById('downloads');
@@ -177,11 +189,15 @@
             document.getElementById('download-name').textContent = '下载 ' + link.closest('li').querySelector('strong').textContent;
             document.getElementById('edition-note').textContent = notes[repo];
             document.getElementById('release').href = link.href;
+            const project = link.closest('li').querySelector('.source').href;
+            document.getElementById('issues').href = project + '/issues/new/choose';
+            document.getElementById('report').href = project + '/security/advisories/new';
             list.replaceChildren();
             for (const [name, choices] of Object.entries(platforms)) {
               const group = document.createElement('section');
               const title = document.createElement('h3');
               title.textContent = name;
+              if (choices.length > 2) group.className = 'editions';
               group.append(title);
               for (const {edition, url} of choices) {
                 const item = document.createElement('a');

@@ -469,3 +469,12 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 @media(prefers-reduced-motion:no-preference){
   .step-copy-tools :is(#rotate-steps,#reverse-steps):enabled:active {transform:translateY(1px)}
 }
+
+.fit-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;font-size:14px}
+.fit-cycle label{margin:0;font:inherit}
+.fit-cycle input,.fit-cycle button{box-sizing:border-box;min-height:44px;padding:8px 12px;color:inherit;font:inherit;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:10px;background:transparent}
+.fit-cycle input{flex:1 1 104px;min-width:96px;width:110px;font-variant-numeric:tabular-nums}
+.fit-cycle button{cursor:pointer;background:color-mix(in srgb,currentColor 6%,transparent)}
+.fit-cycle button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.fit-cycle small{flex:1 0 100%;line-height:1.5}
+@media(max-width:550px){.fit-cycle label{flex-basis:100%}}

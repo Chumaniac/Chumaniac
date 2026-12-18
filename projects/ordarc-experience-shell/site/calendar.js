@@ -15,10 +15,16 @@ const civil=document.getElementById('civil');
     if(calendar.resolvedOptions().calendar!=='chinese')return null;
     const parts=Object.fromEntries(calendar.formatToParts(new Date(date+'T12:00:00+08:00')).map(p=>[p.type,p.value]));
     const day=Number(parts.day);
-    if(!parts.yearName||!parts.month||!Number.isInteger(day)||day<1||day>30)return null;
+    // relatedYear follows the lunar new year, unlike the civil year in January.
+    const yearNumber=Number(parts.relatedYear);
+    let cycle=parts.yearName;
+    if(!cycle && Number.isInteger(yearNumber) && yearNumber>=1900 && yearNumber<=2100){
+      cycle='甲乙丙丁戊己庚辛壬癸'[(yearNumber-4)%10]+'子丑寅卯辰巳午未申酉戌亥'[(yearNumber-4)%12];
+    }
+    if(!cycle||!parts.month||!Number.isInteger(day)||day<1||day>30)return null;
     const dayName=day===10?'初十':day===20?'二十':day===30?'三十':
       ['初','十','廿'][Math.floor(day/10)]+'〇一二三四五六七八九'[day%10];
-    return [parts.yearName,parts.month+dayName];
+    return [cycle,parts.month+dayName];
   }
   const currentDate=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
   civil.value=currentDate();
@@ -75,6 +81,18 @@ const civil=document.getElementById('civil');
       else if (civil.value && civil.validity.valid) sessionStorage.setItem(rangeKey,JSON.stringify([startDay,civil.value]));
     } catch {}
   }
+  const rangeMoves=document.querySelectorAll('[data-range-shift]');
+  function adjacentRange(start,end,direction) {
+    const shift=(Math.abs(Date.parse(end)-Date.parse(start))+86400000)*direction;
+    return [start,end].map(value=>new Date(Date.parse(value)+shift).toISOString().slice(0,10));
+  }
+  for(const button of rangeMoves) button.onclick=()=>{
+    if(!validDay(startDay)||!validDay(civil.value)||startDay===civil.value)return;
+    const values=adjacentRange(startDay,civil.value,Number(button.dataset.rangeShift));
+    if(!values.every(validDay))return;
+    [startDay,civil.value]=values;
+    updateCalendar();
+  };
   swap.onclick = () => {
     [startDay,civil.value] = [civil.value,startDay];
     updateCalendar();
@@ -124,13 +142,17 @@ const civil=document.getElementById('civil');
     pin.textContent = startDay ? '取消起点' : '设为起点';
     pin.setAttribute('aria-pressed', String(Boolean(startDay)));
     swap.hidden = !ok || !startDay || civil.value === startDay;
+    for(const button of rangeMoves){
+      button.hidden=swap.hidden;
+      button.disabled=swap.hidden || !adjacentRange(startDay,civil.value,Number(button.dataset.rangeShift)).every(validDay);
+    }
     backToStart.hidden = !startDay || civil.value === startDay;
     if (!startDay) distance.textContent = '选两个日期算天数，本标签页可接着查看。';
     else if (!ok || startDay === civil.value) distance.textContent = startDay + ' 起，选择另一天';
     else {
       // A civil date is a UTC day number, independent of daylight saving.
       const delta = (civil.valueAsNumber - Date.parse(startDay)) / 86400000;
-      distance.textContent = '比 ' + startDay + (delta > 0 ? ' 晚 ' : ' 早 ') + Math.abs(delta) + ' 天';
+      distance.textContent = '比 ' + startDay + (delta > 0 ? ' 晚 ' : ' 早 ') + Math.abs(delta) + ' 天，含首尾共 ' + (Math.abs(delta)+1) + ' 天';
     }
     previous.disabled=!ok||month==='1901-01';
     next.disabled=!ok||month==='2100-12';

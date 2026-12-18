@@ -21,7 +21,7 @@ for (const [, repo] of gallery.matchAll(/class="download" href="https:\/\/github
       : name.includes('-offline-') ? '离线版'
       : platform === '浏览器' ? '网页包'
       : platform !== 'Mac' ? '本机控制台'
-      : name.endsWith('.zip') ? 'Apple 芯片'
+      : name.endsWith('.zip') ? '桌面版 · Apple 芯片'
       : name.includes('aarch64') ? '命令行 · Apple 芯片' : '命令行 · Intel';
     (platforms[platform] ??= []).push({edition, url});
   }

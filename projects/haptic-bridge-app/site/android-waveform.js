@@ -159,3 +159,39 @@ export function playbackPosition(steps, period, cycles, elapsed) {
     }
     throw Error('请先添加一个步骤。');
 }
+// Fix steps that hit a bound, then apportion the remaining time by cumulative
+// rounding. Each pass fixes at least one of at most 64 steps or finishes.
+export function fitPeriod(steps, cycles, target) {
+    const period = validatedPeriod(steps, cycles);
+    const min = steps.length * 100;
+    const max = Math.min(steps.length * 30000, Math.floor(600000 / cycles));
+    if (!Number.isInteger(target) || target < min || target > max) {
+        throw Error('按当前步数和轮数，每轮请填 ' + min + ' 到 ' + max + ' 之间的整数毫秒。');
+    }
+    const result = steps.map(step => ({ ...step }));
+    let weight = period, remaining = target;
+    let open = result.slice();
+    while (open.length) {
+        const free = open.filter(step => {
+            const scaled = step.durationMs * remaining / weight;
+            if (scaled >= 100 && scaled <= 30000)
+                return true;
+            weight -= step.durationMs;
+            step.durationMs = scaled < 100 ? 100 : 30000;
+            remaining -= step.durationMs;
+            return false;
+        });
+        if (free.length === open.length)
+            break;
+        open = free;
+    }
+    let elapsed = 0, assigned = 0;
+    for (const step of open) {
+        elapsed += step.durationMs;
+        const end = Math.round(elapsed * remaining / weight);
+        step.durationMs = end - assigned;
+        assigned = end;
+    }
+    validatedPeriod(result, cycles);
+    return result;
+}

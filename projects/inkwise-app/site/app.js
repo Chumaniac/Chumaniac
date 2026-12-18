@@ -384,10 +384,26 @@ const changeSearch=$('change-search');
 // Object identity keeps repeated sentences distinct. Nothing is saved with the grade.
 const seenChanges=new Set();
 let unreadCount=0;
+let unreadOnly=false;
+const onlyUnread=$('only-unread');
+onlyUnread.addEventListener('click',()=>{
+  unreadOnly=!unreadOnly;
+  onlyUnread.setAttribute('aria-pressed',String(unreadOnly));
+  onlyUnread.textContent=unreadOnly?'显示全部':'只看未看';
+  filterChanges();
+});
+function emptyReading(){
+  $('reading-progress').hidden=!unreadOnly;
+  $('mark-read').hidden=true;
+  $('next-unread').hidden=true;
+  $('reading-status').textContent=seenChanges.size===allChanges.length?'本次已全部看完':'当前筛选没有未看项';
+}
 function updateReading(){
   const item=differences[position];
   $('reading-progress').hidden=!item;
   if(!item)return;
+  $('mark-read').hidden=false;
+  $('next-unread').hidden=false;
   const seen=seenChanges.has(item);
   $('reading-status').textContent='本次已看 '+seenChanges.size+' / '+allChanges.length+
     (differences.length===allChanges.length?'':' · 筛选内剩 '+unreadCount+' 处');
@@ -400,6 +416,12 @@ $('mark-read').addEventListener('click',()=>{
   if(!item)return;
   if(seenChanges.delete(item))unreadCount++;
   else {seenChanges.add(item);unreadCount--;}
+  if(unreadOnly){
+    const nextIndex=position;
+    filterChanges(nextIndex);
+    if(!unreadCount)onlyUnread.focus();
+    return;
+  }
   updateReading();
 });
 $('next-unread').addEventListener('click',()=>{
@@ -413,6 +435,9 @@ $('next-unread').addEventListener('click',()=>{
   }
 });
 function clearChanges(message=''){
+  unreadOnly=false;
+  onlyUnread.setAttribute('aria-pressed','false');
+  onlyUnread.textContent='只看未看';
   seenChanges.clear();
   $('reading-progress').hidden=true;
   allChanges=[];
@@ -499,15 +524,16 @@ function compareDrafts(){
 }
 changeKind.onchange=filterChanges;
 changeSearch.oninput=filterChanges;
-function filterChanges(){
+function filterChanges(preferred){
   const current=differences[position];
   const query=changeSearch.value.toLowerCase();
   differences=allChanges.filter(item=>
     (changeKind.value==='all'||kindOf(item)===changeKind.value) &&
     (!query||item.from.toLowerCase().includes(query)||item.to.toLowerCase().includes(query)));
+  if(unreadOnly)differences=differences.filter(item=>!seenChanges.has(item));
   unreadCount=differences.length;
   for(const item of differences)if(seenChanges.has(item))unreadCount--;
-  $('reading-progress').hidden=!differences.length;
+  if(!differences.length)emptyReading();
   const picker=$('change-picker');
   const longList=differences.length>80;
   $('jump-control').hidden=!longList;
@@ -522,12 +548,12 @@ function filterChanges(){
   if(!differences.length){
     position=0;
     $('jump-change').value='';
-    $('revision-result').textContent='没找到匹配的改动';
+    $('revision-result').textContent=unreadOnly?'可切回「显示全部」核对已看内容':'没找到匹配的改动';
     for(const id of ['revision-back','revision-forward','passages','find-sentence','find-revision'])$(id).hidden=true;
     for(const id of ['first-draft','next-draft'])$(id).replaceChildren();
     return;
   }
-  showChange(Math.max(0,differences.indexOf(current)));
+  showChange(Number.isInteger(preferred) && preferred<differences.length ? preferred : Math.max(0,differences.indexOf(current)));
 }
 $('run-comparison').onclick=compareDrafts;
 $('go-change').onclick=()=>{

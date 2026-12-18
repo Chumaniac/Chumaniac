@@ -83,7 +83,13 @@ SOFTWARE.
   <button type="button" id="copy-pattern">复制当前</button>
   <button type="button" id="remove-pattern" disabled>移除</button>
 </div>
-<p class="step-hint">强度设为 0 就是停顿。1,000 毫秒等于 1 秒。</p><div class="tempo-tools" role="group" aria-label="调整所有步骤和停顿的时长">
+<p class="step-hint">强度设为 0 就是停顿。1,000 毫秒等于 1 秒。</p><div class="fit-cycle">
+  <label for="cycle-ms">每轮时长（毫秒）</label>
+  <input id="cycle-ms" type="text" inputmode="numeric" maxlength="6" placeholder="例如 1500" autocomplete="off" aria-describedby="cycle-help">
+  <button type="button" id="fit-cycle">调整到此时长</button>
+  <small id="cycle-help">按比例调整每一步，含停顿。强度和轮数不变。</small>
+</div>
+<div class="tempo-tools" role="group" aria-label="调整所有步骤和停顿的时长">
             <span>整段时长</span><button type="button" id="shorten">缩短 20%</button><button type="button" id="lengthen">延长 20%</button></div><div class="step-tools"><span id="step-count" role="status"></span><div class="edit-actions"><button type="button" id="undo-edit" aria-keyshortcuts="Control+z Meta+z" disabled><svg aria-hidden="true" focusable="false" class="lucide lucide-undo-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></svg>撤销</button><button type="button" id="redo-edit" aria-keyshortcuts="Control+Shift+z Meta+Shift+z" disabled><svg aria-hidden="true" focusable="false" class="lucide lucide-redo-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></svg>重做</button><button type="button" id="insert-step">＋ 添加步骤</button></div></div>
 <div id="steps"></div></form>
 <aside class="monitor" aria-label="节奏预设和文件"><h2>节奏文件</h2>
