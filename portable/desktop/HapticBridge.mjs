@@ -46,6 +46,28 @@ export async function exercise(page, { edition, capture }) {
   assert.equal(await fields.first().inputValue(),'37');
   assert.equal(await fields.nth(2).inputValue(),'23');
   assert.deepEqual(await times(),[250,251,...before.slice(1)]);
+  const rotate=page.locator('#rotate-steps'), reverse=page.locator('#reverse-steps');
+  const pairs=()=>fields.evaluateAll(inputs=>inputs.filter((_,i)=>i%2===0).map((field,i)=>[field.value,inputs[2*i+1].value]));
+  const original=await pairs();
+  const selection=page.locator(studio?'#editing-step':'#current-step');
+  await rotate.click();
+  assert.deepEqual(await pairs(),[...original.slice(1),original[0]]);
+  assert.ok(await rotate.isDisabled());
+  assert.equal(await selection.innerText(),'第 1 步');
+  await capture('cycle');
+  await undo.click();
+  assert.deepEqual(await pairs(),original);
+  assert.equal(await selection.innerText(),'第 2 步');
+  await reverse.click();
+  assert.deepEqual(await pairs(),original.slice().reverse());
+  assert.equal(await selection.innerText(),'第 '+(original.length-1)+' 步');
+  await undo.click();
+  if(!studio){
+    await page.locator('#redo-edit').click();
+    assert.deepEqual(await pairs(),original.slice().reverse());
+    await undo.click();
+  }
+  assert.deepEqual(await pairs(),original);
   const join = page.locator('#merge-step');
   await join.click();
   assert.match(await page.locator('#copy-state').innerText(),/强度/);
