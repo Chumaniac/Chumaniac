@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "02448de3a4c1ac26bfa767223b6093850d5eca10",
+  "sourceCommit": "fc66bf83e26f04c386b66eab0154240446ef1b1e",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "2288b5c06c2a51cee8fe06aeb916e263a2372ded5945f3b569188cd4733e449a",
+  "sourceTreeSha256": "ea67a02c68195e32aee8a73604f9e709df6aa32b2b33511b0473c086f0873e5c",
   "files": [
     {
       "path": ".gitignore",
@@ -20,8 +20,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7208,
-      "sha256": "d268d135b4f4ac4bf2e56b9d4343a3bd89f35aa977c1afbf7ab676a7660abfb7"
+      "bytes": 7469,
+      "sha256": "b96615a0bd50c50d4948141c1ec0b2f6d0c51d6b71948441438ecc7c0496222d"
     },
     {
       "path": "demo-summary.ts",
@@ -135,8 +135,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 16244,
-      "sha256": "00e99a899d91bfe67b928321bd93fed91f2e6afaff38c51f52650551a1855175"
+      "bytes": 16302,
+      "sha256": "e5cbcdaac092aa0b7706a4cf6f967113e0e4f3f98e7a4fdc473ac192be214705"
     },
     {
       "path": "guide/ordarc.svg",

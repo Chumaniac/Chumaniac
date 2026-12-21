@@ -2,7 +2,7 @@
   <img src="src/ordarc.svg" width="60" height="60" alt="" />
   <h1>Ordarc · 命盘与研习工作台</h1>
   <p>读一张八字命盘，查一天的农历，或在正式站建立自己的研习记录。</p>
-  <p><strong><a href="https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/">在线试用</a></strong>　·　<a href="https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar">直接查日期</a>　·　<a href="https://chumanic.com/">打开正式站 ↗</a>　·　<a href="https://github.com/Chumaniac/ordarc-experience-shell/releases/latest">下载离线日历</a></p>
+  <p><strong><a href="https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/">在线试用</a></strong>　·　<a href="https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar">直接查日期</a>　·　<a href="https://chumanic.com/">打开正式站 ↗</a>　·　<a href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21">下载离线日历</a></p>
 </div>
 
 [![Ordarc 在线试用实拍。点选四柱查看说明，也可以切换五行分布。下方是八字、紫微斗数、西洋占星和问事入口。](docs/preview/online.png)](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/)
@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | [公开试用版](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) | 点读四柱、查看五行、查农历、推算日期、导出日程 | 示例固定。日期计算在浏览器完成，跳转时不附带输入内容 |
 | [Ordarc 正式站](https://chumanic.com/) | [全部技法](https://chumanic.com/techniques)、个人排盘、问事、研习、报告和会员服务 | 在正式站管理记录，换机前请先[备份](https://chumanic.com/library#backup-tools) |
-| [离线日历](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest) | 在 Mac、Windows、Linux 上离线查日期，也可下载[通用网页包](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest/download/Ordarc-web-guide.zip) | 独立发行，功能以下载页所列版本为准 |
+| [离线日历](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21) | 在 Mac、Windows、Linux 上离线查日期，也可下载[通用网页包](https://github.com/Chumaniac/Chumaniac/releases/download/ordarc-desktop-2026.12.21/Ordarc-web-guide.zip) | 独立发行，功能以下载页所列版本为准 |
 
 ## 试试跨月日程
 
@@ -111,3 +111,5 @@ import '@ordarc/experience-shell/styles.css'; // 可选
 [组件说明](docs/components.md) · [设计规范](DESIGN.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md)
 
 本仓库代码使用 [MIT 许可](LICENSE)。正式站的计算引擎、上游资料、Ordarc 商标和品牌配图不在代码许可范围内。技法配图来自 [Ordarc 正式站](https://chumanic.com/)，页面预览由公开试用版使用合成数据截取。依赖项遵循各自的许可。
+
+[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21) · [以前的版本和校验文件](https://github.com/Chumaniac/ordarc-experience-shell/releases) · [全部公开项目](../README.md)

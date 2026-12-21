@@ -6,7 +6,7 @@
 
 给作文打分时，点一条评语就能回到对应的原句。学生交来第二稿后，把两稿放在一起，逐处核对改了什么，再把评语和分数整理成报告。
 
-**[打开在线批改页](https://chumaniac.github.io/Chumaniac/inkwise-app/)** · [下载桌面版](https://github.com/Chumaniac/inkwise-app/releases/latest) · [准备 Mac 本地评分模型](docs/local-model-setup.md)
+**[打开在线批改页](https://chumaniac.github.io/Chumaniac/inkwise-app/)** · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21) · [准备 Mac 本地评分模型](docs/local-model-setup.md)
 
 ## 先用示例对照两稿
 
@@ -16,7 +16,7 @@
 
 ## 下载
 
-[Windows x64](https://github.com/Chumaniac/inkwise-app/releases/latest/download/Inkwise-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/inkwise-app/releases/latest/download/Inkwise-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/inkwise-app/releases/latest/download/Inkwise-offline-linux-x64.tar.gz)
+[Windows x64](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-offline-linux-x64.tar.gz)
 
 网页、Windows 和 Linux 版由老师手动评分，作文留在本机。Mac 版还可用本地模型辅助评分。老师确认前，报告标为草稿。
 
@@ -35,7 +35,7 @@
 
 ## 安装 Mac 版
 
-1. 在[发行页](https://github.com/Chumaniac/inkwise-app/releases/latest)下载 `Inkwise-macos-arm64.zip`，解压后把「墨评」放进「应用程序」。
+1. 在[发行页](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21)下载 `Inkwise-macos-arm64.zip`，解压后把「墨评」放进「应用程序」。
 2. 按[准备本机评分服务](docs/local-model-setup.md)安装 Ollama 和评分模型。
 3. 打开墨评。首次启动会创建工作区和登录用的 `teacher-access.txt`。评分模型未就绪时，按窗口里的说明准备，再点「重新检查并打开工作区」。
 
@@ -100,3 +100,5 @@ uv sync --frozen --no-dev --python 3.12
 提交问题或改动前请看[贡献说明](CONTRIBUTING.md)；安全问题见[安全反馈](SECURITY.md)。代码以 [MIT](LICENSE) 许可发布。
 
 [参与贡献](CONTRIBUTING.md) · [社区准则](CODE_OF_CONDUCT.md) · [安全说明](SECURITY.md) · [私下报告安全问题](https://github.com/Chumaniac/Chumaniac/security/advisories/new)
+
+[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21) · [以前的版本和校验文件](https://github.com/Chumaniac/inkwise-app/releases) · [全部公开项目](../README.md)

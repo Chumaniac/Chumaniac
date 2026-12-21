@@ -6,13 +6,13 @@
 
 交班前，找出重复的登记编号、漏填的渔获量和无效的作业时长。对照原单修正后，可以只把待处理的行交给下一班。
 
-**[用 7 条示例记录检查交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover)** · [看三种鱼的渔获趋势](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/) · [下载桌面版](https://github.com/Chumaniac/marine-fisheries-app/releases/latest)
+**[用 7 条示例记录检查交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover)** · [看三种鱼的渔获趋势](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/) · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21)
 
 网页、Windows 和 Linux 版使用模拟数据。要登记实际渔获、离线保存、联网同步或追踪加工和冷链交付，请使用 Mac 工作台。
 
 ## 下载
 
-[Windows x64](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-offline-linux-x64.tar.gz)
+[Windows x64](https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.21/Marine-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.21/Marine-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.21/Marine-offline-linux-x64.tar.gz)
 
 解压后，Windows 双击 `Marine.exe`，Linux 运行 `./Marine`。使用时保留终端窗口，按 Ctrl+C 退出。
 
@@ -47,7 +47,7 @@
 
 ## 安装 Mac 版
 
-1. 在[发行页](https://github.com/Chumaniac/marine-fisheries-app/releases/latest)下载 `Marine-macos-arm64.zip`，解压后把「澜知海洋」放进「应用程序」。
+1. 在[发行页](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21)下载 `Marine-macos-arm64.zip`，解压后把「澜知海洋」放进「应用程序」。
 2. 打开澜知海洋，按[使用说明](docs/user-guide.md)建立第一条采集记录。
 
 安装包没有经过 Apple 公证，系统可能会拦截。可以用发行页的 `SHA256SUMS` 核对下载的文件，或者改为从源码运行。
@@ -118,3 +118,5 @@ uv pip sync --python .venv/bin/python requirements.local.lock
 离线查看观测时，请核对保存时间。工作台只展示当前账户、站点、鱼种匹配且未满 24 小时的快照。快照过期后，工单和待同步记录仍保留。恢复连接后先查看待同步列表，遇到冲突请核对原请求。
 
 支持 Web Locks 的浏览器会让同一来源的窗口依次读取和同步本机队列。其他环境仅在当前页面合并同步请求，建议只开一个工作台。收件确认仍以服务端回执为准。
+
+[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21) · [以前的版本和校验文件](https://github.com/Chumaniac/marine-fisheries-app/releases) · [全部公开项目](../README.md)
