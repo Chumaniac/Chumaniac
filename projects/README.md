@@ -4,7 +4,7 @@
 
 | 体验 | 上游公开版本 | 历史发行 |
 | --- | --- | --- |
-| Chumanic Journal | [7687865](https://github.com/Chumaniac/chumanic-blog-app/commit/7687865603ca4f4ae06b5237d867f6124a644835) | [chumanic-blog-app Releases](https://github.com/Chumaniac/chumanic-blog-app/releases) |
+| Chumanic Journal | [阅读页源码](https://github.com/Chumaniac/Chumaniac/tree/main/projects/chumanic-blog) | [2026.11.17 阅读页下载](https://github.com/Chumaniac/Chumaniac/releases/tag/legacy-journal-2026.11.17) |
 | 墨评 | [a40632d](https://github.com/Chumaniac/inkwise-app/commit/a40632d9d38d1027b43444c8ad25f581f0733d56) | [inkwise-app Releases](https://github.com/Chumaniac/inkwise-app/releases) |
 | 澜知海洋 | [f6b0120](https://github.com/Chumaniac/marine-fisheries-app/commit/f6b012006dc207cec08dfdca7e9c9f1f4f40d8d0) | [marine-fisheries-app Releases](https://github.com/Chumaniac/marine-fisheries-app/releases) |
 | Haptic Bridge | [3026ff9](https://github.com/Chumaniac/haptic-bridge-app/commit/3026ff9af772319d120a24326ff3105a0ad1a844) | [haptic-bridge-app Releases](https://github.com/Chumaniac/haptic-bridge-app/releases) |
