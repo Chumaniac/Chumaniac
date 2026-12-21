@@ -472,7 +472,12 @@ $('compare-revision').onclick=()=>{
   if(!secondDraft.value)secondDraft.focus();
 };
 $('close-revision').onclick=()=>revision.close();
-$('clear-revision').onclick=()=>{resetRevision();secondDraft.focus();};
+$('clear-revision').onclick=()=>{
+  const question=seenChanges.size?'清空修改稿和本次已看标记？清空后无法恢复。':'清空修改稿？清空后无法恢复。';
+  if(secondDraft.value&&!window.confirm(question))return;
+  resetRevision();
+  secondDraft.focus();
+};
 secondDraft.oninput=()=>clearChanges();
 function showChange(index){
   const change=differences[index];
@@ -708,7 +713,17 @@ $('sample').addEventListener('change',()=>{
   loadSample();
 });$('essay').addEventListener('input',()=>{$('text-confirmed').checked=false;invalidate();updateCount({editing:true});});$('essay-title').addEventListener('input',invalidate);$('policy').addEventListener('change',()=>{$('rubric-label').textContent='请确认评分标准';invalidate();});$('text-confirmed').addEventListener('change',()=>{if(!$('text-confirmed').checked)invalidate();});$('grade').addEventListener('click',()=>makeReport());
 $('reset').addEventListener('click',()=>{if((draftChanged||imageUrl||candidates.length||secondDraft.value)&&!window.confirm('清空修改稿并重置当前编辑和待审核案例？已保存的报告会保留。'))return;current='zh';$('sample').value='zh';candidates=[];loadSample();renderKnowledge();toast('已重置。已保存的报告还在。');});
-document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{const view=button.dataset.view;document.querySelectorAll('.view').forEach(node=>node.hidden=node.id!==`${view}-view`);document.querySelectorAll('[data-view]').forEach(node=>{node.classList.toggle('active',node===button);if(node===button)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');});}));
+const viewButtons=document.querySelectorAll('[data-view]');
+viewButtons.forEach(button=>button.addEventListener('click',()=>{
+  const view=$(button.getAttribute('aria-controls'));
+  document.querySelectorAll('.view').forEach(node=>node.hidden=node!==view);
+  viewButtons.forEach(node=>{
+    node.classList.toggle('active',node===button);
+    if(node===button)node.setAttribute('aria-current','page');
+    else node.removeAttribute('aria-current');
+  });
+  view.querySelector('h1').focus();
+}));
 document.addEventListener('keydown',e=>{if(reader.open||revision.open||preview.open||e.isComposing||e.repeat||!(e.metaKey||e.ctrlKey)||e.key!=='Enter'||$('work-view').hidden)return;
   e.preventDefault();
   if(report&&$('report').contains(e.target)){approveReport();return;}

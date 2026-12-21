@@ -794,9 +794,12 @@ window.addEventListener('keydown', event => {
   }
   if (event.isComposing || event.repeat || !(event.ctrlKey || event.metaKey) || event.altKey) return;
   const key = event.key.toLowerCase();
-  if (key === 'z' && !event.target.closest?.('input,textarea,[contenteditable]')) {
+  // Range controls have no native text history. Keep text and number fields native.
+  const slider = event.target === intensity || event.target === duration;
+  const redo = key === 'y' && event.ctrlKey && !event.shiftKey;
+  if ((key === 'z' || redo) && (slider || !event.target.closest?.('input,textarea,[contenteditable]'))) {
     event.preventDefault();
-    (event.shiftKey ? redoButton : undoButton).click();
+    (event.shiftKey || redo ? redoButton : undoButton).click();
   } else if (key === 'enter' && !event.shiftKey) { event.preventDefault(); if (play.disabled) preview(); else play.click(); }
   else if (key === 'o' && !event.shiftKey) { event.preventDefault(); openButton.click(); }
   else if (key === 's') { event.preventDefault(); (event.shiftKey ? exportButton : libraryButton).click(); }

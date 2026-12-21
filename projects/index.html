@@ -20,6 +20,8 @@
     h1 {font-size:28px;letter-spacing:-.04em;line-height:1.2;margin:0;font-weight:650}
     header a,footer a {display:inline-flex;align-items:center;min-height:44px;color:var(--quiet);font-size:14px}
     header a {font-weight:600;letter-spacing:-.02em}
+    #project-keys {margin:4px 0 0;color:var(--quiet);font-size:13px}
+    @media (hover:none),(max-width:600px){#project-keys {display:none}}
     ul {padding:0;list-style:none;margin:24px 0 16px}
     li {gap:16px;border-radius:16px;padding:0 16px}
     .open {flex:1;min-width:0;gap:24px;padding:18px 0;border-radius:10px}
@@ -94,7 +96,8 @@
 <body>
   <main>
     <header><h1>项目体验</h1><a href="https://github.com/Chumaniac">Chumaniac ↗</a></header>
-    <ul>
+    <p id="project-keys">↑ ↓ 切换项目　← → 选择试用、源码或下载</p>
+    <ul id="projects" aria-label="项目列表" aria-describedby="project-keys">
       <li>
         <a class="open" href="https://chumaniac.github.io/shiye-notes/">
           <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h4"/></svg>
@@ -172,6 +175,30 @@
     </nav>
   </dialog>
   <script>
+    const projects = document.getElementById('projects');
+    projects.addEventListener('keydown', event => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const link = event.target.closest('a');
+      if (!link) return;
+      const row = link.closest('li');
+      const column = Array.from(row.querySelectorAll('a')).indexOf(link);
+      let destination;
+      switch (event.key) {
+        case 'ArrowUp': destination = row.previousElementSibling; break;
+        case 'ArrowDown': destination = row.nextElementSibling; break;
+        case 'Home': destination = projects.firstElementChild; break;
+        case 'End': destination = projects.lastElementChild; break;
+        case 'ArrowLeft': destination = link.previousElementSibling; break;
+        case 'ArrowRight': destination = link.nextElementSibling; break;
+        default: return;
+      }
+      if (!destination) return;
+      const target = destination.matches('li') ? destination.querySelectorAll('a')[column] : destination;
+      if (target) {
+        event.preventDefault();
+        target.focus();
+      }
+    });
     const dialog = document.getElementById('downloads');
     const list = document.getElementById('platforms');
     const notes = {
@@ -190,8 +217,12 @@
         for (const link of document.querySelectorAll('.download')) {
           const repo = new URL(link.href).pathname.split('/')[2];
           const platforms = files?.[repo];
-          if (!platforms || !Object.values(platforms).flat().every(item =>
-            item.url.startsWith('https://github.com/Chumaniac/' + repo + '/releases/download/'))) continue;
+          const groups = Object.entries(platforms ?? {});
+          const prefix = 'https://github.com/Chumaniac/' + repo + '/releases/download/';
+          // A missing or incomplete entry should only fall back to Releases for that project.
+          if (!groups.length || !groups.every(([name, choices]) => name && Array.isArray(choices) &&
+            choices.length && choices.every(item => typeof item?.edition === 'string' && item.edition.trim() &&
+            typeof item.url === 'string' && item.url.startsWith(prefix)))) continue;
           link.setAttribute('aria-haspopup', 'dialog');
           link.addEventListener('click', event => {
             if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button) return;
@@ -202,7 +233,7 @@
             document.getElementById('issues').href = project + '/issues/new/choose';
             document.getElementById('report').href = project + '/security/advisories/new';
             list.replaceChildren();
-            for (const [name, choices] of Object.entries(platforms)) {
+            for (const [name, choices] of groups) {
               const group = document.createElement('section');
               const title = document.createElement('h3');
               title.textContent = name;

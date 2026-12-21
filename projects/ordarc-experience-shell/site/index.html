@@ -37,6 +37,7 @@
   .examples button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
   .examples label{font-size:13px;color:var(--muted)}
   #civil{padding:6px 8px;background:var(--soft);border-radius:7px;width:158px;min-height:40px;margin-right:auto}
+  #copy-fallback{margin-top:8px;width:100%;box-sizing:border-box;font:inherit;line-height:1.5;resize:vertical;color:var(--ink);background:var(--soft);padding:10px;border:1px solid var(--rule);border-radius:8px}
   #hint{font-size:12px;margin:12px 0 0;color:var(--muted);overflow-wrap:anywhere}
   h2{font:600 28px/1.3 var(--serif);margin:0 0 24px}p{margin:8px 0;color:var(--muted)}
   .start ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding:0;margin:0;counter-reset:items}
@@ -174,18 +175,18 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 
   #month-name{font:inherit;letter-spacing:inherit;min-height:44px;padding:0 4px;color:inherit;background:transparent}
   #month-name::after{content:'';display:inline-block;vertical-align:middle;margin:-4px 4px 0 12px;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-  #month-name:hover,#transfer-reset:hover{background:var(--soft)}
+  #month-name:hover,.check-progress button:hover{background:var(--soft)}
   #jump-dialog{width:min(360px,94vw);padding:20px 24px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:20px;box-shadow:0 20px 76px #101c2329}
   #jump-dialog::backdrop{background:#101a224d}
   #jump-dialog h2{font-size:20px;margin:0}
   .jump-head,.check-progress{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .jump-head{margin-bottom:16px}
   #close-jump{font-size:24px;background:transparent;min-width:44px}
-  #jump-dialog button,#transfer-reset,#jump-year,.checklist label{min-height:44px}
+  #jump-dialog button,.check-progress button,#jump-year,.checklist label{min-height:44px}
   #jump-year{width:88px;padding:6px;margin-inline:8px;text-align:center;background:var(--soft);color:inherit;border:1px solid var(--rule);border-radius:10px}
   #year-range,.check-progress{color:var(--muted);font-size:13px}
   .jump-months {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 20px}
-  .jump-months button,#transfer-reset{padding:6px 8px;border-radius:10px;background:transparent;color:var(--ink)}
+  .jump-months button,.check-progress button{padding:6px 8px;border-radius:10px;background:transparent;color:var(--ink)}
   .jump-months button:hover {background:var(--soft)}
   .jump-months [aria-pressed=true],.jump-months [aria-pressed=true]:hover,#jump-dialog .jump-confirm {background:var(--accent);color:var(--on)}
   .jump-confirm{width:100%;border-radius:12px}
@@ -214,7 +215,7 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
     .interval span{order:-1;flex-basis:100%}
     .interval button{flex:auto}
   }
-  .interval button[hidden]{display:none}
+  button[hidden]{display:none}
   .interval button[aria-pressed=true]{background:var(--accent);color:var(--on)}
   .month-days button.anchor{box-shadow:inset 0 0 0 2px var(--accent)}
   .month-days button.between:not([aria-pressed=true]){background:var(--soft)}
@@ -327,6 +328,7 @@ SOFTWARE.
       </div>
       <p id="keys">方向键选日期　·　Page Up / Down 翻月　·　加 Shift 翻年</p>
       <p id="hint" role="status">选日期查看农历。排盘时请用出生地的当地时间。</p>
+      <textarea id="copy-fallback" rows="3" readonly hidden aria-label="手动复制日期" aria-describedby="hint"></textarea>
     </section>
   </section>
   <section class="start" id="start" aria-labelledby="start-heading">
@@ -342,7 +344,7 @@ SOFTWARE.
     <p>记录保存在当前浏览器。请在新设备上核对完再删除原件。下方勾选只用来记进度。</p>
     <a class="backup-link" href="https://chumanic.com/library#backup-tools" target="_blank" rel="noopener noreferrer">联网打开备份与恢复（新标签页）</a>
     <div class="checklist">
-      <div class="check-progress"><span id="transfer-count" role="status"></span><button id="transfer-reset" type="button">清空勾选</button></div>
+      <div class="check-progress"><span id="transfer-count" role="status"></span><button id="transfer-reset" type="button">清空勾选</button><button id="transfer-undo" type="button" hidden>撤销清空</button></div>
       <label><input type="checkbox" autocomplete="off">在旧设备导出整库资料，确认文件已下载</label>
       <label><input type="checkbox" autocomplete="off">在新设备选择整库备份，核对预览后确认恢复</label>
       <label><input type="checkbox" autocomplete="off">核对记录数量，打开最近一份报告检查内容</label>

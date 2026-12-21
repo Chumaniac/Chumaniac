@@ -617,12 +617,12 @@ SOFTWARE.
         </div>
         <div class="plot-switch"><button id="compare-history" aria-pressed="false" type="button"><svg aria-hidden="true" focusable="false" class="lucide lucide-chart-no-axes-combined" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16v5" /><path d="M16 14.639V21" /><path d="M20 10.656V21" /><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /><path d="M4 18.463V21" /><path d="M8 14.656V21" /></svg>对照三种鱼的历史曲线</button></div>
         <div class="reading-mode">
-          <span id="reading-state" role="status">移动光标或轻触曲线查看数值</span>
+          <span id="reading-state" role="status">轻触曲线，或在时间条上按左右键查看数值</span>
           <button type="button" id="pin-reading" aria-pressed="false" aria-controls="trend inspect">固定时间</button>
         </div>
         <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="每小时渔获量的历史与预测曲线" aria-describedby="observation-summary"></svg></div>
         <div class="legend" id="trend-legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
-        <div class="inspect"><label for="inspect">选择时间</label><div class="time-controls"><button id="earlier" type="button" aria-label="前 15 分钟">←</button><input id="inspect" type="range" min="0" max="10" step="1" value="6"><button id="later" type="button" aria-label="后 15 分钟">→</button></div></div>
+        <div class="inspect"><label for="inspect">选择时间</label><div class="time-controls"><button id="earlier" type="button" aria-label="前 15 分钟">←</button><input id="inspect" aria-describedby="reading-state" type="range" min="0" max="10" step="1" value="6"><button id="later" type="button" aria-label="后 15 分钟">→</button></div></div>
         <section class="catch-note" aria-labelledby="change-title"><h3 id="change-title">过去 90 分钟</h3><dl class="window-values"><div><dt>最低</dt><dd id="low-value"></dd></div><div><dt>平均</dt><dd id="mean-value"></dd></div><div><dt>最高</dt><dd id="high-value"></dd></div></dl><p id="change-summary"></p>
           <button type="button" id="jump-low">查看最低点</button><button type="button" id="jump-peak">查看最高点</button><button type="button" id="jump-current">回到最近观测</button>
         </section>
@@ -828,7 +828,12 @@ SOFTWARE.
     const label=byId('species').selectedOptions[0].textContent;
     byId('observation-summary').textContent=label+(offline?' · 仅显示已保存的 90 分钟观测':' · 过去 90 分钟的观测与未来 1 小时的预测');
     const {plot,rows,cells}=views[index+(offline?series.length:0)]??=buildView(item,offline);
+    // A shorter offline range can clamp the slider, but never the user's pinned time.
     byId('inspect').max=String(rows.length-1);
+    if(pinnedIndex!==null){
+      byId('inspect').value=String(Math.min(pinnedIndex,rows.length-1));
+      describePin();
+    }
     byId('trend').replaceChildren(plot);
     byId('trend').setAttribute('aria-label',label+(offline?'已保存的每小时渔获量':'每小时渔获量的历史与预测曲线'));
     byId('trend-legend').hidden=offline;
@@ -869,9 +874,16 @@ SOFTWARE.
     byId('species').value=button.dataset.fish;
     drawChart(Number(button.dataset.fish));
   };
+  function chooseTime(){
+    if(pinnedIndex!==null){
+      pinnedIndex=Number(byId('inspect').value);
+      describePin();
+    }
+    renderInspect();
+  }
   function seek(index) {
     byId('inspect').value=String(index);
-    renderInspect();
+    chooseTime();
     byId('inspect').focus();
   }
   byId('jump-current').onclick=()=>seek(6);
@@ -883,22 +895,41 @@ SOFTWARE.
     const values=series[byId('species').selectedIndex].history;
     seek(values.indexOf(Math.max(...values)));
   };
-  byId('inspect').addEventListener('input',renderInspect);
-  byId('earlier').onclick=()=>{byId('inspect').stepDown();renderInspect();};
-  byId('later').onclick=()=>{byId('inspect').stepUp();renderInspect();};
+  byId('inspect').addEventListener('input',chooseTime);
+  for(const [id,delta] of [['earlier',-1],['later',1]]){
+    const button=byId(id);
+    button.onclick=()=>{
+      const focused=document.activeElement===button;
+      byId('inspect').value=String(Number(byId('inspect').value)+delta);
+      chooseTime();
+      if(focused&&button.disabled)byId('inspect').focus();
+    };
+  }
   function inspectPoint(event){
     const box=byId('trend').getBoundingClientRect(), position=(event.clientX-box.left)/box.width*680;
     if(!box.width||!currentRows.length)return;
     const step=Math.max(0,Math.min(currentRows.length-1,Math.round((position-left)/(right-left)*(currentRows.length-1))));
-    if(Number(byId('inspect').value)!==step){byId('inspect').value=String(step);renderInspect();}
+    if(Number(byId('inspect').value)!==step || (pinnedIndex!==null && pinnedIndex!==step)){
+      byId('inspect').value=String(step);
+      chooseTime();
+    }
   }
   const chart=byId('trend'),pin=byId('pin-reading');
-  function pinTime(on){
-    pin.setAttribute('aria-pressed',String(on));
-    pin.textContent=on?'解除固定':'固定时间';
-    byId('reading-state').textContent=on?'时间已固定，可切换鱼种对比':'移动光标或轻触曲线查看数值';
+  const readingState=byId('reading-state'), readingHelp=readingState.textContent;
+  let pinnedIndex=null;
+  function describePin(){
+    const message=pinnedIndex===null ? readingHelp
+      : pinnedIndex>Number(byId('inspect').max)
+        ? '离线时显示最后观测，联网后恢复固定的 +'+(pinnedIndex-6)*15+' 分钟预测'
+        : '时间已固定，可切换鱼种对比';
+    if(readingState.textContent!==message)readingState.textContent=message;
   }
-  pin.onclick=()=>pinTime(pin.getAttribute('aria-pressed')!=='true');
+  pin.onclick=()=>{
+    pinnedIndex=pinnedIndex===null?Number(byId('inspect').value):null;
+    pin.setAttribute('aria-pressed',String(pinnedIndex!==null));
+    pin.textContent=pinnedIndex===null?'固定时间':'解除固定';
+    describePin();
+  };
   chart.addEventListener('pointerdown',event=>{
     if(!event.isPrimary||event.button!==0)return;
     chart.setPointerCapture(event.pointerId);
@@ -907,7 +938,7 @@ SOFTWARE.
   chart.addEventListener('pointermove',event=>{
     if(!event.isPrimary)return;
     if(chart.hasPointerCapture(event.pointerId)||
-       (event.pointerType==='mouse'&&pin.getAttribute('aria-pressed')!=='true'))inspectPoint(event);
+       (event.pointerType==='mouse'&&pinnedIndex===null))inspectPoint(event);
   });
   // Round cumulative boundaries so the six simulated areas add up to the observed count.
   const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};
