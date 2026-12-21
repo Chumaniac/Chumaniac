@@ -118,6 +118,22 @@ const civil=document.getElementById('civil');
     updateCalendar();
     days.querySelector('[aria-pressed=true]')?.focus();
   };
+  // iCalendar folds content lines at 75 UTF-8 bytes, counting the continuation space.
+  function calendarSummary(title){
+    const escaped=title.replace(/[\x00-\x1f\x7f]/g,' ').replace(/[\\,;]/g,'\\$&');
+    const encoder=new TextEncoder();
+    let result='SUMMARY:', bytes=result.length;
+    for(const char of escaped){
+      const size=encoder.encode(char).length;
+      if(bytes+size>75){
+        result+='\r\n ';
+        bytes=1;
+      }
+      result+=char;
+      bytes+=size;
+    }
+    return result;
+  }
   const saveCalendar=document.getElementById('save-calendar');
   saveCalendar.onclick=()=>{
     if(!validDay(civil.value))return;
@@ -127,10 +143,13 @@ const civil=document.getElementById('civil');
     const compact=date=>date.replaceAll('-','');
     const next=new Date(Date.parse(last)+86400000).toISOString().slice(0,10);
     const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+    const title=document.getElementById('event-title').value.trim();
+    const id=title ? Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+      : compact(first)+'-'+compact(last);
     const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ordarc//Calendar//ZH',
-      'BEGIN:VEVENT','UID:ordarc-'+compact(first)+'-'+compact(last)+'@chumanic.com',
+      'BEGIN:VEVENT','UID:ordarc-'+id+'@chumanic.com',
       'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(first),'DTEND;VALUE=DATE:'+compact(next),
-      'SUMMARY:Ordarc '+first+(range?' 至 '+last:''),'END:VEVENT','END:VCALENDAR',''];
+      calendarSummary(title||'Ordarc '+first+(range?' 至 '+last:'')),'END:VEVENT','END:VCALENDAR',''];
     const file=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'});
     const link=document.createElement('a');
     link.href=URL.createObjectURL(file);

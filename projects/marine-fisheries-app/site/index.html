@@ -336,6 +336,8 @@
     .sheet-transfer summary{cursor:pointer;font-weight:600;line-height:2}
     .sheet-transfer p{color:var(--muted);font-size:14px;line-height:1.7;margin:8px 0}
     .sheet-transfer button{min-height:44px}
+    #handover-text{width:100%;padding:10px;font:inherit;line-height:1.6;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+    #handover-status:empty{display:none}
     .sheet-note{margin:16px 0 0;line-height:1.8;font-size:13px;color:var(--muted)}
     @media screen and (max-width:850px){
       #sheet-rows summary{grid-template-columns:1fr auto;gap:6px 12px;padding:16px 4px}
@@ -708,13 +710,16 @@ SOFTWARE.
         <p id="sheet-status" role="status" tabindex="-1"></p>
         <details class="sheet-transfer">
           <summary>换台电脑继续核对</summary>
-          <p>「导出整班待办」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
+          <p>「复制交班摘要」和「导出整班待办」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
           <div class="review-actions">
+            <button type="button" id="copy-handover">复制交班摘要</button>
             <button type="button" id="save-handover">导出整班待办</button>
             <button type="button" id="save-progress" disabled>保存进度</button>
             <button type="button" id="load-progress">打开进度文件</button>
             <input type="file" hidden id="progress-file" accept=".json,application/json">
           </div>
+          <p id="handover-status" role="status"></p>
+          <textarea id="handover-text" aria-label="整班交班摘要" rows="6" readonly hidden></textarea>
         </details>
         <div id="sheet-rows"></div>
         <p id="sheet-empty" hidden></p>
@@ -1143,9 +1148,18 @@ SOFTWARE.
       ...rows.map(({line,record:r,status,related})=>
         csvLine([line,r.requestId,r.at,r.species,r.catchKg,r.effortHours,status,related.join('、')]))];
   }
+  function handoverRows(rows){
+    return {outstanding:rows.filter(row=>row.reason),corrected:rows.filter(row=>row.fixed&&!row.reason)};
+  }
+  function handoverText(rows){
+    const {outstanding,corrected}=handoverRows(rows);
+    return ['模拟登记表 · 10 月 9 日早班',
+      '待核对 '+outstanding.length+' 行，已修正 '+corrected.length+' 行',
+      ...[...outstanding,...corrected].map(({line,record,status})=>
+        '第 '+line+' 行 · '+(record.requestId||'无编号')+' · '+record.species+' · '+status)].join('\n');
+  }
   function handoverCSV(rows){
-    const outstanding=rows.filter(row=>row.reason);
-    const corrected=rows.filter(row=>row.fixed&&!row.reason);
+    const {outstanding,corrected}=handoverRows(rows);
     return ['示例班次,处理状态,原表行号,登记编号,鱼种,核对结果,关联行号',
       ...[...outstanding,...corrected].map(({line,record,status,reason,related})=>
         csvLine([shiftKey,reason?'待核对':'已修正',line,record.requestId,record.species,status,related.join('、')]))];
@@ -1296,7 +1310,13 @@ SOFTWARE.
       if(first){reviewLine=Number(first.dataset.line);focusIssue(true);}
     }
   };
+  let copyRequest=0;
   function renderSheet(message=''){
+    copyRequest++;
+    const feedback=byId('handover-status'),fallback=byId('handover-text');
+    feedback.textContent='';
+    fallback.hidden=true;
+    fallback.value='';
     const rows=auditSheet(slips,corrections);
     const count=sheetSelection(rows,'pending').length;
     const query=search.value.trim();
@@ -1316,6 +1336,21 @@ SOFTWARE.
     const handover=byId('save-handover');
     handover.textContent='导出整班待办（剩 '+count+' 行）';
     handover.onclick=()=>downloadCSV('marine-shift-review.csv',handoverCSV(rows));
+    byId('copy-handover').onclick=async()=>{
+      const request=++copyRequest, text=handoverText(rows);
+      fallback.hidden=true;
+      feedback.textContent='';
+      try{
+        await navigator.clipboard.writeText(text);
+        if(request===copyRequest)feedback.textContent='整班摘要已复制，含 '+count+' 行待核对记录。';
+      }catch{
+        if(request!==copyRequest)return;
+        feedback.textContent='浏览器未能复制，请手动复制下方摘要。';
+        fallback.value=text;
+        fallback.hidden=false;
+        fallback.select();
+      }
+    };
     byId('save-progress').disabled=!corrections.length;
     byId('undo-sheet').disabled=!corrections.length;
     byId('redo-sheet').disabled=!undone.length;

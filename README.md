@@ -6,13 +6,13 @@
 
 | 用途 | 项目 | 可以做什么 | 在线试用 |
 | --- | --- | --- | --- |
-| 阅读与写作 | [拾页笔记](https://github.com/Chumaniac/shiye-notes) | 摘录原文，按材料、观察和下一步整理提纲，搜索笔记和对比旧稿。 | [写笔记](https://chumaniac.github.io/shiye-notes/) |
-| 阅读与写作 | [墨评](https://github.com/Chumaniac/inkwise-app) | 给作文逐句写评语，对照初稿和修改稿，导出评分报告。 | [手动批改](https://chumaniac.github.io/Chumaniac/inkwise-app/) |
-| 开发与测试 | [SkillSync](https://github.com/Chumaniac/skillsync) | 安装 AI 技能前检查说明格式。桌面版还能检查文件夹和所需权限。 | [检查说明](https://chumaniac.github.io/skillsync/) |
-| 开发与测试 | [SkillTape](https://github.com/Chumaniac/skilltape) | 对比两次运行的日志，找出有变化的行。本机版还可以录制命令。 | [对比日志](https://chumaniac.github.io/skilltape/#compare) · [核对数量](https://chumaniac.github.io/skilltape/#inventory) |
-| 开发与测试 | [Haptic Bridge](https://github.com/Chumaniac/haptic-bridge-app) | 设计手机提醒的振动节奏，预览波形，导出 Android 和 Apple 触感文件。 | [编辑节奏](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/) |
-| 渔业记录 | [澜知海洋](https://github.com/Chumaniac/marine-fisheries-app) | 找出重复编号和漏填的渔获量，列出交班时还要处理的记录。 | [核对交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover) |
-| 日期查询 | [Ordarc 日历](https://github.com/Chumaniac/ordarc-experience-shell) | 查农历、算日期间隔，把选好的日期存进日历。 | [查日期](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) |
+| 阅读与写作 | [拾页笔记](https://github.com/Chumaniac/shiye-notes) | 摘录原文，整理阅读提纲。可以对比旧稿，也可以另存副本继续写。 | [写笔记](https://chumaniac.github.io/shiye-notes/) |
+| 阅读与写作 | [墨评](https://github.com/Chumaniac/inkwise-app) | 逐句批改作文，导出评分报告。对照两稿时可单独下载未看过的改动。 | [手动批改](https://chumaniac.github.io/Chumaniac/inkwise-app/) |
+| 开发与测试 | [SkillSync](https://github.com/Chumaniac/skillsync) | 检查 AI 技能说明的格式，备份未完成的修改。桌面版还能检查文件夹和所需权限。 | [检查说明](https://chumaniac.github.io/skillsync/) |
+| 开发与测试 | [SkillTape](https://github.com/Chumaniac/skilltape) | 打开两份本地日志，定位有变化的行。本机版还可以录制命令。 | [对比日志](https://chumaniac.github.io/skilltape/#compare) · [核对数量](https://chumaniac.github.io/skilltape/#inventory) |
+| 开发与测试 | [Haptic Bridge](https://github.com/Chumaniac/haptic-bridge-app) | 调整振动强度、时长和停顿，预览波形，导出 Android 和 Apple 触感文件。 | [编辑节奏](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/) |
+| 渔业记录 | [澜知海洋](https://github.com/Chumaniac/marine-fisheries-app) | 在示例渔获表里查重、补漏，复制含原表行号的交班摘要。 | [核对交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover) |
+| 日期查询 | [Ordarc 日历](https://github.com/Chumaniac/ordarc-experience-shell) | 查农历、算日期间隔，给单日或整段行程起名并导出到日历。 | [查日期](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) |
 
 ## 桌面版下载
 

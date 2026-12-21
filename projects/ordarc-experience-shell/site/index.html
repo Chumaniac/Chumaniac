@@ -192,7 +192,9 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   @media(max-width:420px){.bar{gap:6px}.bar strong{font-size:18px}.tools button{padding:4px}.jump-months button{padding:0 4px}}
   @media(prefers-reduced-motion:no-preference){#jump-dialog[open]{animation:month-open 180ms ease-out}@keyframes month-open{from{opacity:.6;translate:0 6px;scale:.985}}}
   .calendar-export{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
-  .calendar-export :is(button,select){border:0;border-radius:10px;min-height:44px;font:inherit;padding:8px 12px;font-size:14px}
+  .calendar-export :is(button,select,input){border:0;border-radius:10px;min-height:44px;font:inherit;padding:8px 12px;font-size:14px}
+  .calendar-export label{display:flex;align-items:center;gap:12px;flex-basis:100%;font-size:14px}
+  #event-title{background:var(--soft);min-width:0;flex:1;cursor:text;font-size:16px}
   .calendar-export select{background:var(--soft);color:inherit;flex:1;min-width:144px}
   #save-calendar{background:var(--accent);color:var(--on);flex:1 0 auto}
   #save-calendar:disabled{opacity:.55}
@@ -316,6 +318,7 @@ SOFTWARE.
         <p id="offset-note" role="status"></p>
       </details>
       <div class="calendar-export">
+        <label>日程标题<input id="event-title" type="text" maxlength="120" autocomplete="off" placeholder="选填，默认使用日期"></label>
         <select id="event-scope" aria-label="保存到日历的日期范围">
           <option value="day">所选日期</option>
           <option value="range" disabled>整个区间（含首尾）</option>

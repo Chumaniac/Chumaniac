@@ -385,6 +385,8 @@ let allChanges=[], differences=[], position=0;
 const changeKind=$('change-kind');
 const kindOf = change => !change.from ? 'add' : !change.to ? 'remove' : 'rewrite';
 const changeSearch=$('change-search');
+const exportChanges=$('export-changes');
+const changeNames={add:'新增',remove:'删除',rewrite:'改写'};
 // Object identity keeps repeated sentences distinct. Nothing is saved with the grade.
 const seenChanges=new Set();
 let unreadCount=0;
@@ -453,6 +455,7 @@ function clearChanges(message=''){
   $('jump-control').hidden=true;
   $('jump-change').value='';
   differences=[];
+  exportChanges.hidden=true;
   position=0;
   $('revision-result').textContent=message;
   for(const id of ['revision-back','revision-forward','passages','find-sentence','find-revision'])$(id).hidden=true;
@@ -522,7 +525,7 @@ function compareDrafts(){
     const kind=option.value;
     if(kind==='all')continue;
     option.disabled=!counts[kind];
-    option.textContent=({add:'新增',remove:'删除',rewrite:'改写'})[kind]+' · '+counts[kind];
+    option.textContent=changeNames[kind]+' · '+counts[kind];
   }
   filterChanges();
 }
@@ -535,6 +538,8 @@ function filterChanges(preferred){
     (changeKind.value==='all'||kindOf(item)===changeKind.value) &&
     (!query||item.from.toLowerCase().includes(query)||item.to.toLowerCase().includes(query)));
   if(unreadOnly)differences=differences.filter(item=>!seenChanges.has(item));
+  exportChanges.hidden=!differences.length;
+  exportChanges.textContent='下载当前清单（'+differences.length+' 处）';
   unreadCount=differences.length;
   for(const item of differences)if(seenChanges.has(item))unreadCount--;
   if(!differences.length)emptyReading();
@@ -559,6 +564,16 @@ function filterChanges(preferred){
   }
   showChange(Number.isInteger(preferred) && preferred<differences.length ? preferred : Math.max(0,differences.indexOf(current)));
 }
+exportChanges.onclick=()=>{
+  if(!differences.length)return;
+  const lines=['两稿改动清单 · 已选 '+differences.length+' / '+allChanges.length+' 处'];
+  differences.forEach((item,i)=>{
+    lines.push('',(i+1)+'. '+changeNames[kindOf(item)]+' · '+(seenChanges.has(item)?'已看':'未看'));
+    if(item.from)lines.push('原文　'+item.from);
+    if(item.to)lines.push('修改稿　'+item.to);
+  });
+  downloadFile(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),'inkwise-changes.txt');
+};
 $('run-comparison').onclick=compareDrafts;
 $('go-change').onclick=()=>{
   const field=$('jump-change'), n=field.valueAsNumber;
