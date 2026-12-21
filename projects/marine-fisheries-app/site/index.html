@@ -904,8 +904,19 @@ SOFTWARE.
     if(chart.hasPointerCapture(event.pointerId)||
        (event.pointerType==='mouse'&&pin.getAttribute('aria-pressed')!=='true'))inspectPoint(event);
   });
-  // Each area takes a fixed share of the selected species' count; choosing one changes no data.
+  // Round cumulative boundaries so the six simulated areas add up to the observed count.
   const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};
+  function areaCounts(total) {
+    const weight=Object.values(areaShare).reduce((sum,value)=>sum+value,0);
+    let cumulative=0, allocated=0;
+    return Object.entries(areaShare).map(([name,share])=>{
+      cumulative+=share;
+      const boundary=Math.round(total*cumulative/weight);
+      const count=boundary-allocated;
+      allocated=boundary;
+      return [name,count];
+    });
+  }
   let area=document.querySelector('[data-area][aria-pressed="true"]').dataset.area;
   const areaRows=Object.keys(areaShare).map(name=>{
     const button=document.createElement('button');
@@ -919,11 +930,12 @@ SOFTWARE.
     return {button,bar,value};
   });
   function renderArea() {
-    const item=series[Number(byId('species').value)], counts=Object.entries(areaShare).map(([name,share])=>[name,Math.round(item.count*share)]);
-    const total=counts.reduce((sum,[,count])=>sum+count,0), chosen=counts.find(([name])=>name===area)[1];
+    const total=series[Number(byId('species').value)].count;
+    const counts=areaCounts(total);
+    const chosen=counts.find(([name])=>name===area)[1];
     counts.forEach(([name,count],i)=>{
       const {button,bar,value}=areaRows[i];
-      bar.value=count/total;
+      bar.value=total ? count/total : 0;
       value.textContent=count+' 条 · '+Math.round(bar.value*100)+'%';
       button.setAttribute('aria-pressed',String(area===name));
     });
@@ -934,7 +946,7 @@ SOFTWARE.
       cell.setAttribute('aria-label','海区 '+name+'，'+count+' 条轨迹');
       cell.querySelector('strong').textContent=count;
     });
-    byId('area-detail').textContent=`选定区域 ${area} · ${chosen} 条 · 占六区合计 ${Math.round(chosen/total*100)}%`;
+    byId('area-detail').textContent=`选定区域 ${area} · ${chosen} 条 · 占全部轨迹 ${total ? Math.round(chosen/total*100) : 0}%`;
   }
   document.querySelectorAll('[data-area]').forEach(cell=>{
     const choose=()=>{area=cell.dataset.area;renderArea();};

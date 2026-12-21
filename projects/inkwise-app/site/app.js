@@ -25,8 +25,12 @@ function el(tag,text,cls){const node=document.createElement(tag);if(text!==undef
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4200);}
 function setReviewPane(pane, focus=false){document.querySelector('.workspace').dataset.pane=pane;for(const key of ['paper','review'])$('pane-'+key).setAttribute('aria-pressed',String(key===pane));if(focus)$(pane==='paper'?'essay-heading':'report-heading').focus();}
 for(const key of ['paper','review'])$('pane-'+key).onclick=()=>setReviewPane(key,true);
-function updateCount(){
-  resetRevision();
+function updateCount({editing = false} = {}){
+  if (!editing) resetRevision();
+  else if (secondDraft.value) {
+    if (allChanges.length) clearChanges();
+    $('revision-result').textContent='原文已修改，请重新查看改动。';
+  }
   const text=$('essay').value;
   const count=codePointLength(text).toLocaleString()+' / 15,000 字符';
   const language=detectLanguage(text);
@@ -681,14 +685,14 @@ $('image-input').addEventListener('change',()=>{const file=$('image-input').file
 $('clear-image').addEventListener('click',clearImage);$('image-preview').addEventListener('error',()=>{clearImage();toast('无法打开图片，请换一张有效图片。');});
 $('report').addEventListener('input',()=>{draftChanged=true;});
 $('sample').addEventListener('change',()=>{
-  if((draftChanged||imageUrl)&&!window.confirm('换成所选作文并放弃当前的修改？')){
+  if((draftChanged||imageUrl||secondDraft.value)&&!window.confirm('切换作文会清空修改稿并放弃当前编辑，继续吗？')){
     $('sample').value=report?.mode==='synthetic-example'?current:'';
     return;
   }
   current=$('sample').value;
   loadSample();
-});$('essay').addEventListener('input',()=>{$('text-confirmed').checked=false;invalidate();updateCount();});$('essay-title').addEventListener('input',invalidate);$('policy').addEventListener('change',()=>{$('rubric-label').textContent='请确认评分标准';invalidate();});$('text-confirmed').addEventListener('change',()=>{if(!$('text-confirmed').checked)invalidate();});$('grade').addEventListener('click',()=>makeReport());
-$('reset').addEventListener('click',()=>{if((draftChanged||imageUrl||candidates.length)&&!window.confirm('重置当前的修改和待审核案例？已保存的报告会保留。'))return;current='zh';$('sample').value='zh';candidates=[];loadSample();renderKnowledge();toast('已重置。已保存的报告还在。');});
+});$('essay').addEventListener('input',()=>{$('text-confirmed').checked=false;invalidate();updateCount({editing:true});});$('essay-title').addEventListener('input',invalidate);$('policy').addEventListener('change',()=>{$('rubric-label').textContent='请确认评分标准';invalidate();});$('text-confirmed').addEventListener('change',()=>{if(!$('text-confirmed').checked)invalidate();});$('grade').addEventListener('click',()=>makeReport());
+$('reset').addEventListener('click',()=>{if((draftChanged||imageUrl||candidates.length||secondDraft.value)&&!window.confirm('清空修改稿并重置当前编辑和待审核案例？已保存的报告会保留。'))return;current='zh';$('sample').value='zh';candidates=[];loadSample();renderKnowledge();toast('已重置。已保存的报告还在。');});
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{const view=button.dataset.view;document.querySelectorAll('.view').forEach(node=>node.hidden=node.id!==`${view}-view`);document.querySelectorAll('[data-view]').forEach(node=>{node.classList.toggle('active',node===button);if(node===button)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');});}));
 document.addEventListener('keydown',e=>{if(reader.open||revision.open||preview.open||e.isComposing||e.repeat||!(e.metaKey||e.ctrlKey)||e.key!=='Enter'||$('work-view').hidden)return;
   e.preventDefault();
@@ -702,7 +706,7 @@ try{demoHistory=parseHistory(sessionStorage.getItem(HISTORY_KEY));}catch(error){
 function renderDemoHistory(){
  $('demo-history-list').replaceChildren();
  for(const item of demoHistory){const row=el('article',undefined,'history-row'),open=el('button','打开报告','button secondary'),download=el('button','导出 JSON','button secondary');row.append(el('strong',item.report.title),el('span',`${item.report.scores?item.report.scores.reduce((a,b)=>a+b,0)+' 分':'待评定'} · ${item.report.approved?'已确认':'待复核'} · ${new Date(item.savedAt).toLocaleString('zh-CN')}`));
- open.addEventListener('click',()=>{if(!window.confirm('载入这份已保存报告？当前未保存编辑将被替换。'))return;const match=Object.entries(samples).find(([,s])=>s.text===item.report.text);draftChanged=false;current=match[0];$('sample').value=current;$('essay-title').value=item.report.title;$('essay').value=item.report.text;$('policy').value=item.report.policy;$('text-confirmed').checked=true;clearImage();updateCount();report=structuredClone(item.report);confirmed=report.approved;renderReport();$('report-state').textContent='已载入保存的报告 · '+(confirmed?'当时已确认':'待教师确认');setReviewPane('review',true);});
+ open.addEventListener('click',()=>{if(!window.confirm('载入这份已保存报告？修改稿和未保存的编辑将被替换。'))return;const match=Object.entries(samples).find(([,s])=>s.text===item.report.text);draftChanged=false;current=match[0];$('sample').value=current;$('essay-title').value=item.report.title;$('essay').value=item.report.text;$('policy').value=item.report.policy;$('text-confirmed').checked=true;clearImage();updateCount();report=structuredClone(item.report);confirmed=report.approved;renderReport();$('report-state').textContent='已载入保存的报告 · '+(confirmed?'当时已确认':'待教师确认');setReviewPane('review',true);});
  download.addEventListener('click',()=>downloadJson(item,item.report.approved?'inkwise-saved-report.json':'inkwise-saved-draft.json'));row.append(open,download);$('demo-history-list').append(row);}
  if(!demoHistory.length&&!historyInvalid)$('demo-history-state').textContent='还没有保存示例。';
  $('save-demo-report').disabled=historyInvalid;
