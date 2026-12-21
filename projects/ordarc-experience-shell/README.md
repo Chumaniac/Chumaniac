@@ -2,7 +2,7 @@
   <img src="src/ordarc.svg" width="60" height="60" alt="" />
   <h1>Ordarc · 命盘与研习工作台</h1>
   <p>读一张八字命盘，查一天的农历，或在正式站建立自己的研习记录。</p>
-  <p><strong><a href="https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/">在线试用</a></strong>　·　<a href="https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar">直接查日期</a>　·　<a href="https://chumanic.com/">打开正式站 ↗</a>　·　<a href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21">下载离线日历</a></p>
+  <p><strong><a href="https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/">在线试用</a></strong>　·　<a href="https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar">直接查日期</a>　·　<a href="https://chumanic.com/">打开正式站 ↗</a>　·　<a href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21">下载离线日历</a>　·　<a href="https://chumaniac.github.io/Chumaniac/">全部项目</a></p>
 </div>
 
 [![Ordarc 在线试用实拍。点选四柱查看说明，也可以切换五行分布。下方是八字、紫微斗数、西洋占星和问事入口。](docs/preview/online.png)](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/)

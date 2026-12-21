@@ -6,7 +6,7 @@
 
 为消息提醒或按钮反馈设计一段振动节奏。调好每一步的强度、时长和停顿，就能把同一段节奏交给 Android 和 Apple 开发者。
 
-**[打开节奏编辑器](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/)** · [下载桌面工作台](#下载) · [导出两种平台文件](#把同一段节奏交给两端开发者)
+**[打开节奏编辑器](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/)** · [下载桌面工作台](#下载) · [导出两种平台文件](#把同一段节奏交给两端开发者) · [全部项目](https://chumaniac.github.io/Chumaniac/)
 
 ## 做一个双击提醒
 

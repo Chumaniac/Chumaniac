@@ -1,10 +1,8 @@
 # 项目与下载
 
-[打开项目导航](https://chumaniac.github.io/Chumaniac/) · [阅读博客](https://chumaniac.github.io/Chumaniac/chumanic-blog/) · [到 Ordarc 正式站排盘](https://chumanic.com/)
+**[按用途找工具](https://chumaniac.github.io/Chumaniac/)** · [桌面版下载](#桌面版下载) · [读开发笔记](https://chumaniac.github.io/Chumaniac/chumanic-blog/) · [Ordarc 正式站](https://chumanic.com/)
 
-选择项目名查看说明和源码，或直接在线试用。需要离线使用时，请按系统[下载桌面版](#桌面版下载)。
-
-[Ordarc、墨评、澜知海洋与 Haptic Bridge 的源码和发行记录](https://github.com/Chumaniac/Chumaniac/tree/main/projects)
+点击项目名查看说明和源码，点击右侧链接直接试用。想找旧版安装包？[历史下载地址](#历史安装包)仍然有效。
 
 | 用途 | 项目 | 可以做什么 | 在线试用 |
 | --- | --- | --- | --- |
@@ -19,7 +17,7 @@
 <details>
 <summary>网页版快捷键与误操作恢复</summary>
 
-- **项目导航**　用上下键切换项目，左右键选择试用、源码或下载，按回车打开。
+- **项目导航**　可按名称或用途搜索，只有一项时按回车试用。按 ↓ 进入结果，用方向键选择项目和操作。在搜索框按 Esc 清除全部筛选。
 - **拾页笔记**　删除记录后，按回车即可撤销。恢复旧记录时会保留当前草稿。
 - **墨评**　按 F7 查看下一处改动，Shift + F7 返回上一处。清空修改稿前可以取消，保留已看标记。
 - **SkillSync**　按 Ctrl/⌘ + Enter 检查文档，按 Esc 回到原选区。还没写完也可以备份草稿。
@@ -32,15 +30,17 @@
 
 ## 桌面版下载
 
+[按项目选择系统和版本](https://chumaniac.github.io/Chumaniac/) · [公开体验版源码与发布流程](https://github.com/Chumaniac/Chumaniac/tree/main/projects) · [校验文件](#系统要求与文件校验值)
+
 Windows 和 Linux 下载包适用于 x64 电脑。Mac 桌面应用适用于 Apple 芯片，已在本地签名，未经 Apple 公证。
 
 | 应用 | 下载 | 选版本前请留意 |
 | --- | --- | --- |
-| 拾页笔记 | <a href="https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-offline-windows-x64.zip">Windows</a> · <a href="https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-macos-arm64.zip">Mac</a> · <a href="https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-offline-linux-x64.tar.gz">Linux</a> | 网页和桌面版各自保存笔记，换版本前请先备份。 |
+| 拾页笔记 | <a href="https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-offline-windows-x64.zip">Windows</a> · <a href="https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-macos-arm64.zip">Mac</a> · <a href="https://github.com/Chumaniac/shiye-notes/releases/download/desktop-2026.12.16/ShiyeNotes-offline-linux-x64.tar.gz">Linux</a> | 网页和桌面版各自保存笔记。换版本前请先保存草稿，再[备份全部记录](https://github.com/Chumaniac/shiye-notes#备份与恢复)。 |
 | 墨评 | <a href="https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-offline-windows-x64.zip">Windows</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-macos-arm64.zip">Mac</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-offline-linux-x64.tar.gz">Linux</a> | 网页、Windows 和 Linux 版由老师手动打分。Mac 版可另装本地评分模型。 |
-| SkillSync | <a href="https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.18.4/SkillSync-workbench-windows-x64.zip">Windows</a> · <a href="https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.18.4/SkillSync-macos-arm64.zip">Mac</a> · <a href="https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.18.4/SkillSync-workbench-linux-x64.tar.gz">Linux</a> | 检查结果可以帮助找出问题，安装前仍需阅读脚本。 |
+| SkillSync | <a href="https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.18.4/SkillSync-workbench-windows-x64.zip">Windows</a> · <a href="https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.18.4/SkillSync-macos-arm64.zip">Mac</a> · <a href="https://github.com/Chumaniac/skillsync/releases/download/desktop-2026.12.18.4/SkillSync-workbench-linux-x64.tar.gz">Linux</a> | 工作台检查整个目录。只查说明文件可选下方轻量版。安装技能前请阅读脚本。 |
 | SkillTape | <a href="https://github.com/Chumaniac/skilltape/releases/download/v0.5.15/skilltape-v0.5.15-x86_64-pc-windows-msvc.zip">Windows</a> · <a href="https://github.com/Chumaniac/skilltape/releases/download/v0.5.15/skilltape-app-v0.5.15-aarch64-apple-darwin.zip">Mac</a> · <a href="https://github.com/Chumaniac/skilltape/releases/download/v0.5.15/skilltape-v0.5.15-x86_64-unknown-linux-gnu.tar.gz">Linux</a> | Mac 提供桌面应用，Windows 和 Linux 提供命令行与本机控制台。重放命令需要 Mac 或 Linux。 |
-| Haptic Bridge | <a href="https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-workbench-windows-x64.zip">Windows</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-macos-arm64.zip">Mac</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-workbench-linux-x64.tar.gz">Linux</a> | 网页只预览波形。要确认振动手感，请在目标设备上测试。 |
+| Haptic Bridge | <a href="https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-workbench-windows-x64.zip">Windows</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-macos-arm64.zip">Mac</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-workbench-linux-x64.tar.gz">Linux</a> | 工作台可用虚拟设备预览。确认振动手感仍需在目标设备上测试。 |
 | 澜知海洋 | <a href="https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.21/Marine-offline-windows-x64.zip">Windows</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.21/Marine-macos-arm64.zip">Mac</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.21/Marine-offline-linux-x64.tar.gz">Linux</a> | 网页、Windows 和 Linux 版使用示例数据。实际采集和批次管理请用 Mac 版。 |
 | Ordarc | <a href="https://github.com/Chumaniac/Chumaniac/releases/download/ordarc-desktop-2026.12.21/Ordarc-offline-windows-x64.zip">Windows</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/ordarc-desktop-2026.12.21/Ordarc-macos-arm64.zip">Mac</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/ordarc-desktop-2026.12.21/Ordarc-offline-linux-x64.tar.gz">Linux</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/download/ordarc-desktop-2026.12.21/Ordarc-web-guide.zip">通用包</a> | 通用包可离线看命盘示例、查农历和导出日程。个人排盘请用[正式站](https://chumanic.com/)。 |
 
@@ -59,4 +59,4 @@ Windows 和 Linux 下载包适用于 x64 电脑。Mac 桌面应用适用于 Appl
 
 ### 系统要求与文件校验值
 
-<a href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21">Ordarc</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21">墨评</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21">澜知海洋</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.21">Haptic Bridge</a> · <a href="https://github.com/Chumaniac/shiye-notes/releases/latest">拾页</a> · <a href="https://github.com/Chumaniac/skillsync/releases/latest">SkillSync</a> · <a href="https://github.com/Chumaniac/skilltape/releases/tag/v0.5.15">SkillTape 0.5.15</a>
+<a href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21">Ordarc</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21">墨评</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21">澜知海洋</a> · <a href="https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.21">Haptic Bridge</a> · <a href="https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.16">拾页</a> · <a href="https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.18.4">SkillSync</a> · <a href="https://github.com/Chumaniac/skilltape/releases/tag/v0.5.15">SkillTape 0.5.15</a>
