@@ -14,6 +14,20 @@
 | 渔业记录 | [澜知海洋](https://github.com/Chumaniac/marine-fisheries-app) | 在示例渔获表里查重、补漏，复制含原表行号的交班摘要。 | [核对交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover) |
 | 日期查询 | [Ordarc 日历](https://github.com/Chumaniac/ordarc-experience-shell) | 查农历、算日期间隔，给单日或整段行程起名并导出到日历。 | [查日期](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) |
 
+<details>
+<summary>网页版快捷键与误操作恢复</summary>
+
+- **项目导航**　用上下键切换项目，左右键选择试用、源码或下载，按回车打开。
+- **拾页笔记**　删除记录后，按回车即可撤销。恢复旧记录时会保留当前草稿。
+- **墨评**　按 F7 查看下一处改动，Shift + F7 返回上一处。清空修改稿前可以取消，保留已看标记。
+- **SkillSync**　按 Ctrl/⌘ + Enter 检查文档，按 Esc 回到原选区。还没写完也可以备份草稿。
+- **SkillTape**　导入日志或大段粘贴后，按 Ctrl/⌘ + Z 撤销，Ctrl/⌘ + Shift + Z 重做。左右两份输出各保留最近一次操作。
+- **Haptic Bridge**　用左右键调整强度或时长，滑块上也能用 Ctrl/⌘ + Z 撤销。
+- **澜知海洋**　按 F8 跳到下一条待核对记录。复制交班摘要时会列出整班待办和已修正的行。
+- **Ordarc 日历**　自动复制失败时可手动复制日期。误清空换机清单后，在重新勾选或刷新前可以撤销。
+
+</details>
+
 ## 桌面版下载
 
 Windows 和 Linux 下载包适用于 x64 电脑。Mac 桌面应用适用于 Apple 芯片，已在本地签名，未经 Apple 公证。
