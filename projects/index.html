@@ -111,8 +111,8 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4a2.12 2.12 0 0 1 3 3L9 18l-5 2zm9-9 3 3m-4 11h6"/></svg>
           <span><strong>墨评</strong><span class="summary">逐句批改作文，对照两稿，下载改动清单。</span></span>
         </a>
-        <a class="source" href="https://github.com/Chumaniac/inkwise-app" aria-label="查看 墨评 源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/inkwise-app/releases/latest" aria-label="下载 墨评">下载</a>
+        <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/inkwise-app" aria-label="查看 墨评 源码和开发说明">源码</a>
+        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21" data-project="inkwise-app" aria-label="下载 墨评">下载</a>
       </li>
       <li>
         <a class="open" href="https://chumaniac.github.io/skillsync/">
@@ -135,24 +135,24 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-9v6"/></svg>
           <span><strong>Haptic Bridge</strong><span class="summary">编排振动和停顿，导出 Android 和 Apple 触感文件。</span></span>
         </a>
-        <a class="source" href="https://github.com/Chumaniac/haptic-bridge-app" aria-label="查看 Haptic Bridge 源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/haptic-bridge-app/releases/latest" aria-label="下载 Haptic Bridge">下载</a>
+        <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/haptic-bridge-app" aria-label="查看 Haptic Bridge 源码和开发说明">源码</a>
+        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.21" data-project="haptic-bridge-app" aria-label="下载 Haptic Bridge">下载</a>
       </li>
       <li>
         <a class="open" href="marine-fisheries-app/#handover">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 9 5-5 4 3 7-4M3 14q3-3 6 0t6 0 6 0M3 19q3-3 6 0t6 0 6 0"/></svg>
           <span><strong>澜知海洋</strong><span class="summary">核对示例渔获表，复制整班交接摘要。</span></span>
         </a>
-        <a class="source" href="https://github.com/Chumaniac/marine-fisheries-app" aria-label="查看 澜知海洋 源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/marine-fisheries-app/releases/latest" aria-label="下载 澜知海洋">下载</a>
+        <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/marine-fisheries-app" aria-label="查看 澜知海洋 源码和开发说明">源码</a>
+        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21" data-project="marine-fisheries-app" aria-label="下载 澜知海洋">下载</a>
       </li>
       <li>
         <a class="open" href="ordarc-experience-shell/">
           <svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.5" stroke-opacity=".55"/><path d="M6.5 23.5c4.5 3 13.5-1 18-7.5S27 4.5 23 5"/><path d="m16 7 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z" fill="currentColor" stroke="none"/></svg>
           <span><strong>Ordarc</strong><span class="summary">点读四柱和五行示例，查农历、导出日程。</span></span>
         </a>
-        <a class="source" href="https://github.com/Chumaniac/ordarc-experience-shell" aria-label="查看 Ordarc 源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/ordarc-experience-shell/releases/latest" aria-label="下载 Ordarc">下载</a>
+        <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/ordarc-experience-shell" aria-label="查看 Ordarc 源码和开发说明">源码</a>
+        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21" data-project="ordarc-experience-shell" aria-label="下载 Ordarc">下载</a>
       </li>
     </ul>
     <footer>
@@ -203,7 +203,7 @@
     const list = document.getElementById('platforms');
     const notes = {
       'shiye-notes': '网页和桌面版各自保存笔记。切换前请备份全部记录，再在新版本中打开备份。',
-      'ordarc-experience-shell': '下载版提供离线日历。四柱和五行示例见在线试用，个人排盘和记录管理请前往正式站。',
+      'ordarc-experience-shell': '离线版可点读四柱与五行示例、查农历和导出日程。个人排盘和记录管理请前往正式站。',
       skillsync: '工作台可对比检查结果。只查文件格式可选离线版。',
       skilltape: 'Windows 和 Linux 含命令行与本机控制台。Windows 暂不支持重放和验证。',
       'inkwise-app': 'Windows 和 Linux 可手动评分。在 Mac 上可配置本机评分模型。',
@@ -215,10 +215,13 @@
       .then(response => response.ok ? response.json() : null)
       .then(files => {
         for (const link of document.querySelectorAll('.download')) {
-          const repo = new URL(link.href).pathname.split('/')[2];
+          const release = new URL(link.href);
+          const repository = release.pathname.split('/')[2];
+          const repo = link.dataset.project || repository;
           const platforms = files?.[repo];
           const groups = Object.entries(platforms ?? {});
-          const prefix = 'https://github.com/Chumaniac/' + repo + '/releases/download/';
+          const tag = link.dataset.project ? release.pathname.split('/').at(-1) + '/' : '';
+          const prefix = 'https://github.com/Chumaniac/' + repository + '/releases/download/' + tag;
           // A missing or incomplete entry should only fall back to Releases for that project.
           if (!groups.length || !groups.every(([name, choices]) => name && Array.isArray(choices) &&
             choices.length && choices.every(item => typeof item?.edition === 'string' && item.edition.trim() &&
@@ -229,8 +232,8 @@
             document.getElementById('download-name').textContent = '下载 ' + link.closest('li').querySelector('strong').textContent;
             document.getElementById('edition-note').textContent = notes[repo];
             document.getElementById('release').href = link.href;
-            const project = link.closest('li').querySelector('.source').href;
-            document.getElementById('issues').href = project + '/issues/new/choose';
+            const project = 'https://github.com/Chumaniac/' + repository;
+            document.getElementById('issues').href = project + (link.dataset.project ? '/issues/new' : '/issues/new/choose');
             document.getElementById('report').href = project + '/security/advisories/new';
             list.replaceChildren();
             for (const [name, choices] of groups) {
