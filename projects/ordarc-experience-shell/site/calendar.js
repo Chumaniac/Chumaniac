@@ -44,6 +44,8 @@ const civil=document.getElementById('civil');
   const swap = document.getElementById('swap-days');
   const rangeKey = 'ordarc.calendar.range.v1';
   let startDay = '';
+  const eventScope=document.getElementById('event-scope');
+  eventScope.addEventListener('change', saveRange);
   const offsetNote=document.getElementById('offset-note');
   const offsetInput=document.getElementById('day-offset');
   document.getElementById('offset-form').onsubmit=event=>{
@@ -72,13 +74,22 @@ const civil=document.getElementById('civil');
     const stored = sessionStorage.getItem(rangeKey);
     if (stored && stored.length < 64) {
       const pair = JSON.parse(stored);
-      if (Array.isArray(pair) && pair.length === 2 && pair.every(validDay)) [startDay,civil.value] = pair;
+      // Older sessions saved only the two endpoints and exported one day by default.
+      if (Array.isArray(pair) && (pair.length === 2 || (pair.length === 3 && pair[2] === 'range')) &&
+          validDay(pair[0]) && validDay(pair[1])) {
+        [startDay,civil.value] = pair;
+        if (pair[2] === 'range') eventScope.value = 'range';
+      }
     }
   } catch {} // Storage may be disabled for local files.
   function saveRange() {
     try {
       if (!startDay) sessionStorage.removeItem(rangeKey);
-      else if (civil.value && civil.validity.valid) sessionStorage.setItem(rangeKey,JSON.stringify([startDay,civil.value]));
+      else if (validDay(civil.value)) {
+        const selection = [startDay,civil.value];
+        if (eventScope.value === 'range' && startDay !== civil.value) selection.push('range');
+        sessionStorage.setItem(rangeKey,JSON.stringify(selection));
+      }
     } catch {}
   }
   const rangeMoves=document.querySelectorAll('[data-range-shift]');
@@ -108,7 +119,6 @@ const civil=document.getElementById('civil');
     days.querySelector('[aria-pressed=true]')?.focus();
   };
   const saveCalendar=document.getElementById('save-calendar');
-  const eventScope=document.getElementById('event-scope');
   saveCalendar.onclick=()=>{
     if(!validDay(civil.value))return;
     const range=eventScope.value==='range' && validDay(startDay) && startDay!==civil.value;

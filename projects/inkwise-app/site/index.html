@@ -78,7 +78,7 @@ SOFTWARE.
 </dialog>
         <dialog id="revision" aria-labelledby="revision-title">
           <header><h2 id="revision-title">对照两稿</h2><button type="button" class="button secondary" id="close-revision">关闭</button></header>
-          <p id="revision-note">把修改稿粘贴到下方。原文、评分和评语都会保留。修改稿不随报告保存，编辑或切换原文后清空。</p>
+          <p id="revision-note">修改原文后，点「查看改动」重新比较。修改稿不随报告保存，切换作文或刷新页面会清空。</p>
           <label for="revision-text">修改稿</label>
           <textarea id="revision-text" rows="4" spellcheck="false" autocomplete="off" placeholder="粘贴修改后的作文，最多 15,000 字符" aria-describedby="revision-note"></textarea>
           <div class="revision-actions">
@@ -113,7 +113,7 @@ SOFTWARE.
           <h2 id="preview-title"></h2>
           <p id="preview-meta"></p>
           <div id="preview-essay" tabindex="0" role="region" aria-label="核对作文原文"></div>
-          <p id="preview-note">继续后会替换当前作文、评分和原稿图片。打开的报告需要重新确认。</p>
+          <p id="preview-note">继续后会清空修改稿，替换当前作文、评分和原稿图片。打开的报告需要重新确认。</p>
           <div class="preview-actions">
             <button id="cancel-review" class="button secondary" type="button" autofocus>取消</button>
             <button id="resume-review" class="button primary" type="button">原文无误，继续批改</button>

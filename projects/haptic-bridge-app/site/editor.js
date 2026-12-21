@@ -247,6 +247,7 @@ function restore(from, to) {
   updateRows();
   updateHistory();
   refresh(true);
+  copyState.textContent = '';
   status.textContent = from === undo ? '已撤销上一步' : '已重做上一步';
 }
 undoButton.onclick = () => restore(undo, redo);
@@ -709,12 +710,18 @@ removePattern.onclick = () => {
   syncLibrary();
   status.textContent = '已移除。当前为「'+patterns[active].name+'」，保存全部节奏后生效。';
 };
-function showPattern(pattern) {
+function showPattern(pattern, { asEdit = false } = {}) {
+  if (asEdit) {
+    recordEdit();
+    editorDirty = true;
+  } else {
+    undo.length = redo.length = 0;
+    updateHistory();
+  }
   selected = 0;
   resetPlayback();
-  undo.length = redo.length = 0;
   beforeFocus = null;
-  updateHistory();
+  copyState.textContent = '';
   shapeChanged = true;
   patternName.value = pattern.name;
   cyclesInput.value = pattern.cycles;
@@ -730,11 +737,11 @@ function showPattern(pattern) {
 document.querySelector('#template-load').addEventListener('click',()=>{
   const example=examples[templateChoice.value];
   if (!example || (editorDirty && !confirm('用示例替换当前节奏？其他节奏会保留。'))) return;
-  editorDirty = true;
   showPattern({
     name:example.name, cycles:1,
     steps:example.values.map((value,i)=>({value,durationMs:example.durations[i]}))
-  });
+  }, { asEdit: true });
+  status.textContent = '已套用「' + example.name + '」，可撤销。';
 });
 const picker = document.querySelector('#open-file');
 const openButton = document.querySelector('#open-library');

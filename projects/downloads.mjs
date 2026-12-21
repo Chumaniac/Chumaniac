@@ -4,11 +4,13 @@ import assert from 'node:assert/strict';
 
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const gallery = readFileSync(new URL('index.html', import.meta.url), 'utf8');
+const downloads = [...readme.matchAll(/href="(https:\/\/github\.com\/Chumaniac\/[\w-]+\/releases\/download\/[\w.-]+\/[\w.-]+)"/g)]
+  .map(match => match[1]);
 const files = {};
 for (const [, repo] of gallery.matchAll(/class="download" href="https:\/\/github\.com\/Chumaniac\/([\w-]+)\/releases\/latest"/g)) {
   const prefix = 'https://github.com/Chumaniac/' + repo + '/releases/download/';
-  const links = [...readme.matchAll(/href="(https:\/\/github\.com\/Chumaniac\/[\w-]+\/releases\/download\/[\w.-]+\/[\w.-]+)"/g)]
-    .map(match => match[1]).filter(url => url.startsWith(prefix));
+  const links = downloads.filter(url => url.startsWith(prefix));
+  assert.ok(!Object.hasOwn(files, repo), repo + ' appears twice in the project chooser');
   assert.equal(new Set(links).size, links.length, repo + ' has duplicate downloads');
   assert.equal(new Set(links.map(url => url.split('/').at(-2))).size, 1, repo + ' should have one release');
   const platforms = {};
@@ -28,5 +30,8 @@ for (const [, repo] of gallery.matchAll(/class="download" href="https:\/\/github
   for (const os of ['Windows', 'Mac', 'Linux']) assert(platforms[os]?.length, repo + ' missing ' + os);
   files[repo] = platforms;
 }
-assert.equal(Object.keys(files).length, 6);
+const listed = downloads.map(url => new URL(url).pathname.split('/')[2]);
+assert.ok(listed.length, 'No desktop downloads found in the profile');
+assert.deepEqual(Object.keys(files).sort(), [...new Set(listed)].sort(),
+  'The project chooser should include every desktop app in the profile');
 console.log(JSON.stringify(files));
