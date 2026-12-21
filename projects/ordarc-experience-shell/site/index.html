@@ -3,224 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="查看公历对应的农历，计算相隔天数，往前或往后推算日期，导出单日或整段日程。">
-  <title>Ordarc 日历 · 农历查询、日期推算与日程导出</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="在 Ordarc 体验八字四柱与五行示例，查农历、推算日期、导出日程，也可前往正式站排盘与研习。">
+  <title>Ordarc 公开体验 · 示例命盘与日历</title>
   <link rel="canonical" href="https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/">
   <link rel="icon" href="./ordarc.svg">
-  <style>
-  :root{color-scheme:light dark;--paper:#f6f5f0;--ink:#252c27;--muted:#687068;--card:#fffefa;--rule:#e5e4de;--soft:#f1f1eb;--accent:#234b40;--on:#fff;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
-  @media(prefers-color-scheme:dark){:root{--paper:#151918;--ink:#e8e9e2;--muted:#aab6ac;--card:#1d2320;--soft:#29332d;--rule:#353e37;--accent:#b6d4c5;--on:#162b21}}
-  *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
-  main,header{width:min(1168px,90vw);margin:auto}header,nav,.brand,.action,.spread,.bar,.examples,.tools,.foot,.guide-link,.notes{display:flex;align-items:center}
-  header{padding-block:28px;gap:40px}.brand{gap:10px;font-size:22px;letter-spacing:-1px;font-weight:640}nav{gap:32px;font-size:14px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}
-  button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}button,a,input,summary{touch-action:manipulation}button,.action,.guide-link{min-height:40px;justify-content:center;display:inline-flex;align-items:center;gap:8px;border-radius:9px;font-size:14px}
-  .action{margin-left:auto;padding:0 18px;background:var(--accent);color:var(--on);font-weight:520}.action:hover,.copy:hover{opacity:.91}button:not(:disabled):hover{background:var(--soft)}
-  button:disabled{opacity:.34;cursor:default}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-  .spread{margin:24px 0 64px;border-radius:22px;box-shadow:0 2px 5px #25382d04,0 18px 52px #25382d09;overflow:hidden;background:var(--card);align-items:stretch}
-  .poster{position:relative;flex:0 0 38%;isolation:isolate;overflow:hidden;padding:48px 40px;display:flex;flex-direction:column;color:#203e35;background:#e9e8d8;min-height:570px}
-  .poster:after{content:"";position:absolute;inset:52% 0 0;background:linear-gradient(transparent,#122e26b8);z-index:-1;pointer-events:none}
-  canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.poster h1{display:flex;gap:10px;align-items:center;font-size:14px;letter-spacing:.13em;font-weight:520;margin:0 0 32px}
-  #lunar{font:600 clamp(44px,4.2vw,64px)/1.28 var(--serif);letter-spacing:-.04em}
-  #year{margin:12px 0 0;letter-spacing:.04em;font-size:15px}.seal{border:1px solid #a25137;color:#a25137;border-radius:5px;padding:6px 4px;writing-mode:vertical-rl;font-family:var(--serif);font-size:14px;letter-spacing:.16em;margin-top:20px;align-self:flex-start}
-  .foot{gap:8px;margin-top:auto;color:#f4f5eb;justify-content:space-between;font-size:13px}.copy{color:#fff;border:1px solid #ffffff44;background:#ffffff12;padding:0 14px}.copy:hover:not(:disabled){background:#ffffff24}
-  .calendar{min-width:0;flex:1;padding:34px clamp(24px,3vw,48px) 24px}
-  .bar{gap:12px;justify-content:space-between;flex-wrap:wrap}.bar strong{font-size:24px;font-weight:590;letter-spacing:-.03em}.tools{gap:6px}.tools button{width:38px}.tools #today{width:auto;padding-inline:14px;background:var(--soft)}
-  .month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:24px 0 20px;text-align:center}
-  .month-days>small{font-size:13px;color:var(--muted);padding-bottom:6px}
-  .month-days button{flex-flow:column;gap:0;min-height:62px;line-height:1.45;font-size:17px;font-weight:530;border-radius:12px}
-  .month-days button small{font-size:11px;color:var(--muted);font-weight:400}
-  .month-days button.today:not([aria-pressed=true]){box-shadow:inset 0 0 0 1px var(--accent)}
-  .month-days button[aria-pressed=true]:not(:disabled){background:var(--accent);color:var(--on)}
-  .month-days button[aria-pressed=true] small{color:inherit;opacity:.89}
-  .examples{gap:8px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--rule)}.examples button{font-size:13px;padding:0 10px;color:var(--muted)}
-  .examples button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
-  .examples label{font-size:13px;color:var(--muted)}
-  #civil{padding:6px 8px;background:var(--soft);border-radius:7px;width:158px;min-height:40px;margin-right:auto}
-  #copy-fallback{margin-top:8px;width:100%;box-sizing:border-box;font:inherit;line-height:1.5;resize:vertical;color:var(--ink);background:var(--soft);padding:10px;border:1px solid var(--rule);border-radius:8px}
-  #hint{font-size:12px;margin:12px 0 0;color:var(--muted);overflow-wrap:anywhere}
-  h2{font:600 28px/1.3 var(--serif);margin:0 0 24px}p{margin:8px 0;color:var(--muted)}
-  .start ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding:0;margin:0;counter-reset:items}
-  .start li{counter-increment:items}.start li:before{content:counter(items,decimal-leading-zero);color:var(--muted);font:italic 19px Georgia,serif;margin-right:12px}
-  .transfer{padding:32px 40px;background:var(--card);border-radius:16px;margin:48px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 48px}
-  .transfer h2{margin-bottom:0}.transfer p,.backup-link,.transfer details{grid-column:1}.backup-link,.notes a{font-weight:550;color:var(--accent)}
-  .checklist{grid-row:1/5;grid-column:2;display:grid;gap:8px;align-content:center}.checklist label{display:flex;align-items:flex-start;padding:6px;gap:10px;cursor:pointer}
-  input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none;margin-top:4px}
-  .done{display:none}.checklist:not(:has(input:not(:checked))) .done{display:block}.notes{justify-content:space-between;gap:24px;padding-bottom:56px;flex-wrap:wrap}.notes h2{margin-bottom:8px}
-  summary{cursor:pointer;color:var(--muted)}.skip{position:fixed;top:-80px}.skip:focus{top:10px;background:var(--card);z-index:3;padding:10px}
-  @media(max-width:980px){.poster{padding:32px 24px;flex-basis:34%}.calendar{padding:24px}.foot{flex-wrap:wrap}.start ol{gap:20px}.examples{gap:4px}.examples button{padding:0 6px}.transfer{padding:24px;gap:8px 24px}}
-  @media(max-width:800px){main,header{width:min(94%,640px)}.spread{display:block;margin:12px 0 40px;border-radius:16px}.poster{min-height:212px;padding:20px 24px}.poster h1{margin-bottom:10px;font-size:12px}.poster #lunar{font-size:38px}#year{font-size:14px;margin-top:4px}.seal{display:none}.foot{font-size:12px}.calendar{padding:20px}.month-days{gap:3px;margin:16px 0}.month-days button{min-height:54px}.month-days button small{font-size:11px}.start ol,.transfer{display:block}.start li{margin:20px 0}.checklist{margin:20px 0}header{padding:16px 0 0;gap:16px}.brand{font-size:18px}nav{gap:14px}.action{font-size:13px;padding-inline:12px}button{min-height:44px}.bar strong{font-size:20px}.tools{gap:2px}}
-  @media(max-width:540px){.calendar{padding:16px 12px}.poster{padding:16px 20px;min-height:204px}.examples{justify-content:space-between}.examples label{display:none}#civil{font-size:14px;width:142px;margin:0}.examples button{font-size:12px}.month-days button{min-height:48px;border-radius:9px;font-size:16px}.month-days{gap:3px}.start,.notes{padding-inline:8px}nav a:first-child{display:none}.brand img{width:26px;height:26px}header{gap:12px}.bar{gap:4px}.transfer{padding:20px}.tools button{width:33px}}
-  @media(max-width:365px){nav{display:none}.examples{justify-content:flex-start}#civil{width:100%}.bar strong{font-size:17px}}
-
-  /* The day and month are one spread. Reading and migration help follow it. */
-  header { width:100%; padding:18px 5vw; max-width:1680px }
-  main { width:100% }
-  main>section:not(.spread){width:min(1140px,88vw);margin-inline:auto}
-  .brand { font:29px Georgia,serif;letter-spacing:-1.3px }
-  .imprint { background:#a84e34;color:#fff7e8;font:600 17px var(--serif);padding:3px 6px;border-radius:4px;rotate:-4deg }
-  .spread { margin:0 auto 56px;width:100%;max-width:1680px;box-shadow:none;border-radius:0;background:var(--paper);min-height:min(830px,calc(100svh - 82px)) }
-  .poster { flex-basis:39%;padding:clamp(32px,5vw,84px) 4vw 5vw }
-  .poster h1 { font:16px var(--serif);letter-spacing:.13em;margin:4vh 0 18px }
-  #lunar { font:500 clamp(37px,4.9vw,82px)/1.3 var(--serif);letter-spacing:-.065em }
-  #year { font:17px Georgia,var(--serif);letter-spacing:.06em }
-  .birds { position:absolute;top:43%;left:27%;width:21%;opacity:.79;pointer-events:none }
-  .calendar { align-self:center;padding:36px clamp(32px,5.5vw,96px);width:100% }
-  .bar strong { font:600 clamp(26px,2.4vw,40px) var(--serif) }
-  .month-days { gap:4px 0;margin:28px 0 }
-  .month-days>small { font:15px var(--serif);margin-bottom:10px;border-bottom:1px solid var(--rule);padding-bottom:14px }
-  .month-days button { width:100%;justify-self:center;max-width:76px;min-height:0;aspect-ratio:1;font:22px/1.35 Georgia,serif;border-radius:50%;padding:0;position:relative }
-  .month-days button small { font:13px/1.5 var(--serif) }
-  .examples { border-top:1px solid var(--rule);padding-top:16px }
-  .foot .copy { min-height:42px;padding:6px 14px;border-radius:12px;background:#193f36b8 }
-  .foot .copy:hover { background:#102c25 }
-  .tools button { min-height:44px;min-width:44px }
-  .tools #today { padding:0 14px;border-radius:10px }
-  .checklist label:has(:checked){color:var(--accent);background:var(--soft);border-radius:8px}
-  @media (max-width:800px){
-    header { padding:12px 5vw;gap:16px;flex-wrap:nowrap }
-    header nav { display:none }
-    .brand { font-size:24px }
-    .spread { min-height:auto;margin:0 auto 36px }
-    .poster { min-height:clamp(222px,60vw,300px);padding:19px 6vw 16px }
-    .poster h1 { margin:4px 0 8px;font-size:13px }
-    .poster #lunar { font-size:clamp(33px,9.3vw,52px) }
-    #year { font-size:14px;margin-top:5px }
-    .birds { left:56%;top:53%;width:15% }
-    .calendar { max-width:620px;margin:auto;padding:21px 4vw 10px }
-    .bar strong { font-size:23px }
-    .month-days{margin:14px 0;gap:2px 0}
-    .month-days button {font-size:18px}
-    .month-days button small{font-size:11px}
-    .month-days>small{font-size:13px;padding-bottom:10px;margin-bottom:5px}
-    .examples{padding-top:12px}
-    .tools {gap:0}
-    .tools #today {padding:0 8px}
-    .foot .copy{min-height:38px}
-  }
-  @media (max-width:365px){.bar strong{font-size:19px} .examples #civil{width:125px}.examples{flex-wrap:wrap}}
-
-:where(button, [role=button], .button, .action) {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 160ms, border-color 160ms, color 160ms, opacity 200ms, scale 200ms;
-}
-:is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: .98; }
-:is(button, [role=button], .button, .action):is(:disabled, [aria-disabled=true]) { opacity: .4; cursor: not-allowed; }
-:is(button, [role=button], .button, a, input, textarea, select, summary):focus-visible {
-  outline: 3px solid color-mix(in srgb, currentColor 40%, transparent);
-  outline-offset: 3px;
-}
-:is(button, .button, .action) > svg { pointer-events: none; flex-shrink: 0; }
-header .action {
-  display: inline-flex; justify-content: center; align-items: center; gap: 8px;
-  padding: 8px 16px; min-height: 44px; font-size: 14px; font-weight: 600;
-  border-radius: 12px; box-shadow: 0 1px 2px rgb(0 0 0 / .05);
-}
-:is(header .action) { background: #111; border-color: #111; color: white; }
-:is(header .action):not(:disabled):hover { background: #27272a; color: white; }
-:is(header .action):not(:disabled):active { background: black; }
-@media (prefers-color-scheme:dark) {
-  html:not([data-theme=light]) :is(header .action) { color: #18181b; background: #fafafa; border-color: #fafafa; }
-  html:not([data-theme=light]) :is(header .action):not(:disabled):hover { background: #e4e4e7; }
-}
-:is(.examples button,.tools button) { padding: 4px 10px; border-radius: 8px; }
-@media(max-width:800px),(pointer:coarse) {
-  .examples button,.tools button,#copy-date {min-width:44px;min-height:44px}
-  .tools {gap:4px}
-}
-:is(.examples button,.tools button):not(:disabled):hover { background-color: rgb(128 128 128 / .12); }
-@media (prefers-reduced-motion:no-preference) {
-  @keyframes enter-content { from { opacity: .45; translate: 0 4px; } }
-  :is(details[open] > p, .done):not([hidden]) { animation: enter-content 180ms ease-out; }
-}
-@media (prefers-reduced-motion:reduce) {
-  :is(button, [role=button], .button, .action) { transition: none; }
-  :is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: 1; }
-}
-
-/* Press feedback stays local to the control. No permanent animation layers. */
-@media (hover:hover) {
- body :is(#today,#copy-date,.bar button,.examples button):not(:disabled,[aria-disabled=true]):hover {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 4px rgb(0 0 0 / .12);
- }
-}
-body :is(#today,#copy-date,.bar button,.examples button):not(:disabled,[aria-disabled=true]):active {
- box-shadow: inset 0 1px 3px rgb(0 0 0 / .2);
-}
-body :is(button,[role=button],a):focus-visible {outline-offset:3px}
-body :is(button,[role=button])[aria-busy=true] {cursor:progress}
-@media (prefers-reduced-motion:no-preference) {
- body :is(button, [role=button], #today,#copy-date,.bar button,.examples button) {
-  transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 180ms, opacity 160ms, scale 200ms cubic-bezier(.2,.85,.32,1.2);
- }
- body :is(button, [role=button], #today,#copy-date,.bar button,.examples button):not(:disabled,[aria-disabled=true]):active {
-  scale:.98; transition-duration:75ms;
- }
- @keyframes reveal-surface {from{opacity:.5;translate:0 5px}}
- body :is(.start details[open]):not([hidden]) {animation:reveal-surface 200ms cubic-bezier(.18,.78,.25,1)}
-
-}
-@media (prefers-reduced-motion:reduce) {
- body :is(button, [role=button], #today,#copy-date,.bar button,.examples button) {transition:none}
- body :is(button, [role=button], #today,#copy-date,.bar button,.examples button):not(:disabled,[aria-disabled=true]):active {scale:1}
-}
-
-#keys{font-size:12px;line-height:1.6;margin:16px 0 0;opacity:.72}
-@media (pointer:coarse){#keys{display:none}}
-@media (prefers-reduced-motion:no-preference) {
- @keyframes mark-date {from{scale:.93;opacity:.72}}
- #month-days button[aria-pressed=true]{animation:mark-date .2s ease-out}
-}
-
-  #month-name{font:inherit;letter-spacing:inherit;min-height:44px;padding:0 4px;color:inherit;background:transparent}
-  #month-name::after{content:'';display:inline-block;vertical-align:middle;margin:-4px 4px 0 12px;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-  #month-name:hover,.check-progress button:hover{background:var(--soft)}
-  #jump-dialog{width:min(360px,94vw);padding:20px 24px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:20px;box-shadow:0 20px 76px #101c2329}
-  #jump-dialog::backdrop{background:#101a224d}
-  #jump-dialog h2{font-size:20px;margin:0}
-  .jump-head,.check-progress{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .jump-head{margin-bottom:16px}
-  #close-jump{font-size:24px;background:transparent;min-width:44px}
-  #jump-dialog button,.check-progress button,#jump-year,.checklist label{min-height:44px}
-  #jump-year{width:88px;padding:6px;margin-inline:8px;text-align:center;background:var(--soft);color:inherit;border:1px solid var(--rule);border-radius:10px}
-  #year-range,.check-progress{color:var(--muted);font-size:13px}
-  .jump-months {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 20px}
-  .jump-months button,.check-progress button{padding:6px 8px;border-radius:10px;background:transparent;color:var(--ink)}
-  .jump-months button:hover {background:var(--soft)}
-  .jump-months [aria-pressed=true],.jump-months [aria-pressed=true]:hover,#jump-dialog .jump-confirm {background:var(--accent);color:var(--on)}
-  .jump-confirm{width:100%;border-radius:12px}
-  @media(max-width:420px){.bar{gap:6px}.bar strong{font-size:18px}.tools button{padding:4px}.jump-months button{padding:0 4px}}
-  @media(prefers-reduced-motion:no-preference){#jump-dialog[open]{animation:month-open 180ms ease-out}@keyframes month-open{from{opacity:.6;translate:0 6px;scale:.985}}}
-  .calendar-export{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
-  .calendar-export :is(button,select,input){border:0;border-radius:10px;min-height:44px;font:inherit;padding:8px 12px;font-size:14px}
-  .calendar-export label{display:flex;align-items:center;gap:12px;flex-basis:100%;font-size:14px}
-  #event-title{background:var(--soft);min-width:0;flex:1;cursor:text;font-size:16px}
-  .calendar-export select{background:var(--soft);color:inherit;flex:1;min-width:144px}
-  #save-calendar{background:var(--accent);color:var(--on);flex:1 0 auto}
-  #save-calendar:disabled{opacity:.55}
-  @media(prefers-reduced-motion:no-preference){#save-calendar{transition:transform .15s}#save-calendar:active{transform:translateY(1px)}}
-  #offset-tool{font-size:14px;margin-top:8px}
-  #offset-tool summary{cursor:pointer;color:var(--accent);padding:12px 0}
-  #offset-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  #offset-form :is(input,select,button){color:inherit;font:inherit;background:var(--soft);border:0;border-radius:10px;min-height:44px;padding:8px 12px}
-  #offset-form input{width:6em;font-variant-numeric:tabular-nums}
-  #offset-form button{background:var(--accent);color:var(--on);flex:auto}
-  #offset-note{color:var(--muted);line-height:1.6;margin:8px 0}
-  @media(prefers-reduced-motion:no-preference){#offset-form button{transition:transform .15s}#offset-form button:active{transform:scale(.97)}}
-  .interval{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
-  .interval span{flex:1 1 140px;font-variant-numeric:tabular-nums}
-  .interval button{min-height:44px;padding:8px 12px;border-radius:10px;color:var(--accent);background:var(--soft)}
-  @media (max-width:540px){
-    .interval span{order:-1;flex-basis:100%}
-    .interval button{flex:auto}
-  }
-  button[hidden]{display:none}
-  .interval button[aria-pressed=true]{background:var(--accent);color:var(--on)}
-  .month-days button.anchor{box-shadow:inset 0 0 0 2px var(--accent)}
-  .month-days button.between:not([aria-pressed=true]){background:var(--soft)}
-  @media(prefers-reduced-motion:no-preference){.interval button{transition:background .16s,transform .16s}.interval button:active{transform:scale(.97)}}
-</style>
+  <link rel="stylesheet" href="./workbench.css">
 <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -269,80 +57,144 @@ SOFTWARE.
 
 -->
 </head>
-<body><a class="skip" href="#civil">选择公历日期</a>
-<header><span class="brand"><span aria-hidden="true" class="imprint">時</span>Ordarc</span>
-<nav aria-label="页面导航"><a href="#start">排盘指南</a><a href="#transfer">换机备份</a></nav>
-<a class="action" href="https://chumanic.com/">打开工作台 <svg aria-hidden="true" focusable="false" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></a></header>
+<body id="workbench">
+<a class="skip" href="#civil">选择公历日期</a>
+<nav class="rail" aria-label="试用版导航">
+  <a class="brand" href="#workbench" aria-label="Ordarc 工作台"><img src="./ordarc.svg" width="32" height="32" alt="">Ordarc</a>
+  <a class="new" href="https://chumanic.com/charts/new" aria-label="到正式站新建命盘" title="到正式站新建命盘">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
+  </a>
+  <a href="#workbench" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3zM9 21v-8h6v8"/></svg>工作台</a>
+  <a href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>技法</a>
+  <a href="#calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18M8 14h1m3 0h1m3 0h1m-9 4h1m3 0h1"/></svg>日历</a>
+  <a href="#transfer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v13h18V7M2 3h20v4H2zM9 12h6"/></svg>备份</a>
+  <a class="source" href="https://github.com/Chumaniac/ordarc-experience-shell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>GitHub</a>
+</nav>
+<header>
+  <span class="crumb"><img src="./ordarc.svg" width="30" height="30" alt="">Ordarc <span> / </span> 公开体验</span>
+  <a href="#calendar">查农历</a>
+  <a class="official" href="https://chumanic.com/">打开正式站 <span aria-hidden="true">↗</span></a>
+</header>
 <main>
-  <section class="spread" aria-labelledby="calendar-title">
-    <div class="poster">
-      <canvas id="mountains" aria-hidden="true"></canvas>
-      <h1 id="calendar-title"><svg aria-hidden="true" focusable="false" class="lucide lucide-calendar-days" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></svg> 公历与农历对照</h1>
-      <output id="lunar" for="civil" aria-live="polite">正月初一</output>
-      <span id="year">甲辰年 · 2024-02-10</span><svg class="birds" viewBox="0 0 152 70" fill="#162c22" aria-hidden="true"><path d="M21 30q14 -2 22 4q6-8 21 -10q-16 6-20 15q-7-8-23-9M81 11Q92 9 97 14Q108 3 116 5Q105 8 98 18Q94 12 81 11M91 43Q100 43 106 47Q112 40 123 40Q113 42 106 50Q101 45 91 43M2 53Q9 51 14 55Q21 48 30 48Q20 51 15 58Q9 53 2 53"/></svg>
-      <div class="foot"><span>香港 · UTC+08:00</span><button type="button" class="copy" id="copy-date"><svg aria-hidden="true" focusable="false" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg> 复制日期</button></div>
+  <section class="intro" aria-labelledby="sample-title">
+    <h1 id="sample-title">从一张命盘开始</h1>
+    <p>点选年、月、日、时四柱，或切换到五行分布。</p>
+    <div class="sample panel">
+      <div class="switch" role="group" aria-label="查看八字示例">
+        <button aria-pressed="true" aria-controls="pillars">四柱命盘</button>
+        <button aria-pressed="false" aria-controls="elements">五行分布</button>
+        <span>合成示例</span>
+      </div>
+      <div class="sample-body">
+        <div id="pillars" role="group" aria-label="点选一柱查看说明">
+          <button aria-pressed="false" data-note="庚是天干，午是地支。年柱记录出生年份的干支。">年柱<b>庚</b><b>午</b></button>
+          <button aria-pressed="false" data-note="辛是天干，巳是地支。八字以节气划分月份。">月柱<b>辛</b><b>巳</b></button>
+          <button aria-pressed="true" data-note="癸是这张命盘的日主，位于日柱上方。下方的未是地支。">日柱<b>癸</b><b>未</b></button>
+          <button aria-pressed="false" data-note="丁是天干，巳是地支。这份示例的出生时刻落在巳时。">时柱<b>丁</b><b>巳</b></button>
+        </div>
+        <div id="elements" role="group" aria-label="五行权重" hidden>
+          <div>木<meter aria-label="木" min="0" max="100" value="2.4"></meter>2.4%</div>
+          <div>火<meter aria-label="火" min="0" max="100" value="41.6"></meter>41.6%</div>
+          <div>土<meter aria-label="土" min="0" max="100" value="19.2"></meter>19.2%</div>
+          <div>金<meter aria-label="金" min="0" max="100" value="28.6"></meter>28.6%</div>
+          <div>水<meter aria-label="水" min="0" max="100" value="8.2"></meter>8.2%</div>
+        </div>
+        <div class="reading">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="sample-name">日柱 · 癸未</h2>
+            <p id="sample-note">癸是这张命盘的日主，位于日柱上方。下方的未是地支。</p>
+          </div>
+          <a class="action" href="https://chumanic.com/charts/new">到正式站排盘 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <p class="birth">1990-05-18　10:00　UTC+08:00 <span>示例结果固定，不随日历变化</span></p>
     </div>
-    <section class="calendar" id="month-view" aria-label="月历">
-      <div class="bar"><strong><button type="button" id="month-name" aria-haspopup="dialog" aria-controls="jump-dialog" title="跳到指定年月"></button></strong>
-        <dialog id="jump-dialog" aria-labelledby="jump-label">
-          <form id="jump-form">
-            <div class="jump-head"><h2 id="jump-label">跳到指定年月</h2><button type="button" id="close-jump" aria-label="关闭">×</button></div>
-            <label for="jump-year">年份</label>
-            <input id="jump-year" type="number" inputmode="numeric" min="1901" max="2100" required aria-describedby="year-range">
-            <small id="year-range">1901 至 2100 年</small>
-            <div class="jump-months" id="jump-months"></div>
-            <button type="submit" class="jump-confirm">查看月历</button>
+  </section>
+
+  <section id="start" aria-labelledby="start-heading">
+    <div class="section-head">
+      <h2 id="start-heading">常用技法</h2>
+      <a href="https://chumanic.com/techniques">正式站全部技法 <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="techniques">
+      <a href="https://chumanic.com/charts/new"><img src="./bazi.webp" alt="" width="480" height="320"><strong>八字</strong><span>四柱与时间变化</span></a>
+      <a href="https://chumanic.com/charts/new?technique=ziwei"><img src="./ziwei.webp" alt="" width="480" height="320"><strong>紫微斗数</strong><span>宫位与星曜</span></a>
+      <a href="https://chumanic.com/charts/new?technique=astrochart"><img src="./astro.webp" alt="" width="480" height="320"><strong>西洋占星</strong><span>星体、宫位与相位</span></a>
+      <a href="https://chumanic.com/consult/new"><img src="./question.webp" alt="" width="480" height="320"><strong>塔罗与六爻</strong><span>从一个具体问题开始</span></a>
+    </div>
+  </section>
+
+  <section id="calendar" aria-labelledby="calendar-title">
+    <div class="section-head">
+      <h2 id="calendar-title">公历与农历</h2>
+      <a href="https://chumanic.com/workspace/calendar">正式站黄历 <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="spread panel">
+      <div class="poster">
+        <span>所选日期</span>
+        <output id="lunar" for="civil" aria-live="polite">正月初一</output>
+        <span id="year">甲辰年 · 2024-02-10</span>
+        <div class="foot"><span>香港 · UTC+08:00</span><button type="button" class="copy" id="copy-date"><svg aria-hidden="true" focusable="false" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg> 复制日期</button></div>
+        <p id="hint" role="status">选日期查看农历。排盘时请用出生地的当地时间。</p>
+        <textarea id="copy-fallback" rows="3" readonly hidden aria-label="手动复制日期" aria-describedby="hint"></textarea>
+      </div>
+      <div class="schedule">
+        <div class="interval">
+          <button id="pin-day" type="button" aria-pressed="false">设为起点</button>
+          <span id="day-distance" role="status">选两个日期算天数，本标签页可接着查看。</span>
+          <button type="button" data-range-shift="-1" hidden>上一段</button>
+          <button type="button" data-range-shift="1" hidden>下一段</button>
+          <button type="button" id="swap-days" hidden>交换起止</button>
+          <button type="button" id="go-start" hidden>回起点</button>
+        </div>
+        <details id="offset-tool">
+          <summary>往前或往后推算日期</summary>
+          <form id="offset-form" novalidate>
+            <select id="offset-direction" aria-label="推算方向"><option value="1">往后</option><option value="-1">往前</option></select>
+            <label><input id="day-offset" aria-label="相隔天数" type="number" inputmode="numeric" value="7" min="1" max="73048" step="1" required> 天</label>
+            <button type="submit" id="apply-offset">查看日期</button>
           </form>
-        </dialog>
-        <div class="tools"><button id="today">今天</button><button id="back-month" aria-label="上个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button><button id="forward-month" aria-label="下个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button></div>
+          <p id="offset-note" role="status"></p>
+        </details>
+        <div class="calendar-export">
+          <label>日程标题<input id="event-title" type="text" maxlength="120" autocomplete="off" placeholder="选填，默认使用日期"></label>
+          <select id="event-scope" aria-label="保存到日历的日期范围">
+            <option value="day">所选日期</option>
+            <option value="range" disabled>整个区间（含首尾）</option>
+          </select>
+          <button type="button" id="save-calendar" title="下载可导入系统日历的 .ics 文件">导出日历文件</button>
+        </div>
       </div>
-      <div class="month-days" id="month-days" role="group" aria-labelledby="month-name" aria-describedby="keys"></div>
-      <div class="examples"><label for="civil">公历</label><input aria-label="公历日期" type="date" id="civil" min="1901-01-01" max="2100-12-31" value="2024-02-10">
-        <button type="button" data-date="2024-02-10" aria-pressed="true">正月示例</button>
-        <button type="button" data-date="2023-03-22" aria-pressed="false">闰月示例</button>
-      </div>
-      <div class="interval">
-        <button id="pin-day" type="button" aria-pressed="false">设为起点</button>
-        <span id="day-distance" role="status">选两个日期算天数，本标签页可接着查看。</span>
-        <button type="button" data-range-shift="-1" hidden>上一段</button>
-        <button type="button" data-range-shift="1" hidden>下一段</button>
-        <button type="button" id="swap-days" hidden>交换起止</button>
-        <button type="button" id="go-start" hidden>回起点</button>
-      </div>
-      <details id="offset-tool">
-        <summary>往前或往后推算日期</summary>
-        <form id="offset-form" novalidate>
-          <select id="offset-direction" aria-label="推算方向"><option value="1">往后</option><option value="-1">往前</option></select>
-          <label><input id="day-offset" aria-label="相隔天数" type="number" inputmode="numeric" value="7" min="1" max="73048" step="1" required> 天</label>
-          <button type="submit" id="apply-offset">查看日期</button>
-        </form>
-        <p id="offset-note" role="status"></p>
-      </details>
-      <div class="calendar-export">
-        <label>日程标题<input id="event-title" type="text" maxlength="120" autocomplete="off" placeholder="选填，默认使用日期"></label>
-        <select id="event-scope" aria-label="保存到日历的日期范围">
-          <option value="day">所选日期</option>
-          <option value="range" disabled>整个区间（含首尾）</option>
-        </select>
-        <button type="button" id="save-calendar" title="下载可导入系统日历的 .ics 文件">导出日历文件</button>
-      </div>
-      <p id="keys">方向键选日期　·　Page Up / Down 翻月　·　加 Shift 翻年</p>
-      <p id="hint" role="status">选日期查看农历。排盘时请用出生地的当地时间。</p>
-      <textarea id="copy-fallback" rows="3" readonly hidden aria-label="手动复制日期" aria-describedby="hint"></textarea>
-    </section>
+      <section class="calendar" id="month-view" aria-label="月历">
+        <div class="bar"><strong><button type="button" id="month-name" aria-haspopup="dialog" aria-controls="jump-dialog" title="跳到指定年月"></button></strong>
+          <dialog id="jump-dialog" aria-labelledby="jump-label">
+            <form id="jump-form">
+              <div class="jump-head"><h2 id="jump-label">跳到指定年月</h2><button type="button" id="close-jump" aria-label="关闭">×</button></div>
+              <label for="jump-year">年份</label>
+              <input id="jump-year" type="number" inputmode="numeric" min="1901" max="2100" required aria-describedby="year-range">
+              <small id="year-range">1901 至 2100 年</small>
+              <div class="jump-months" id="jump-months"></div>
+              <button type="submit" class="jump-confirm">查看月历</button>
+            </form>
+          </dialog>
+          <div class="tools"><button id="today">今天</button><button id="back-month" aria-label="上个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button><button id="forward-month" aria-label="下个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button></div>
+        </div>
+        <div class="month-days" id="month-days" role="group" aria-labelledby="month-name" aria-describedby="keys"></div>
+        <div class="examples"><label for="civil">公历</label><input aria-label="公历日期" type="date" id="civil" min="1901-01-01" max="2100-12-31" value="2024-02-10">
+          <button type="button" data-date="2024-02-10" aria-pressed="true">正月示例</button>
+          <button type="button" data-date="2023-03-22" aria-pressed="false">闰月示例</button>
+        </div>
+        <p id="keys">方向键选日期　·　Page Up / Down 翻月　·　加 Shift 翻年</p>
+      </section>
+    </div>
   </section>
-  <section class="start" id="start" aria-labelledby="start-heading">
-    <h2 id="start-heading">第一次使用排盘工作台</h2>
-    <ol>
-      <li><strong>新建命盘</strong><p>进入工作台后选一种排盘方式。想先熟悉操作，可以用示例命盘。</p></li>
-      <li><strong>记录解读</strong><p>先写下要研究的问题，再把判断和依据分别记下来。</p></li>
-      <li><strong>整理报告</strong><p>回看命盘和笔记，整理成一份研习报告。换机前记得导出备份。</p></li>
-    </ol>
-  </section>
-  <section class="transfer" id="transfer" aria-labelledby="transfer-heading">
-    <h2 id="transfer-heading">换机前，先备份工作台记录</h2>
-    <p>记录保存在当前浏览器。请在新设备上核对完再删除原件。下方勾选只用来记进度。</p>
-    <a class="backup-link" href="https://chumanic.com/library#backup-tools" target="_blank" rel="noopener noreferrer">联网打开备份与恢复（新标签页）</a>
+
+  <section class="transfer panel" id="transfer" aria-labelledby="transfer-heading">
+    <div>
+      <h2 id="transfer-heading">换机备份</h2>
+      <p>在正式站导出和恢复记录，确认新设备上的资料完整后再删除原件。这里的勾选仅记录进度。</p>
+      <a class="backup-link" href="https://chumanic.com/library#backup-tools" target="_blank" rel="noopener noreferrer">打开正式站备份与恢复 ↗</a>
+    </div>
     <div class="checklist">
       <div class="check-progress"><span id="transfer-count" role="status"></span><button id="transfer-reset" type="button">清空勾选</button><button id="transfer-undo" type="button" hidden>撤销清空</button></div>
       <label><input type="checkbox" autocomplete="off">在旧设备导出整库资料，确认文件已下载</label>
@@ -359,7 +211,9 @@ SOFTWARE.
     <div><h2>拾页 · 个人笔记</h2><p>摘录、整理提纲、对比旧稿。用原来的浏览器打开，可继续编辑以前的笔记。</p></div>
     <a href="https://chumaniac.github.io/shiye-notes/">打开拾页，继续写笔记 <span aria-hidden="true">→</span></a>
   </section>
+  <footer><a href="https://github.com/Chumaniac/ordarc-experience-shell">GitHub 项目主页 ↗</a><a href="https://chumanic.com/help">正式站帮助 ↗</a></footer>
 </main>
+<script src="./workbench.js"></script>
 <script src="./calendar.js"></script>
 </body>
 </html>
