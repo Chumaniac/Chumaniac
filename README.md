@@ -12,7 +12,7 @@
 | 开发与测试 | [SkillTape](https://github.com/Chumaniac/skilltape) | 打开两份本地日志，定位有变化的行。本机版还可以录制命令。 | [对比日志](https://chumaniac.github.io/skilltape/#compare) · [核对数量](https://chumaniac.github.io/skilltape/#inventory) |
 | 开发与测试 | [Haptic Bridge](https://github.com/Chumaniac/haptic-bridge-app) | 调整振动强度、时长和停顿，预览波形，导出 Android 和 Apple 触感文件。 | [编辑节奏](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/) |
 | 渔业记录 | [澜知海洋](https://github.com/Chumaniac/marine-fisheries-app) | 在示例渔获表里查重、补漏，复制含原表行号的交班摘要。 | [核对交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover) |
-| 日期查询 | [Ordarc 日历](https://github.com/Chumaniac/ordarc-experience-shell) | 查农历、算日期间隔，给单日或整段行程起名并导出到日历。 | [查日期](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) |
+| 排盘与日历 | [Ordarc](https://github.com/Chumaniac/ordarc-experience-shell) | 点读八字示例，查看四柱和五行分布。查农历、算日期间隔并导出日程。 | [看示例](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) · [查日期](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar) |
 
 <details>
 <summary>网页版快捷键与误操作恢复</summary>
@@ -24,7 +24,7 @@
 - **SkillTape**　导入日志或大段粘贴后，按 Ctrl/⌘ + Z 撤销，Ctrl/⌘ + Shift + Z 重做。左右两份输出各保留最近一次操作。
 - **Haptic Bridge**　用左右键调整强度或时长，滑块上也能用 Ctrl/⌘ + Z 撤销。
 - **澜知海洋**　按 F8 跳到下一条待核对记录。复制交班摘要时会列出整班待办和已修正的行。
-- **Ordarc 日历**　自动复制失败时可手动复制日期。误清空换机清单后，在重新勾选或刷新前可以撤销。
+- **Ordarc**　切换五行分布后再回到四柱，会保留上一选择。自动复制失败时可手动复制日期。误清空换机清单后，在重新勾选或刷新前可以撤销。
 
 </details>
 

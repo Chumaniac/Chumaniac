@@ -304,55 +304,6 @@ const civil=document.getElementById('civil');
     }
   };
   updateCalendar();
-
-
-// Draw a single, deterministic ink landscape on resize. No animation loop or remote assets.
-const artwork=document.getElementById('mountains');
-function paintLandscape(){
-  const w=artwork.clientWidth,h=artwork.clientHeight;
-  if(!w||!h)return;
-  const ratio=Math.min(window.devicePixelRatio||1,2);
-  artwork.width=w*ratio;artwork.height=h*ratio;
-  const ctx=artwork.getContext('2d');
-  if(!ctx)return;
-  ctx.scale(ratio,ratio);
-  const compact=h<w*.9;
-  const sky=ctx.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,'#eeecdd');sky.addColorStop(.65,'#e2e2d0');sky.addColorStop(1,'#adc0b5');
-  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#c67c54';ctx.beginPath();
-  ctx.arc(.78*w,(compact ? .37 : .36)*h,Math.min(w*.095,h*.12),0,Math.PI*2);ctx.fill();
-  let seed=731;
-  const random=()=>((seed=seed*16807%2147483647)/2147483647);
-  const tones=['#c4cabc','#9eafa1','#78968a','#54786f','#335b51','#173e36'];
-  for(const [layer,tone] of tones.entries()){
-    const ridge=[];
-    function split(x,y,end,level,rough){
-      if(end-x<=1){ridge[x]=y;return;}
-      const mid=(x+end)>>1,peak=(y+level)/2+(random()-.5)*rough;
-      split(x,y,mid,peak,rough*.54);split(mid,peak,end,level,rough*.54);
-    }
-    const line=(compact ? .60 : .47)+layer*(compact ? .056 : .082);
-    split(0,h*(line+(layer%2?-.05:.1)),w,h*(line+(layer%2 ? .055 : -.09)),h*.24);
-    const gradient=ctx.createLinearGradient(0,h*(line-.08),0,h*(line+.19));
-    gradient.addColorStop(0,tone);gradient.addColorStop(1,layer===5?'#123a33':'#d4ddd0');
-    ctx.fillStyle=gradient;ctx.beginPath();ctx.moveTo(0,h);
-    ridge.forEach((v,x)=>ctx.lineTo(x,v));ctx.lineTo(w,h);ctx.fill();
-    if(layer>=3)for(let x=0;x<w;x+=1+Math.floor(random()*3)){
-      const y=ridge[x]+2,size=(.1+random()**3)*(layer-1)*h*.008;
-      ctx.fillStyle=tone;ctx.beginPath();ctx.moveTo(x-size*.16,y);ctx.lineTo(x,y-size);
-      ctx.lineTo(x+size*.16,y);ctx.fill();
-    }
-  }
-  const grain=ctx.getImageData(0,0,artwork.width,artwork.height);
-  for(let i=0;i<grain.data.length;i+=4){
-    const n=(random()-.5)*15;
-    for(let c=0;c<3;c++)grain.data[i+c]+=n;
-  }
-  ctx.putImageData(grain,0,0);
-}
-new ResizeObserver(paintLandscape).observe(artwork);
-
   const jump = document.getElementById('jump-dialog');
   const jumpYear = document.getElementById('jump-year');
   const monthOptions = document.getElementById('jump-months');
