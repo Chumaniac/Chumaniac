@@ -1,6 +1,7 @@
 """Build, package and start each native launcher from an extracted archive."""
 from pathlib import Path
 import hashlib
+import io
 import json
 import os
 import platform
@@ -25,13 +26,34 @@ def run(path, *cmd):
     subprocess.run(cmd,cwd=path,check=True,timeout=360)
 
 
+def revision(repo):
+    pin = SPECS[repo][1]
+    if pin != "workspace":
+        return pin
+    return subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+
+
+def source_url(repo,sha):
+    if SPECS[repo][1] == "workspace":
+        return f"https://github.com/Chumaniac/Chumaniac/tree/{sha}/projects/{repo}"
+    return f"https://github.com/Chumaniac/{repo}/tree/{sha}"
+
+
 def fetch(tmp,repo,sha):
     src = tmp / "source"
-    run(tmp,"git","init","-q","source")
-    run(src,"git","config","core.autocrlf","false")
-    run(src,"git","fetch","--quiet","--depth=1","https://github.com/Chumaniac/"+repo+".git",sha)
-    run(src,"git","checkout","--quiet","--detach","FETCH_HEAD")
-    assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=src,text=True).strip()==sha
+    if SPECS[repo][1] == "workspace":
+        # Export only this tracked subtree, never ignored files, caches or another product.
+        data = subprocess.check_output(["git","archive","--format=tar",f"{sha}:projects/{repo}"],cwd=ROOT.parent)
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            if any(not (m.isfile() or m.isdir()) for m in archive):
+                raise ValueError("Unexpected non-regular source")
+            archive.extractall(src,filter="data")
+    else:
+        run(tmp,"git","init","-q","source")
+        run(src,"git","config","core.autocrlf","false")
+        run(src,"git","fetch","--quiet","--depth=1","https://github.com/Chumaniac/"+repo+".git",sha)
+        run(src,"git","checkout","--quiet","--detach","FETCH_HEAD")
+        assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=src,text=True).strip()==sha
     if repo in ("shiye-notes","haptic-bridge-app","skillsync"):
         npm = shutil.which("npm.cmd" if WINDOWS else "npm")
         run(src,npm,"ci","--no-fund","--no-audit")
@@ -69,7 +91,8 @@ def smoke(folder,exe,port,site):
 
 
 def build(tmp,repo,spec):
-    name,sha,web,port,scope=spec
+    name,_,web,port,scope=spec
+    sha=revision(repo)
     src=fetch(tmp,repo,sha)
     module=tmp/"launcher"
     module.mkdir()
@@ -103,7 +126,7 @@ def build(tmp,repo,spec):
 若没有自动打开，请访问 http://127.0.0.1:{port}/
 使用时保留终端窗口。保存或下载文件后，在终端按 Ctrl+C 退出。
 不同浏览器的本地记录相互独立，清除浏览器数据前请备份。
-来源 https://github.com/Chumaniac/{repo}/tree/{sha}
+来源 {source_url(repo,sha)}
 """,encoding="utf-8-sig")
     base = OUT/f"{name}-offline-{OS}-{ARCH}"
     archive=Path(shutil.make_archive(str(base),"zip" if WINDOWS else "gztar",root_dir=tmp,base_dir=name))

@@ -2,10 +2,10 @@ name: Public experiences
 
 on:
   pull_request:
-    paths: ['README.md', 'projects/**', '.github/workflows/experiences.yml']
+    paths: ['README.md', 'projects/**', 'portable/**', '.github/workflows/experiences.yml']
   push:
     branches: [main]
-    paths: ['README.md', 'projects/**', '.github/workflows/experiences.yml']
+    paths: ['README.md', 'projects/**', 'portable/**', '.github/workflows/experiences.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,22 +23,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: '24'
+          node-version: '24.17.0'
           package-manager-cache: false
       - name: Test the reading page
         run: node --test projects/chumanic-blog/tests/reading-profile.test.mjs
-      - name: Stage the public experiences
+      - name: Verify Ordarc and build the public Haptic Bridge editor
         run: |
-          mkdir public
-          cp projects/index.html public/index.html
-          node projects/downloads.mjs > public/downloads.json
-          for site in projects/*/site; do
-            name="$(basename "$(dirname "$site")")"
-            test -f "$site/index.html"
-            cp -R "$site" "public/$name"
-          done
+          (cd projects/ordarc-experience-shell && npm ci --ignore-scripts && npm run source:verify && npm run test:summary && npm run test:theme && npm run build && npm run test:consumer)
+          (cd projects/haptic-bridge-app && npm ci --ignore-scripts && npm run build:browser && npm test)
+      - name: Check the writing and fisheries experiences
+        run: |
+          (cd projects/inkwise-app && for file in tests/test_demo{,_history,_theme}.mjs tests/test_workspace.mjs; do node "$file" || exit 1; done)
+          (cd projects/marine-fisheries-app && node tests/test_showcase.mjs)
+          python -m unittest discover -s portable -p 'test_*.py'
+      - name: Stage only the public experiences
+        run: python projects/stage.py public
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         if: github.event_name != 'pull_request'
         with:
