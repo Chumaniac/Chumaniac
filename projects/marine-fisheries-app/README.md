@@ -6,7 +6,7 @@
 
 交班前，找出重复的登记编号、漏填的渔获量和无效的作业时长。对照原单修正后，可以只把待处理的行交给下一班。
 
-**[用 7 条示例记录检查交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover)** · [看三种鱼的渔获趋势](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/) · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21)
+**[用 7 条示例记录检查交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover)** · [看三种鱼的渔获趋势](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/) · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21) · [全部项目](https://chumaniac.github.io/Chumaniac/)
 
 网页、Windows 和 Linux 版使用模拟数据。要登记实际渔获、离线保存、联网同步或追踪加工和冷链交付，请使用 Mac 工作台。
 

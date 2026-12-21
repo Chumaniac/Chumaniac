@@ -6,7 +6,7 @@
 
 给作文打分时，点一条评语就能回到对应的原句。学生交来第二稿后，把两稿放在一起，逐处核对改了什么，再把评语和分数整理成报告。
 
-**[打开在线批改页](https://chumaniac.github.io/Chumaniac/inkwise-app/)** · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21) · [准备 Mac 本地评分模型](docs/local-model-setup.md)
+**[打开在线批改页](https://chumaniac.github.io/Chumaniac/inkwise-app/)** · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21) · [准备 Mac 本地评分模型](docs/local-model-setup.md) · [全部项目](https://chumaniac.github.io/Chumaniac/)
 
 ## 先用示例对照两稿
 

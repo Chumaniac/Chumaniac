@@ -10,18 +10,17 @@ const files = {};
 const assigned = [];
 const baseline = JSON.parse(readFileSync(new URL('../portable/desktop/baseline.json', import.meta.url)));
 const specs = JSON.parse(readFileSync(new URL('../portable/versions.json', import.meta.url)));
-const targets = /class="download" href="https:\/\/github\.com\/Chumaniac\/([\w-]+)\/releases\/(latest|tag\/[\w.-]+)"(?: data-project="([\w-]+)")?/g;
+const targets = /class="download" href="https:\/\/github\.com\/Chumaniac\/([\w-]+)\/releases\/tag\/([\w.-]+)"(?: data-project="([\w-]+)")?/g;
 for (const [, repository, release, product] of gallery.matchAll(targets)) {
   const repo = product || repository;
-  let prefix = 'https://github.com/Chumaniac/' + repository + '/releases/download/';
+  const prefix = 'https://github.com/Chumaniac/' + repository + '/releases/download/' + release + '/';
+  assert.ok(readme.includes('https://github.com/Chumaniac/' + repository + '/releases/tag/' + release + '"'),
+    repo + ' release notes must match the downloads');
   if (product) {
     const record = baseline[repo];
     assert.equal(repository, 'Chumaniac');
     assert.equal(record.repository, repository);
-    assert.equal(release, 'tag/' + record.tag);
-    prefix += record.tag + '/';
-  } else {
-    assert.equal(release, 'latest');
+    assert.equal(release, record.tag);
   }
   const links = downloads.filter(url => url.startsWith(prefix));
   if (product) {
