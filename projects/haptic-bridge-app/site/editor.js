@@ -62,11 +62,12 @@ document.querySelector('#split-form').onsubmit = event => {
   event.preventDefault();
   if (!splitPoint.validity.valid || openSplit.disabled) return;
   splitDialog.close();
-  insertStep(true, splitPoint.valueAsNumber);
+  insertStep('split', splitPoint.valueAsNumber);
 };
 
 const splitButton = document.querySelector('#split-step');
 const copyStep = document.querySelector('#copy-step');
+const pauseStep = document.querySelector('#pause-step');
 const copyState = document.querySelector('#copy-state');
 const steps = [];
 const jumpSteps = document.querySelector('#jump-steps');
@@ -191,7 +192,7 @@ function updateRows() {
     remove.setAttribute('aria-label','移除步骤 ' + (index + 1));
     remove.disabled = steps.length === 1;
   });
-  openSplit.disabled = addStep.disabled = splitButton.disabled = copyStep.disabled = steps.length >= 64;
+  openSplit.disabled = addStep.disabled = splitButton.disabled = copyStep.disabled = pauseStep.disabled = steps.length >= 64;
   copyState.textContent = '';
   document.querySelector('#step-count').textContent = steps.length + ' 步，最多 64 步';
 }
@@ -289,8 +290,9 @@ list.addEventListener('keydown', event => {
   if (!event.repeat) (event.altKey ? splitButton : copyStep).click();
   if (steps.length > count) (time ? steps[selected].time : steps[selected].level).focus();
 });
-copyStep.onclick = () => insertStep(false);
-splitButton.onclick = () => insertStep(true);
+copyStep.onclick = () => insertStep('copy');
+pauseStep.onclick = () => insertStep('pause');
+splitButton.onclick = () => insertStep('split');
 function arrangeCycle(reverse) {
   if (steps.length < 2 || (!reverse && !selected) || !form.reportValidity()) return;
   const {draft,cycles} = readDraft();
@@ -331,12 +333,14 @@ mergeButton.onclick = () => {
   copyState.textContent = '已合并为 ' + merged.durationMs + ' 毫秒';
   undoButton.focus({preventScroll:true});
 };
-function insertStep(split, first) {
+function insertStep(mode, first) {
+  const split = mode === 'split';
   if (steps.length >= 64 || !form.reportValidity()) return;
   const {draft,cycles} = readDraft();
   const index = selected + 1;
   try {
     if (split) draft.splice(selected,1,...splitStep(draft[selected], first));
+    else if (mode === 'pause') draft.splice(index,0,{value:0,durationMs:preferences.defaultDurationMs});
     else draft.splice(index,0,{...draft[selected]});
     validatedPeriod(draft, cycles);
   }
@@ -353,7 +357,9 @@ function insertStep(split, first) {
   refresh(true);
   selectStep(index);
   status.textContent = '';
-  copyState.textContent = split ? '已拆成 ' + draft[index-1].durationMs + ' 和 ' + draft[index].durationMs + ' 毫秒' : '已插入第 ' + (index+1) + ' 步，可撤销';
+  if (split) copyState.textContent = '已拆成 ' + draft[index-1].durationMs + ' 和 ' + draft[index].durationMs + ' 毫秒';
+  else if (mode === 'pause') copyState.textContent = '已插入 ' + draft[index].durationMs + ' 毫秒停顿，可调整时长或撤销';
+  else copyState.textContent = '已插入第 ' + (index+1) + ' 步，可撤销';
   if (copyStep.disabled) undoButton.focus({preventScroll:true});
 }
 addStep.addEventListener('click', () => {
@@ -788,9 +794,12 @@ window.addEventListener('keydown', event => {
   }
   if (event.isComposing || event.repeat || !(event.ctrlKey || event.metaKey) || event.altKey) return;
   const key = event.key.toLowerCase();
-  if (key === 'z' && !event.target.closest?.('input,textarea,[contenteditable]')) {
+  // Range controls have no native text history. Keep text and number fields native.
+  const slider = event.target === intensity || event.target === duration;
+  const redo = key === 'y' && event.ctrlKey && !event.shiftKey;
+  if ((key === 'z' || redo) && (slider || !event.target.closest?.('input,textarea,[contenteditable]'))) {
     event.preventDefault();
-    (event.shiftKey ? redoButton : undoButton).click();
+    (event.shiftKey || redo ? redoButton : undoButton).click();
   } else if (key === 'enter' && !event.shiftKey) { event.preventDefault(); if (play.disabled) preview(); else play.click(); }
   else if (key === 'o' && !event.shiftKey) { event.preventDefault(); openButton.click(); }
   else if (key === 's') { event.preventDefault(); (event.shiftKey ? exportButton : libraryButton).click(); }

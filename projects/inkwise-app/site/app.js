@@ -385,6 +385,8 @@ let allChanges=[], differences=[], position=0;
 const changeKind=$('change-kind');
 const kindOf = change => !change.from ? 'add' : !change.to ? 'remove' : 'rewrite';
 const changeSearch=$('change-search');
+const exportChanges=$('export-changes');
+const changeNames={add:'新增',remove:'删除',rewrite:'改写'};
 // Object identity keeps repeated sentences distinct. Nothing is saved with the grade.
 const seenChanges=new Set();
 let unreadCount=0;
@@ -453,6 +455,7 @@ function clearChanges(message=''){
   $('jump-control').hidden=true;
   $('jump-change').value='';
   differences=[];
+  exportChanges.hidden=true;
   position=0;
   $('revision-result').textContent=message;
   for(const id of ['revision-back','revision-forward','passages','find-sentence','find-revision'])$(id).hidden=true;
@@ -469,7 +472,12 @@ $('compare-revision').onclick=()=>{
   if(!secondDraft.value)secondDraft.focus();
 };
 $('close-revision').onclick=()=>revision.close();
-$('clear-revision').onclick=()=>{resetRevision();secondDraft.focus();};
+$('clear-revision').onclick=()=>{
+  const question=seenChanges.size?'清空修改稿和本次已看标记？清空后无法恢复。':'清空修改稿？清空后无法恢复。';
+  if(secondDraft.value&&!window.confirm(question))return;
+  resetRevision();
+  secondDraft.focus();
+};
 secondDraft.oninput=()=>clearChanges();
 function showChange(index){
   const change=differences[index];
@@ -522,7 +530,7 @@ function compareDrafts(){
     const kind=option.value;
     if(kind==='all')continue;
     option.disabled=!counts[kind];
-    option.textContent=({add:'新增',remove:'删除',rewrite:'改写'})[kind]+' · '+counts[kind];
+    option.textContent=changeNames[kind]+' · '+counts[kind];
   }
   filterChanges();
 }
@@ -535,6 +543,8 @@ function filterChanges(preferred){
     (changeKind.value==='all'||kindOf(item)===changeKind.value) &&
     (!query||item.from.toLowerCase().includes(query)||item.to.toLowerCase().includes(query)));
   if(unreadOnly)differences=differences.filter(item=>!seenChanges.has(item));
+  exportChanges.hidden=!differences.length;
+  exportChanges.textContent='下载当前清单（'+differences.length+' 处）';
   unreadCount=differences.length;
   for(const item of differences)if(seenChanges.has(item))unreadCount--;
   if(!differences.length)emptyReading();
@@ -559,6 +569,16 @@ function filterChanges(preferred){
   }
   showChange(Number.isInteger(preferred) && preferred<differences.length ? preferred : Math.max(0,differences.indexOf(current)));
 }
+exportChanges.onclick=()=>{
+  if(!differences.length)return;
+  const lines=['两稿改动清单 · 已选 '+differences.length+' / '+allChanges.length+' 处'];
+  differences.forEach((item,i)=>{
+    lines.push('',(i+1)+'. '+changeNames[kindOf(item)]+' · '+(seenChanges.has(item)?'已看':'未看'));
+    if(item.from)lines.push('原文　'+item.from);
+    if(item.to)lines.push('修改稿　'+item.to);
+  });
+  downloadFile(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),'inkwise-changes.txt');
+};
 $('run-comparison').onclick=compareDrafts;
 $('go-change').onclick=()=>{
   const field=$('jump-change'), n=field.valueAsNumber;
@@ -693,7 +713,17 @@ $('sample').addEventListener('change',()=>{
   loadSample();
 });$('essay').addEventListener('input',()=>{$('text-confirmed').checked=false;invalidate();updateCount({editing:true});});$('essay-title').addEventListener('input',invalidate);$('policy').addEventListener('change',()=>{$('rubric-label').textContent='请确认评分标准';invalidate();});$('text-confirmed').addEventListener('change',()=>{if(!$('text-confirmed').checked)invalidate();});$('grade').addEventListener('click',()=>makeReport());
 $('reset').addEventListener('click',()=>{if((draftChanged||imageUrl||candidates.length||secondDraft.value)&&!window.confirm('清空修改稿并重置当前编辑和待审核案例？已保存的报告会保留。'))return;current='zh';$('sample').value='zh';candidates=[];loadSample();renderKnowledge();toast('已重置。已保存的报告还在。');});
-document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{const view=button.dataset.view;document.querySelectorAll('.view').forEach(node=>node.hidden=node.id!==`${view}-view`);document.querySelectorAll('[data-view]').forEach(node=>{node.classList.toggle('active',node===button);if(node===button)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');});}));
+const viewButtons=document.querySelectorAll('[data-view]');
+viewButtons.forEach(button=>button.addEventListener('click',()=>{
+  const view=$(button.getAttribute('aria-controls'));
+  document.querySelectorAll('.view').forEach(node=>node.hidden=node!==view);
+  viewButtons.forEach(node=>{
+    node.classList.toggle('active',node===button);
+    if(node===button)node.setAttribute('aria-current','page');
+    else node.removeAttribute('aria-current');
+  });
+  view.querySelector('h1').focus();
+}));
 document.addEventListener('keydown',e=>{if(reader.open||revision.open||preview.open||e.isComposing||e.repeat||!(e.metaKey||e.ctrlKey)||e.key!=='Enter'||$('work-view').hidden)return;
   e.preventDefault();
   if(report&&$('report').contains(e.target)){approveReport();return;}

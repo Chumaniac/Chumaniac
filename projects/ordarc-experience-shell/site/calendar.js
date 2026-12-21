@@ -1,6 +1,7 @@
 const civil=document.getElementById('civil');
   const copy=document.getElementById('copy-date');
   const hint=document.getElementById('hint');
+  const manualCopy=document.getElementById('copy-fallback');
   const instruction=hint.textContent;
   const lunar=document.getElementById('lunar');
   const year=document.getElementById('year');
@@ -118,6 +119,22 @@ const civil=document.getElementById('civil');
     updateCalendar();
     days.querySelector('[aria-pressed=true]')?.focus();
   };
+  // iCalendar folds content lines at 75 UTF-8 bytes, counting the continuation space.
+  function calendarSummary(title){
+    const escaped=title.replace(/[\x00-\x1f\x7f]/g,' ').replace(/[\\,;]/g,'\\$&');
+    const encoder=new TextEncoder();
+    let result='SUMMARY:', bytes=result.length;
+    for(const char of escaped){
+      const size=encoder.encode(char).length;
+      if(bytes+size>75){
+        result+='\r\n ';
+        bytes=1;
+      }
+      result+=char;
+      bytes+=size;
+    }
+    return result;
+  }
   const saveCalendar=document.getElementById('save-calendar');
   saveCalendar.onclick=()=>{
     if(!validDay(civil.value))return;
@@ -127,10 +144,13 @@ const civil=document.getElementById('civil');
     const compact=date=>date.replaceAll('-','');
     const next=new Date(Date.parse(last)+86400000).toISOString().slice(0,10);
     const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+    const title=document.getElementById('event-title').value.trim();
+    const id=title ? Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+      : compact(first)+'-'+compact(last);
     const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ordarc//Calendar//ZH',
-      'BEGIN:VEVENT','UID:ordarc-'+compact(first)+'-'+compact(last)+'@chumanic.com',
+      'BEGIN:VEVENT','UID:ordarc-'+id+'@chumanic.com',
       'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(first),'DTEND;VALUE=DATE:'+compact(next),
-      'SUMMARY:Ordarc '+first+(range?' 至 '+last:''),'END:VEVENT','END:VCALENDAR',''];
+      calendarSummary(title||'Ordarc '+first+(range?' 至 '+last:'')),'END:VEVENT','END:VCALENDAR',''];
     const file=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'});
     const link=document.createElement('a');
     link.href=URL.createObjectURL(file);
@@ -237,6 +257,8 @@ const civil=document.getElementById('civil');
     if (!paging) desiredDay = undefined;
     if (startDay) saveRange();
     version++;
+    manualCopy.hidden=true;
+    manualCopy.value='';
     showMonth();
     if(copy.lastChild?.nodeType===Node.TEXT_NODE)copy.lastChild.textContent='复制日期';
     const date=civil.value;
@@ -257,6 +279,8 @@ const civil=document.getElementById('civil');
   copy.onclick=async()=>{
     if(copy.getAttribute('aria-busy')==='true')return;
     const request=version;
+    manualCopy.hidden=true;
+    manualCopy.value='';
     copy.setAttribute('aria-busy','true');
     copy.setAttribute('aria-disabled','true');
     copy.lastChild.textContent='正在复制…';
@@ -266,7 +290,13 @@ const civil=document.getElementById('civil');
     catch{
       if(request===version){
         copy.lastChild.textContent='重新复制';
-        hint.textContent='请选中并复制以下日期。'+text;
+        hint.textContent='浏览器无法自动复制。请按 Ctrl/⌘ + C 或长按下方文字复制。';
+        manualCopy.value=text;
+        manualCopy.hidden=false;
+        if(document.activeElement===copy||document.activeElement===document.body){
+          manualCopy.focus();
+          manualCopy.select();
+        }
       }
     }finally{
       copy.removeAttribute('aria-busy');
@@ -369,9 +399,13 @@ new ResizeObserver(paintLandscape).observe(artwork);
   const transferKey = 'ordarc.transfer-checks.v1';
   const checks = Array.from(document.querySelectorAll('.checklist input[type=checkbox]'));
   const resetChecks = document.getElementById('transfer-reset');
+  const undoChecks = document.getElementById('transfer-undo');
+  let clearedChecks = null;
   function showChecks(temporary = false) {
     const count = checks.filter(item => item.checked).length;
     resetChecks.disabled = count === 0;
+    resetChecks.hidden = clearedChecks !== null;
+    undoChecks.hidden = clearedChecks === null;
     document.getElementById('transfer-count').textContent =
       '已完成 ' + count + ' / ' + checks.length + (temporary ? ' · 仅本次有效' : ' · 仅本机');
   }
@@ -388,9 +422,20 @@ new ResizeObserver(paintLandscape).observe(artwork);
     if (/^[01]{3}$/.test(saved)) checks.forEach((item, i) => { item.checked = saved[i] === '1'; });
     showChecks();
   } catch { showChecks(true); }
-  checks.forEach(item => item.addEventListener('change', saveChecks));
+  checks.forEach(item => item.addEventListener('change', () => {
+    clearedChecks = null;
+    saveChecks();
+  }));
   resetChecks.onclick = () => {
+    clearedChecks = checks.map(item => item.checked);
     checks.forEach(item => { item.checked = false; });
     saveChecks();
-    checks[0].focus();
+    undoChecks.focus();
+  };
+  undoChecks.onclick = () => {
+    if (!clearedChecks) return;
+    checks.forEach((item,i) => { item.checked = clearedChecks[i]; });
+    clearedChecks = null;
+    saveChecks();
+    resetChecks.focus();
   };
