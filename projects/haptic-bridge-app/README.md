@@ -30,8 +30,8 @@
 
 | 版本 | 用途 | 下载 |
 | --- | --- | --- |
-| 工作台 | 保存多组节奏，用虚拟设备演练播放和暂停 | [Windows x64](https://github.com/Chumaniac/haptic-bridge-app/releases/latest/download/HapticBridge-workbench-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/haptic-bridge-app/releases/latest/download/HapticBridge-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/haptic-bridge-app/releases/latest/download/HapticBridge-workbench-linux-x64.tar.gz) |
-| 轻量版 | 编辑波形、保存节奏文件、导出 Android 参数 | [Windows x64](https://github.com/Chumaniac/haptic-bridge-app/releases/latest/download/HapticBridge-offline-windows-x64.zip) · [Linux x64](https://github.com/Chumaniac/haptic-bridge-app/releases/latest/download/HapticBridge-offline-linux-x64.tar.gz) |
+| 工作台 | 保存多组节奏，用虚拟设备演练播放和暂停 | [Windows x64](https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-workbench-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-workbench-linux-x64.tar.gz) |
+| 轻量版 | 编辑波形、保存节奏文件、导出 Android 参数 | [Windows x64](https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-offline-windows-x64.zip) · [Linux x64](https://github.com/Chumaniac/Chumaniac/releases/download/hapticbridge-desktop-2026.12.21/HapticBridge-offline-linux-x64.tar.gz) |
 
 工作台解压后，Windows 双击 `Start.cmd`，Linux 运行 `./start.sh`。使用时保留终端窗口，按 Ctrl+C 退出。 轻量版解压后运行 `HapticBridge.exe` 或 `./HapticBridge`。
 
@@ -62,7 +62,7 @@
 
 ## 安装 Mac 版
 
-1. 在[发行页](https://github.com/Chumaniac/haptic-bridge-app/releases/latest)下载 `HapticBridge-macos-arm64.zip`，解压后把「Haptic Bridge」放进「应用程序」。
+1. 在[发行页](https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.21)下载 `HapticBridge-macos-arm64.zip`，解压后把「Haptic Bridge」放进「应用程序」。
 2. 打开 Haptic Bridge，按[第一次使用](docs/first-session.md)保存并播放第一个模式。
 
 安装包自带运行环境，不需要另装 Node。它没有经过 Apple 公证，系统可能会拦截。可以用发行页的 `SHA256SUMS` 核对下载的文件，或者改为从源码运行。
@@ -140,3 +140,5 @@ Mac 版把模式库和偏好保存在 `~/Library/Application Support/HapticBridg
 ### 让节奏刚好配合一次提示
 
 在「每轮时长」填入毫秒数并按回车。例如每轮 1,500 毫秒、循环 3 次，总时长就是 4.5 秒。停顿也计入时长。每步保留在 100 毫秒至 30 秒范围内，整段最多 10 分钟。调整后可以撤销，修改草稿不会启动设备。
+
+[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.21) · [以前的版本和校验文件](https://github.com/Chumaniac/haptic-bridge-app/releases) · [全部公开项目](../README.md)

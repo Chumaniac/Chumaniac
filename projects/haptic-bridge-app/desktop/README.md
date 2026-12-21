@@ -1,6 +1,6 @@
 # Haptic Bridge Mac 程序
 
-普通使用请下载[发行页](https://github.com/Chumaniac/haptic-bridge-app/releases)的安装包，它自带运行环境，不需要源码或另装 Node。
+普通使用请下载[发行页](https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.21)的安装包，它自带运行环境，不需要源码或另装 Node。
 
 ## 程序做什么
 

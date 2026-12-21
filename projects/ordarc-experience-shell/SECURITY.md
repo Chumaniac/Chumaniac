@@ -6,4 +6,4 @@
 
 维护者会在私密报告内核实影响、沟通修复和披露安排。请优先用最新发布版或 main 确认问题，旧版本请注明具体版本号。
 
-普通故障和功能建议可[公开反馈](https://github.com/Chumaniac/Chumaniac/issues/new/choose)。
+普通故障和功能建议可[公开反馈](https://github.com/Chumaniac/Chumaniac/issues/new)。
