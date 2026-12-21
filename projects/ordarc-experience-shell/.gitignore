@@ -1,0 +1,7 @@
+node_modules
+dist/
+.task/
+
+desktop/build/
+
+__pycache__/

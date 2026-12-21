@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "product": "Ordarc experience shell",
+  "scope": "presentation-only",
+  "license": "MIT",
+  "sourceCommit": "02448de3a4c1ac26bfa767223b6093850d5eca10",
+  "includesWorkingTreeChanges": false,
+  "manifestSelfExcluded": true,
+  "sourceTreeSha256": "2288b5c06c2a51cee8fe06aeb916e263a2372ded5945f3b569188cd4733e449a",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 56,
+      "sha256": "8ed456647a57ca3f161a94430c50f16c881910ff97129b1c508a3c8dc3a74c25"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1076,
+      "sha256": "f096b4346cead6aad6f696d8d7bec2da56a63f9c86edad918c7ba17365120272"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7208,
+      "sha256": "d268d135b4f4ac4bf2e56b9d4343a3bd89f35aa977c1afbf7ab676a7660abfb7"
+    },
+    {
+      "path": "demo-summary.ts",
+      "bytes": 1749,
+      "sha256": "f3c74022f4c20bdbc6a3ef2d2ed76ef42c1ec5d8feffd583b16e99dfd35ab7a9"
+    },
+    {
+      "path": "demo.css",
+      "bytes": 24334,
+      "sha256": "6dc5c9cd51f7dd711e7c5ec5cdbb4677430a655dc8134af8fd4e81fc5f9523b6"
+    },
+    {
+      "path": "demo.tsx",
+      "bytes": 34270,
+      "sha256": "cf18f1c4fef493e16c33fb1849f7984634cb150a90545fc651b178dd7440a820"
+    },
+    {
+      "path": "desktop/BackendRuntime.swift",
+      "bytes": 7214,
+      "sha256": "0a9427013d3b18e5036a68b2f4ad1936b92d9797234008f7b9ce2cb74e45617b"
+    },
+    {
+      "path": "desktop/LocalWebServer.swift",
+      "bytes": 8080,
+      "sha256": "aa48589ebca7370fa37815f017196a4434dd55d47a80d25cc300cf60288a2470"
+    },
+    {
+      "path": "desktop/README.md",
+      "bytes": 1858,
+      "sha256": "6501188892a1a771b0dd935b2b654cc2c313bdda60278526ae1fd69fc9cd9cf2"
+    },
+    {
+      "path": "desktop/app.json",
+      "bytes": 172,
+      "sha256": "087aedaaa6c1951fef89e5e3233dfc558b2e6e97c85950753486f75c92232e43"
+    },
+    {
+      "path": "desktop/build_app.py",
+      "bytes": 5261,
+      "sha256": "a8dbb931ce898e059d48cc5ba4e462556e173519dc6075d6e67d5aac06f64429"
+    },
+    {
+      "path": "desktop/main.swift",
+      "bytes": 18033,
+      "sha256": "6ab32e7ea47637180c836f3f47431460966d807d0f5c06f2a4c8ad030c3e33e1"
+    },
+    {
+      "path": "desktop/tests/BackendTests.swift",
+      "bytes": 5229,
+      "sha256": "bb7a574d7c46460d4aa6ddaf346169cff63a131f53d20c67c8583999298dce27"
+    },
+    {
+      "path": "desktop/tests/ServerTests.swift",
+      "bytes": 3902,
+      "sha256": "7442782984b31d1473a5f63821d51607fb2e9e81d2f0032fb65f9ee7f9751c55"
+    },
+    {
+      "path": "desktop/tests/backend_fixture.py",
+      "bytes": 2381,
+      "sha256": "bc4fce6b3b4b3a5c147f7af915fa6a7ae08f794d94d4871fa4010d1cbe51a8cd"
+    },
+    {
+      "path": "desktop/tests/test_fixture_paths.py",
+      "bytes": 2945,
+      "sha256": "f0da7defda9984aeb7863a3db6a05d76a05fd98969061011e3e4256e72aad9c3"
+    },
+    {
+      "path": "docs/components.md",
+      "bytes": 4405,
+      "sha256": "ce474e21984f4765273873d40b5f35ac84838910aa4baa648e7145fc4a298864"
+    },
+    {
+      "path": "docs/preview/calendar.png",
+      "bytes": 75266,
+      "sha256": "7c3bd170c1bfca594ab2189ceacf3cac97878d6f4b83bc9b0b71e4c0bc745bb8"
+    },
+    {
+      "path": "docs/preview/online.png",
+      "bytes": 349051,
+      "sha256": "154198d33df2d44db801e9c988ac761ed46155a7396ef465874ef31b16e641cf"
+    },
+    {
+      "path": "examples/consumer.html",
+      "bytes": 191,
+      "sha256": "871c46094773f2a2377b8d43bdab918ac10b3fc2b856f30fbda324329041ec8e"
+    },
+    {
+      "path": "examples/consumer.tsx",
+      "bytes": 1374,
+      "sha256": "5f46585570998a79993fb85b3a8bf9ec6a2b0383ea3c230387846b620f6eb3b5"
+    },
+    {
+      "path": "guide/astro.webp",
+      "bytes": 16982,
+      "sha256": "29a4b8ca4f6a8fccdbccfdbb0c543498e1ac161ec1e84f7437592cd7d6e6ca9f"
+    },
+    {
+      "path": "guide/bazi.webp",
+      "bytes": 17948,
+      "sha256": "72ed9fc51b384a857eacede6606be248948e5a4aa74d24e89a7267a5c2a7c5d7"
+    },
+    {
+      "path": "guide/calendar.js",
+      "bytes": 18855,
+      "sha256": "e24a958062e1ce3eb5c86c2a4d55948292a005d79e77b576f5b9acf68d12b49a"
+    },
+    {
+      "path": "guide/compass.webp",
+      "bytes": 77430,
+      "sha256": "01149db6807fa3ab1fbf0678cd9d7e8cb5643d1db4937e03f42f59848525c364"
+    },
+    {
+      "path": "guide/index.html",
+      "bytes": 16244,
+      "sha256": "00e99a899d91bfe67b928321bd93fed91f2e6afaff38c51f52650551a1855175"
+    },
+    {
+      "path": "guide/ordarc.svg",
+      "bytes": 424,
+      "sha256": "9b9f9dc758e37be98bf403be4f790b94033143feb8a36611b3f6c279bc574204"
+    },
+    {
+      "path": "guide/question.webp",
+      "bytes": 19894,
+      "sha256": "2b0edd62a015f34481741bb65a54dab41c172b8b7b4f22fb53b48266b0927f61"
+    },
+    {
+      "path": "guide/workbench.css",
+      "bytes": 14920,
+      "sha256": "6f38ad687ea638e2b900584fd24adc776f90040ac3a333015f5bdee3f39850a4"
+    },
+    {
+      "path": "guide/workbench.js",
+      "bytes": 2340,
+      "sha256": "9586a4de590c407dca17562cbf51401d07c523efc140b663e1af15f379dbb829"
+    },
+    {
+      "path": "guide/ziwei.webp",
+      "bytes": 22722,
+      "sha256": "180db6732ad3d66b06d91da0b97e409871d1021dc29a1ac0cd1b0c81968fabcb"
+    },
+    {
+      "path": "index.html",
+      "bytes": 667,
+      "sha256": "5c1b988d5dceeb350e630f6310c5ccc49b3bdb8f76a33c166e7166c584b60a4b"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 40805,
+      "sha256": "9c40c1f6b0d4073eea349e07f9ea7e7c1c71636aef6bba01c8ce27962648696b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1356,
+      "sha256": "7b1c232d5f94fe1da6bad14a61e5fa3fe6a2a83a22b8dc5d157a1c7b8a27c89c"
+    },
+    {
+      "path": "scripts/provenance.mjs",
+      "bytes": 4740,
+      "sha256": "0465dc9cf91893420abfd18b07a2afbeab72983d6a048da6618f2ce9eacf9f1d"
+    },
+    {
+      "path": "scripts/test-summary.mjs",
+      "bytes": 7700,
+      "sha256": "b8d30f864233b95c6f857be8d1f07d4579ccaa84bd91415bb55917e887ac16d5"
+    },
+    {
+      "path": "scripts/test-theme.mjs",
+      "bytes": 1826,
+      "sha256": "c44e534db8d7646f607d07b6592b6b4f9d899c0605c98de47e88fe3434e4c1f8"
+    },
+    {
+      "path": "scripts/verify-consumer.mjs",
+      "bytes": 3981,
+      "sha256": "26a651f5786c61255afabfdfde6a7581ef2a2eed8f9e97aa8c57e5b30f2e9d2c"
+    },
+    {
+      "path": "src/index.tsx",
+      "bytes": 6114,
+      "sha256": "e33c15ee5d8d1451e87c1caba3720529bd76477218b2f75a1391ac8e29e0e30c"
+    },
+    {
+      "path": "src/ordarc.svg",
+      "bytes": 424,
+      "sha256": "9b9f9dc758e37be98bf403be4f790b94033143feb8a36611b3f6c279bc574204"
+    },
+    {
+      "path": "src/styles.css",
+      "bytes": 3479,
+      "sha256": "e5ca9460f14bf1ca932227bf43d7e57aa315f9567ea8ed80478438b0dbc58ec2"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 245,
+      "sha256": "f6eec5768875188dc055663a44a60f0a4a141b6022f4d36708e7cbc62010e277"
+    },
+    {
+      "path": "vite.config.ts",
+      "bytes": 815,
+      "sha256": "2359cf48a104d1c7510f53b0ff61e941a3240e4d2ef3950699a3d85fa87f3a91"
+    }
+  ]
+}

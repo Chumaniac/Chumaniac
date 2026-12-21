@@ -6,9 +6,14 @@
 
 ## 从源码构建
 
-在干净环境中准备 Git、Python 3.12 以上、Go 1.27.5 和 Node.js 24.17.0，在仓库根目录运行 `python portable/build.py`。脚本逐一拉取 versions.json 中指定的公开提交，编译、解压并启动测试。输出在 packages 目录，附 SHA-256 校验文件。
+在干净环境中准备 Git、Python 3.12 以上、Go 1.27.5 和 Node.js 24.17.0，在仓库根目录运行 `python portable/build.py`。四个集中维护的应用从当前提交的 projects 子目录提取打包文件。拾页和 SkillSync 仍使用 versions.json 指定的独立公开提交。脚本编译、解压并启动测试。输出在 packages 目录，附 SHA-256 校验文件。
 
-发布前核对来源版本和测试记录。工作流仅生成构建产物，无发布权限。
+## 在 Chumaniac 分项目发布
+
+1. 选择 [Desktop interaction checks](https://github.com/Chumaniac/Chumaniac/actions/workflows/desktop.yml)，从 main 运行对应产品的 candidate。Windows 和 Linux 会解压启动应用，使用 Chrome 检查功能和退出行为。此步骤只有读取权限。
+2. 在 Apple 芯片 Mac 上使用干净的同一提交，准备 GitHub CLI、Xcode 命令行工具、Python 3.12 和 Node.js 24.17.0。墨评和澜知海洋分别按该项目 docs/build.md 准备独立、可重定位的 Python 运行时。
+3. 在仓库根运行 `python3 portable/release.py 项目目录名 YYYY.MM.DD 运行编号 --draft`。墨评和澜知海洋还需传入 `--python-runtime 运行时目录`。项目目录名取自 `projects/`，例如 `ordarc-experience-shell`。脚本核对工作流、提交和每个文件的测试记录，打包并在隔离模式启动 Mac 版，生成 SHA256SUMS，最后上传并核对草稿。省略 `--draft` 仅生成本地包。
+4. 逐个核对草稿文件及来源提交，人工发布对应标签。发布后从公开地址重新下载并核对 SHA256SUMS，更新 `portable/desktop/baseline.json`、项目说明和主页的固定版本链接。使用 published 重新检查正式下载的 Windows 与 Linux 包。保留现有发行标签，禁止覆盖旧包。
 
 ## Haptic Bridge 与 SkillSync 工作台
 

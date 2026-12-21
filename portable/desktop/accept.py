@@ -16,6 +16,8 @@ ROOT = HERE.parents[1]
 OUT = ROOT / 'packages'
 REPO = os.environ['PORTABLE_REPO']
 APP, COMMIT, _, PORT, _ = json.loads((HERE.parent / 'versions.json').read_text())[REPO]
+if COMMIT == 'workspace':
+    COMMIT = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
 BASELINE = json.loads((HERE / 'baseline.json').read_text())[REPO]
 WINDOWS = os.name == 'nt'
 ENDING = '-windows-x64.zip' if WINDOWS else '-linux-x64.tar.gz'
@@ -25,7 +27,7 @@ def download():
     OUT.mkdir(exist_ok=True)
     for filename, sha in BASELINE['files'].items():
         if filename.endswith(ENDING):
-            url = f"https://github.com/Chumaniac/{REPO}/releases/download/{BASELINE['tag']}/{filename}"
+            url = f"https://github.com/Chumaniac/{BASELINE.get('repository', REPO)}/releases/download/{BASELINE['tag']}/{filename}"
             with urllib.request.urlopen(url, timeout=90) as response:
                 data = response.read()
             if hashlib.sha256(data).hexdigest() != sha:

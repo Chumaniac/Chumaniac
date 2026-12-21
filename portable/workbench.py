@@ -7,7 +7,7 @@ import subprocess
 import tarfile
 import tempfile
 import zipfile
-from build import ARCH, OS, OUT, ROOT, SPECS, WINDOWS, fetch, run
+from build import ARCH, OS, OUT, ROOT, SPECS, WINDOWS, fetch, revision, run, source_url
 
 NODE = Path(shutil.which("node")).resolve()
 NPM = shutil.which("npm.cmd" if WINDOWS else "npm")
@@ -16,7 +16,7 @@ assert subprocess.check_output([NODE,"--version"],text=True).strip()=="v24.17.0"
 
 
 def assemble(tmp,repo):
-    name, sha = SPECS[repo][:2]
+    name, sha = SPECS[repo][0], revision(repo)
     src = fetch(tmp,repo,sha)
     studio = repo=="haptic-bridge-app"
     if not studio:
@@ -49,7 +49,7 @@ def assemble(tmp,repo):
 {usage}
 解压到一个新目录，运行 {launch}。保留终端窗口，按 Ctrl+C 退出。
 没有自动打开时，请复制终端中的本机地址到浏览器。
-来源 https://github.com/Chumaniac/{repo}/tree/{sha}
+来源 {source_url(repo,sha)}
 """,encoding="utf-8-sig")
     archive=Path(shutil.make_archive(str(OUT/f"{name}-workbench-{OS}-{ARCH}"),"zip" if WINDOWS else "gztar",root_dir=tmp,base_dir=name))
     unpack=tmp/"test folder"

@@ -1,2 +1,5 @@
 packages/
+/public/
+/evidence/
+/portable/desktop/node_modules/
 **/__pycache__/

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="theme-color" content="#191b1e" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="编辑触觉模式，检查每一步的强度与持续时间。">
+  <title>Haptic Bridge · 本地工作台</title>
+  <link rel="stylesheet" href="/studio.css" />
+  <script type="module" src="/studio.js"></script>
+<!--
+Lucide static 1.93.0 | https://lucide.dev
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</head>
+<body>
+  <a class="skip" href="#main">跳至主要内容</a>
+  <header class="topbar">
+    <a class="brand" href="#main"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#362d29"/><g stroke="#eed8c6" fill="none" stroke-linecap="round" stroke-width="3"><path d="M6 22h5l3-11 5 19 4-22 4 15h7"/></g></svg><span>Haptic Bridge<small>仅虚拟设备</small></span></a>
+    <nav aria-label="页面导航"><a href="#editor"><svg aria-hidden="true" focusable="false" class="lucide lucide-audio-lines" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></svg>模式编辑</a><a href="#play-heading"><svg aria-hidden="true" focusable="false" class="lucide lucide-circle-play" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /><circle cx="12" cy="12" r="10" /></svg>模式播放</a><a href="#device-heading"><svg aria-hidden="true" focusable="false" class="lucide lucide-sliders-horizontal" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></svg>虚拟设备</a><a href="#catalog"><svg aria-hidden="true" focusable="false" class="lucide lucide-library" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></svg>品牌资料</a><a href="#settings"><svg aria-hidden="true" focusable="false" class="lucide lucide-settings-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 17H5" /><path d="M19 7h-9" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg>偏好设置</a><a href="#history-heading"><svg aria-hidden="true" focusable="false" class="lucide lucide-history" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>操作记录</a></nav>
+    <div class="header-actions"><button id="open-studio-guide" type="button">使用引导</button><span class="badge">仅虚拟设备</span><button id="stop-all" class="danger" disabled>急停全部</button></div>
+  </header>
+  <main id="main">
+    <div class="intro"><div><h1>节奏工作台</h1><p class="muted">先编辑强度与停顿，保存后再用虚拟设备播放。</p></div></div>
+    <details id="studio-guide" class="studio-guide"><summary>首次使用，怎样播放一段节奏？</summary><ol><li><strong>准备一个已保存模式</strong><p>在编辑器填写名称、强度、时长与周期，检查预览后保存。当前草稿与播放列表分开，播放的是所选已保存模式。</p><a href="#editor">去编辑和保存模式</a></li><li><strong>让这个窗口获得控制</strong><p>点击“获取本地控制权”，再到设备卡片连接虚拟设备并“启用控制”。控制权只属于一个窗口，不随模式文件导入。</p><a href="#control-heading">查看控制会话</a> · <a href="#device-heading">查看虚拟设备</a></li><li><strong>选择通道并播放</strong><p>选已存模式与虚拟通道，按就绪提示开始。可暂停、取消或急停；停止后要重新启用，返回页面不会自动恢复输出。</p><a href="#play-heading">去播放与停止区域</a></li></ol></details>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <div id="error" class="error" role="alert" hidden></div>
+    <section id="control-heading" tabindex="-1" class="control-bar" aria-label="控制会话">
+      <div><strong id="control-status" role="status">正在连接本地服务…</strong><span id="lease" class="muted"></span></div>
+      <div class="actions"><button id="reconnect" hidden>重新连接本地服务</button><button id="claim" class="primary" disabled>获取本地控制权</button><button id="release" disabled>释放控制权</button></div>
+    </section>
+
+    <div class="work-grid">
+      <section id="editor" tabindex="-1" class="panel studio-editor" aria-labelledby="editor-heading">
+        <div class="section-heading"><div><h2 id="editor-heading">模式编辑器</h2></div><span id="draft-state" role="status" class="badge">新模式</span></div><p class="hint">保存后可找回上一个版本。<a href="https://github.com/Chumaniac/haptic-bridge-app/blob/main/docs/studio-recovery.md" target="_blank" rel="noopener noreferrer">备份与恢复说明</a></p>
+        <div class="library-picker"><label for="patterns">已保存模式</label><select id="patterns"></select><button id="load-pattern">载入模式</button><button id="new-pattern">新建</button><button id="refresh-library">刷新资料</button></div>
+        <div class="studio-presets" role="group" aria-label="用预设开始编辑">
+          <span>从预设开始</span>
+          <button id="preset-wave" type="button"><svg aria-hidden="true" focusable="false" class="lucide lucide-waves" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" /></svg>轻微起伏</button>
+          <button id="preset-double" type="button"><svg aria-hidden="true" focusable="false" class="lucide lucide-audio-lines" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></svg>双击提醒</button>
+          <button id="preset-pulse" type="button"><svg aria-hidden="true" focusable="false" class="lucide lucide-activity" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg>规律间歇</button>
+        </div>
+        <form id="pattern-form">
+
+          <div class="section-heading compact"><h3>强度预览</h3><span id="total-duration" class="muted"></span></div>
+          <div class="timeline-stage"><span class="timeline-scale" aria-hidden="true"><i>100%</i><i>50%</i><i>0%</i></span><div id="timeline" class="timeline" role="group" aria-label="点击节奏段编辑对应强度"></div></div><div class="step-inspector" role="group" aria-label="调整当前步骤">
+            <div class="step-pager">
+              <button type="button" id="earlier-step" aria-label="上一步">‹</button>
+              <strong id="editing-step"></strong>
+              <button type="button" id="later-step" aria-label="下一步">›</button>
+            </div>
+            <label>强度 <span id="strength-readout"></span><input id="edit-strength" type="range" min="0" max="100" step="1"></label>
+            <label>时长 <span id="length-readout"></span><input id="edit-length" type="range" min="0.1" max="30" step="0.001"></label>
+            <div class="step-copy-tools"><select id="move-step" aria-label="移动当前步骤到指定位置" title="也可在步骤数值框按 Alt 加上下方向键"><option value="">移动到…</option></select><button type="button" id="split-step" title="分成两步，总时长不变。也可在数值框按 Alt + Enter" aria-keyshortcuts="Alt+Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3"/></svg>拆成两步</button><button type="button" id="precise-split" aria-haspopup="dialog">指定毫秒数</button><button type="button" id="copy-step" title="在当前步骤后插入副本，编辑步骤时也可按 Shift + Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg>复制这步</button><button type="button" id="merge-step" title="合并相邻且强度相同的两步，总时长不变" disabled>与上一步合并</button><button type="button" id="rotate-steps" title="选中这步作为每轮开头，原来在它前面的步骤接到末尾">从这步开始</button><button type="button" id="reverse-steps" title="倒转整轮的步骤顺序，保留每步的时长和强度">倒转顺序</button><button type="button" hidden id="undo-copy">撤销复制</button><span role="status" id="copy-state"></span></div>
+          </div>
+          <div class="timeline-caption"><span>宽度代表时长</span><span>高度代表强度</span></div>
+          <p class="hint">强度为 0 表示停顿。每步 0.1–30 秒，最多 64 步，合计不超过 10 分钟。</p>
+          <div class="form-grid"><label>模式名称<input id="pattern-name" required maxlength="48" autocomplete="off" value="新模式" /></label><label>循环次数<input id="pattern-cycles" type="number" min="1" max="10" step="1" required value="1" /></label></div>
+          <div class="tempo-tools" role="group" aria-label="调整所有步骤和停顿的时长">
+            <span>整段时长</span><button type="button" id="shorten">缩短 20%</button><button type="button" id="lengthen">延长 20%</button><button type="button" id="restore-time" disabled>撤销调时</button>
+          </div>
+          <div class="fit-cycle">
+  <label for="cycle-ms">每轮时长（毫秒）</label>
+  <input id="cycle-ms" type="text" inputmode="numeric" maxlength="6" placeholder="例如 1500" autocomplete="off" aria-describedby="cycle-help">
+  <button type="button" id="fit-cycle">调整到此时长</button>
+  <small id="cycle-help">按比例调整每一步，含停顿。强度和轮数不变。</small>
+</div>
+<div class="step-head" aria-hidden="true"><span>步骤</span><span>强度 %</span><span>时长 / 秒</span><span>排序与删除</span></div>
+          <div id="steps" class="steps"></div>
+          <div class="actions editor-actions"><button id="add-step" type="button">添加步骤</button><button id="save-pattern" class="primary" type="submit" disabled>保存模式</button><button id="export-android" type="button">导出 Android 波形参数</button><button id="export-apple" type="button">导出 Apple 触感文件</button><button id="duplicate-pattern" type="button">另存为新模式</button><button id="delete-pattern" type="button" class="text-danger" disabled>删除已存模式</button></div>
+        </form>
+      </section>
+      <aside class="side-stack">
+        <section class="panel studio-play-panel" aria-labelledby="play-heading">
+          <h2 id="play-heading" tabindex="-1">播放已保存模式</h2>
+          <p id="play-source" role="status">播放使用已保存的模式。</p><p class="hint">选择已启用的虚拟通道。播放期间手动强度会锁定。</p>
+          <label for="play-pattern">播放模式</label><select id="play-pattern"></select>
+          <label for="play-target">虚拟设备与通道</label><select id="play-target"><option value="virtual-one:0">单通道设备 · 通道 1</option><option value="virtual-duo:0">双通道设备 · 通道 1</option><option value="virtual-duo:1">双通道设备 · 通道 2</option></select>
+          <div class="play-status"><strong id="play-status">尚未播放</strong><span id="play-time" class="muted">等待开始</span><progress id="play-progress" max="100" value="0" aria-label="模式播放进度"></progress></div>
+          <p id="play-requirement" class="play-requirement" role="status" aria-live="polite"></p><div class="actions playback-actions"><button id="play" class="primary" disabled>开始播放</button><button id="pause" disabled>暂停</button><button id="cancel-play" disabled>取消播放</button></div>
+          <p class="hint">暂停会归零；完成、取消或急停后需要重新启用。页面隐藏后释放控制权，返回时不会自动播放。</p>
+        </section>
+        </aside>
+    </div>
+    <section class="device-rack" aria-labelledby="device-heading"><div class="section-heading"><div><p class="eyebrow">虚拟设备</p><h2 id="device-heading" tabindex="-1">选择虚拟设备</h2></div><span class="muted">连接 → 启用控制 → 调整强度</span></div><div id="devices" class="device-grid"></div></section><section class="panel" aria-labelledby="file-heading"><p class="eyebrow">本地模式库</p><h2 id="file-heading">模式库与文件</h2><p class="hint">保存到本机文件，重启后仍可载入。导入前会预览并确认替换内容。</p><div class="file-actions"><button id="export-library">导出模式库与设置</button><button id="import-library" disabled>选择文件导入</button><input id="import-file" type="file" accept="application/json,.json" hidden /></div><p id="library-summary" class="hint"></p></section>
+    <details id="catalog" class="catalog-disclosure"><summary>品牌与型号资料（可选）</summary><section class="panel catalog-panel" aria-labelledby="catalog-heading"><div class="section-heading"><div><p class="eyebrow">型号资料</p><h2 id="catalog-heading">查找品牌与型号资料</h2></div><span class="badge">公开资料 · 实机未验证</span></div><label for="catalog-search">品牌或型号名称</label><input id="catalog-search" type="search" maxlength="120" placeholder="例如 Lovense、Satisfyer、小怪兽" /><p id="catalog-summary" class="hint"></p><div id="catalog-results" class="catalog-grid"></div><button id="catalog-more" hidden>显示更多资料</button><p class="hint">软件名称只说明资料对应关系。本工作台没有真实设备连接入口；目录记录、别名与通用名称不代表已验证的兼容型号。</p></section></details>
+    <div class="work-grid bottom-grid">
+      <section id="settings" class="panel" aria-labelledby="settings-heading"><p class="eyebrow">偏好设置</p><h2 id="settings-heading">编辑默认值</h2><p class="hint">只影响新建步骤，不修改当前设备强度，也不恢复播放。</p><form id="preferences-form"><div class="form-grid"><label>新建步骤默认强度 %<input id="default-intensity" type="number" min="0" max="100" step="1" required /></label><label>新建步骤默认时长 / 秒<input id="default-duration" type="number" min="0.1" max="30" step="0.1" required /></label></div><div class="actions"><button id="save-preferences" class="primary" type="submit" disabled>保存偏好</button><button id="reset-preferences" type="button" disabled>恢复默认偏好</button></div></form><p class="hint">模式和设置保存在本地；连接状态、控制权限和历史记录不持久保存。</p></section>
+      <section class="panel" aria-labelledby="history-heading"><div class="section-heading"><div><p class="eyebrow">本次会话</p><h2 id="history-heading">本次操作记录</h2></div><button id="export-diagnostics">导出脱敏诊断</button></div><div class="history-filters"><label>设备<select id="history-device"><option value="">全部设备</option><option value="virtual-one">单通道设备</option><option value="virtual-duo">双通道设备</option></select></label><label>操作<select id="history-action"><option value="">全部操作</option><option value="play">开始播放</option><option value="complete">播放完成</option><option value="stop">停止</option><option value="output">调整强度</option><option value="library-save">保存模式</option></select></label><button id="export-history" type="button">导出筛选记录</button></div><p id="history-count" class="hint" role="status"></p><ol id="history" class="history" tabindex="0" aria-label="本次操作记录"></ol><p id="resource-summary" class="hint"></p><p class="hint">最多保留 120 条记录；诊断不包含会话凭据、自定义模式名称或文件内容。</p></section>
+    </div>
+  </main>
+  <footer><span>Haptic Bridge · 本地工作台</span><span>功能范围：虚拟设备、模式编辑、本地资料与配置</span></footer>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-detail"></p><div class="actions"><button id="confirm-no">取消</button><button id="confirm-yes" class="primary">确认</button></div></dialog>
+  <template id="device-template"><article class="panel device-card"><div class="section-heading"><div><h3 data-name></h3><p data-connection class="hint">未连接</p></div><span data-badge class="badge">虚拟设备</span></div><div data-channels></div><div class="actions"><button data-action="connect">连接虚拟设备</button><button data-action="arm" class="primary" disabled>启用控制</button><button data-action="stop" disabled>停止</button><button data-action="disconnect" disabled>断开</button></div></article></template>
+<dialog id="split-dialog" aria-labelledby="split-heading">
+  <form id="split-form">
+    <h2 id="split-heading">指定拆分位置</h2>
+    <label for="split-point">前一段时长（毫秒）</label>
+    <input id="split-point" type="number" inputmode="numeric" min="100" step="1" required aria-describedby="split-preview">
+    <meter id="split-meter" min="0" aria-label="前一段占比"></meter>
+    <p id="split-preview" role="status"></p>
+    <div><button type="button" id="cancel-split">取消</button><button type="submit" class="primary" id="apply-split">确认拆分</button></div>
+  </form>
+</dialog>
+</body>
+</html>
