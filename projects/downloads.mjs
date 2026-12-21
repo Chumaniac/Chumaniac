@@ -7,9 +7,29 @@ const gallery = readFileSync(new URL('index.html', import.meta.url), 'utf8');
 const downloads = [...readme.matchAll(/href="(https:\/\/github\.com\/Chumaniac\/[\w-]+\/releases\/download\/[\w.-]+\/[\w.-]+)"/g)]
   .map(match => match[1]);
 const files = {};
-for (const [, repo] of gallery.matchAll(/class="download" href="https:\/\/github\.com\/Chumaniac\/([\w-]+)\/releases\/latest"/g)) {
-  const prefix = 'https://github.com/Chumaniac/' + repo + '/releases/download/';
+const assigned = [];
+const baseline = JSON.parse(readFileSync(new URL('../portable/desktop/baseline.json', import.meta.url)));
+const specs = JSON.parse(readFileSync(new URL('../portable/versions.json', import.meta.url)));
+const targets = /class="download" href="https:\/\/github\.com\/Chumaniac\/([\w-]+)\/releases\/(latest|tag\/[\w.-]+)"(?: data-project="([\w-]+)")?/g;
+for (const [, repository, release, product] of gallery.matchAll(targets)) {
+  const repo = product || repository;
+  let prefix = 'https://github.com/Chumaniac/' + repository + '/releases/download/';
+  if (product) {
+    const record = baseline[repo];
+    assert.equal(repository, 'Chumaniac');
+    assert.equal(record.repository, repository);
+    assert.equal(release, 'tag/' + record.tag);
+    prefix += record.tag + '/';
+  } else {
+    assert.equal(release, 'latest');
+  }
   const links = downloads.filter(url => url.startsWith(prefix));
+  if (product) {
+    const expected = [...Object.keys(baseline[repo].files), specs[repo][0] + '-macos-arm64.zip'];
+    if (repo === 'ordarc-experience-shell') expected.push('Ordarc-web-guide.zip');
+    assert.deepEqual(links.map(l => l.split('/').at(-1)).sort(), expected.sort(), repo + ' packages differ');
+  }
+  assigned.push(...links);
   assert.ok(!Object.hasOwn(files, repo), repo + ' appears twice in the project chooser');
   assert.equal(new Set(links).size, links.length, repo + ' has duplicate downloads');
   assert.equal(new Set(links.map(url => url.split('/').at(-2))).size, 1, repo + ' should have one release');
@@ -30,8 +50,9 @@ for (const [, repo] of gallery.matchAll(/class="download" href="https:\/\/github
   for (const os of ['Windows', 'Mac', 'Linux']) assert(platforms[os]?.length, repo + ' missing ' + os);
   files[repo] = platforms;
 }
-const listed = downloads.map(url => new URL(url).pathname.split('/')[2]);
-assert.ok(listed.length, 'No desktop downloads found in the profile');
-assert.deepEqual(Object.keys(files).sort(), [...new Set(listed)].sort(),
-  'The project chooser should include every desktop app in the profile');
+assert.ok(downloads.length, 'No desktop downloads found in the profile');
+assert.deepEqual(assigned.sort(), downloads.sort(), 'Every download must belong to exactly one product');
+for (const [repo, spec] of Object.entries(specs)) {
+  if (spec[1] === 'workspace') assert.ok(files[repo], repo + ' missing from the gallery');
+}
 console.log(JSON.stringify(files));
