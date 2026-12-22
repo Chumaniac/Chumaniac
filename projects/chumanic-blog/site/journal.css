@@ -645,3 +645,21 @@ button:disabled {
   .reading-settings[open] .preference-panel { animation:reveal-settings .14s ease-out }
   @keyframes reveal-settings { from { opacity:.4;translate:0 4px } }
 }
+
+@media screen {
+  #reading-find:not([hidden]) {
+    display:flex; align-items:center; gap:4px; padding:3px 5px 3px 14px;
+    position:sticky; top:6px; z-index:1; margin-bottom:18px; border:1px solid var(--line);
+    border-radius:12px; background:#fffefa; box-shadow:0 3px 14px #18382909; font:14px/1.5 system-ui,sans-serif
+  }
+  #find-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:550; margin-right:auto }
+  #hit-count { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap }
+  #reading-find button { background:transparent; border:none; border-radius:7px; color:inherit;
+    padding:0; flex:0 0 40px; min-height:42px; font:18px system-ui,sans-serif }
+  #reading-find button:hover:not(:disabled) { background:var(--line) }
+  .night #reading-find:not([hidden]) { background:#242e29 }
+  #reading mark { border-radius:3px }
+  #reading mark[data-current] { background:#ffce75; color:#2e261c; box-shadow:0 0 0 2px #c37c31 }
+  @media(max-width:460px){ #reading-find button {min-height:44px} #reading-find:not([hidden]) {gap:1px} }
+}
+@media print { #reading-find {display:none} }

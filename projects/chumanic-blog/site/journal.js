@@ -218,11 +218,37 @@ if (typeof document !== "undefined") {
       byId(event.key === "ArrowLeft" ? "previous" : "next").click();
     }
   });
+  let hits = [], activeHit = -1;
+  function showHit(index, reveal = true) {
+    hits[activeHit]?.removeAttribute("data-current");
+    activeHit = hits.length ? (index + hits.length) % hits.length : -1;
+    byId("hit-count").textContent = hits.length ? (activeHit+1) + " / " + hits.length : "0 处";
+    if (activeHit < 0) return;
+    hits[activeHit].setAttribute("data-current", "");
+    if (reveal) hits[activeHit].scrollIntoView({block:"center",inline:"nearest"});
+  }
+  byId("hit-prev").onclick = () => showHit(activeHit-1);
+  byId("hit-next").onclick = () => showHit(activeHit+1);
+  byId("reset-query").onclick = () => {
+    if (displayed) current = displayed;
+    byId("query").value = "";
+    render();
+    byId("reading").focus({preventScroll:true});
+  };
+  byId("query").addEventListener("keydown", e => {
+    if (e.isComposing || e.key !== "Enter" || !hits.length) return;
+    e.preventDefault();
+    if (byId("directory-toggle").getAttribute("aria-expanded") === "true") {
+      closeDirectory();
+      byId("reading").focus({preventScroll:true});
+      showHit(e.shiftKey ? hits.length-1 : 0);
+    } else showHit(activeHit+(e.shiftKey ? -1 : 1));
+  });
   function render() {
     cancelImport("已停止导入。");
     const query = byId("query").value.trim().toLowerCase(),
       matches = articles.filter((a) =>
-        [a.title, ...a.body].join(" ").toLowerCase().includes(query),
+        [a.title, ...a.body].some(text => text.toLowerCase().includes(query)),
       );
     const list = byId("list");
     list.replaceChildren();
@@ -288,6 +314,11 @@ if (typeof document !== "undefined") {
       highlight(p, text, query);
       byId("body").append(p);
     }
+    hits = Array.from(document.querySelectorAll("#title mark, #body mark"));
+    byId("reading-find").hidden = !query;
+    byId("find-label").textContent = byId("query").value.trim();
+    byId("hit-prev").disabled = byId("hit-next").disabled = hits.length < 2;
+    showHit(0, false);
     backupControls();
   }
   function closeDirectory() {

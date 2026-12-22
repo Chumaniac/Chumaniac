@@ -357,3 +357,13 @@ footer { padding: 12px 0 32px; gap: 24px }
   #month-days button { min-height:44px;padding-block:3px }
   #calendar .interval { padding-top:8px }
 }
+
+.range-presets { display:flex; align-items:center; gap:4px; margin-top:12px; flex-wrap:wrap }
+.range-presets button {
+  border:1px solid var(--line); border-radius:8px; background:var(--panel);
+  color:var(--ink); min-height:38px; padding:5px 14px; font-size:13px
+}
+.range-presets button:is(:hover,:focus-visible):not(:disabled) { background:var(--selected); border-color:var(--outline) }
+.range-presets #undo-preset { margin-left:auto; color:var(--focus); border-color:transparent; background:transparent }
+.range-presets [hidden] {display:none}
+@media (max-width:910px) { .range-presets { margin-top:6px } .range-presets button { min-height:44px; padding-inline:10px } }

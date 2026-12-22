@@ -187,6 +187,11 @@ SOFTWARE.
           <div class="tools"><button id="today">今天</button><button id="back-month" aria-label="上个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button><button id="forward-month" aria-label="下个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button></div>
         </div>
         <div class="month-days" id="month-days" role="group" aria-labelledby="month-name" aria-describedby="keys"></div>
+        <div class="range-presets" role="group" aria-label="按当前公历日期选区间">
+          <button type="button" id="pick-week" title="选中该日期所在的周一至周日">整周</button>
+          <button type="button" id="pick-month" title="选中该日期所在的完整月份">整月</button>
+          <button type="button" id="undo-preset" hidden>撤销选区</button>
+        </div>
         <div class="date-pair">
           <button id="pin-day" type="button" aria-pressed="false">设为起点</button>
           <span id="day-distance" role="status">选两个日期算天数，本标签页可接着查看。</span>
