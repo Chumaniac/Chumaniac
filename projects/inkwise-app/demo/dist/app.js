@@ -48,6 +48,32 @@ function continueReview(){
 $('edit-review').onclick=()=>report.mode==='manual-review'?continueReview():editField('score-0');
 let markIndex=-1;
 const marginDock=$('margin-dock');
+const nextMargin=$('next-margin');
+function syncMarginProgress() {
+  let empty=0;
+  for(const jump of $('mark-index').children) {
+    const field=$(jump.getAttribute('aria-controls')).querySelector('textarea');
+    const written=!!field.value.trim();
+    if(!written)empty++;
+    jump.toggleAttribute('data-written',written);
+    jump.setAttribute('aria-description',written?'已写旁批':'旁批未写');
+  }
+  const label=empty?'待写 '+empty+' →':'已写完';
+  if(nextMargin.textContent!==label)nextMargin.textContent=label;
+  nextMargin.disabled=!empty;
+}
+nextMargin.onclick=()=>{
+  const buttons=$('mark-index').children;
+  for(let step=1;step<=buttons.length;step++) {
+    const target=(markIndex+step)%buttons.length;
+    if(buttons[target].hasAttribute('data-written'))continue;
+    if(target!==markIndex)openMark(target);
+    const field=$(buttons[target].getAttribute('aria-controls')).querySelector('textarea');
+    field.focus({preventScroll:true});
+    field.scrollIntoView({block:'nearest'});
+    return;
+  }
+};
 function revealMark(mark) {
   const bounds=mark.getBoundingClientRect();
   const mobile=matchMedia('(max-width:850px)').matches;
@@ -63,6 +89,12 @@ function dismissMargin(){
 }
 $('close-margin').onclick=dismissMargin;
 marginDock.onkeydown=event=>{
+  if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)&&!event.isComposing&&event.target.matches('textarea')){
+    event.preventDefault();
+    event.stopPropagation();
+    if(!event.repeat)nextMargin.click();
+    return;
+  }
   if(event.key==='Escape'&&!event.isComposing){event.preventDefault();dismissMargin();}
 };
 function syncFeedback(){
@@ -212,6 +244,7 @@ function showAnnotations() {
       setMargin(at,note.quote,field.value);
       const copy=$('feedback-'+i)?.querySelector('.margin-copy');
       if(copy)copy.value=field.value;
+      syncMarginProgress();
     };
     comment.append(field,toReport);
     if(report.mode==='manual-review'){
@@ -243,6 +276,7 @@ function showAnnotations() {
     end=at+note.quote.length;
   }
   if(!end)return;
+  syncMarginProgress();
   paper.append(text.slice(end));
   paper.hidden=false;
   $('mark-tools').hidden=false;
@@ -372,7 +406,7 @@ function renderDetail(index,root){
         side.oninput=()=>{
           setMargin(start,f.quote,side.value);
           const inline=$('margin-input-'+noteIndex);
-          if(inline)inline.value=side.value;
+          if(inline){inline.value=side.value;syncMarginProgress();}
         };
         card.append(side);
       }

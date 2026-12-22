@@ -138,6 +138,45 @@ const civil=document.getElementById('civil');
       }
     } catch {}
   }
+  const weekButton = document.getElementById('pick-week');
+  const monthButton = document.getElementById('pick-month');
+  const undoPreset = document.getElementById('undo-preset');
+  let previousSelection;
+  // Calculate calendar days in UTC, including when a week crosses a year boundary.
+  function presetRange(month) {
+    if (!validDay(civil.value)) return null;
+    const date = new Date(civil.valueAsNumber);
+    if (month) date.setUTCDate(1);
+    else date.setUTCDate(date.getUTCDate() - (date.getUTCDay()+6)%7);
+    const first = date.toISOString().slice(0,10);
+    if (month) date.setUTCMonth(date.getUTCMonth()+1, 0);
+    else date.setUTCDate(date.getUTCDate()+6);
+    const last = date.toISOString().slice(0,10);
+    return validDay(first) && validDay(last) ? [first,last] : null;
+  }
+  function choosePeriod(month) {
+    const range = presetRange(month);
+    if (!range) return;
+    const before = {start:startDay, end:civil.value, scope:eventScope.value, trigger:month?monthButton:weekButton};
+    if (before.start === range[0] && before.end === range[1] && before.scope === 'range') return;
+    previousSelection = before;
+    [startDay,civil.value] = range;
+    eventScope.value = 'range';
+    updateCalendar();
+    undoPreset.hidden = false;
+  }
+  weekButton.onclick = () => choosePeriod(false);
+  monthButton.onclick = () => choosePeriod(true);
+  undoPreset.onclick = () => {
+    if (!previousSelection) return;
+    const { start, end, scope, trigger } = previousSelection;
+    startDay = start;
+    civil.value = end;
+    eventScope.value = scope;
+    saveRange();
+    updateCalendar();
+    trigger.focus({preventScroll:true});
+  };
   const rangeMoves=document.querySelectorAll('[data-range-shift]');
   function adjacentRange(start,end,direction) {
     const shift=(Math.abs(Date.parse(end)-Date.parse(start))+86400000)*direction;
@@ -210,6 +249,9 @@ const civil=document.getElementById('civil');
 
     offsetNote.textContent=startDay?'从固定起点 '+startDay+' 计算，取消起点即可换日期。':'从当前选中的日期计算。';
     const ok=civil.value && civil.validity.valid, month=ok?civil.value.slice(0,7):'';
+    undoPreset.hidden = true;
+    weekButton.disabled = !ok || !presetRange(false);
+    monthButton.disabled = !ok;
     saveCalendar.disabled=!ok;
     eventScope.options[1].disabled=!ok || !startDay || startDay===civil.value;
     if(eventScope.options[1].disabled)eventScope.value='day';

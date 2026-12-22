@@ -592,6 +592,17 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
     .proof-change { display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;flex-basis:100%;font-size:14px }
     .proof-change del { color:var(--warn-ink) }
     .proof-change ins { color:var(--accent);text-decoration:none;font-weight:650 }
+    #sheet-rows .paired-proof { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px;padding:0 12px 12px }
+    .proof-compare { grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap }
+    #sheet-rows .proof-filter { border-radius:8px;font-size:13px;padding:6px 10px;min-height:42px }
+    #sheet-rows .proof-filter[aria-pressed=true] { background:var(--hover);color:var(--accent) }
+    .paired-proof .sheet-proof { flex-direction:column;align-content:flex-start;justify-content:flex-start;background:var(--surface);border-radius:10px;border:1px solid var(--line) }
+    .paired-proof .proof-change { flex-basis:auto }
+    .paired-proof .sheet-proof[hidden], .proof-filter[hidden] {display:none}
+    .proof-state {color:var(--muted);font-size:13px}
+    .paired-proof [data-different=true] .proof-state {color:var(--warn-ink);font-weight:600}
+    .paired-proof .action { margin-top:auto }
+    @media(max-width:600px){#sheet-rows .paired-proof{padding:0 6px 8px;gap:5px}.paired-proof .proof-compare{padding-inline:4px}}
     #sheet-status { scroll-margin-block:120px }
     #sheet-rows details { scroll-margin-block:94px 22px }
     #sheet-rows summary:focus-visible { outline:2px solid var(--accent);outline-offset:-2px }
@@ -1454,6 +1465,23 @@ SOFTWARE.
     details.append(summary);
     const proofSet=part('div','','proof-set');
     details.append(proofSet);
+    if(related.length){
+      proofSet.classList.add('paired-proof');
+      const bar=part('div','','proof-compare');
+      const toggle=part('button','只看改动','proof-filter');
+      toggle.type='button';
+      toggle.setAttribute('aria-pressed','false');
+      toggle.onclick=()=>{
+        const focused=toggle.getAttribute('aria-pressed')!=='true';
+        toggle.setAttribute('aria-pressed',String(focused));
+        toggle.textContent=focused?'全部原单':'只看改动';
+        for(const card of proofSet.querySelectorAll('.sheet-proof')){
+          card.hidden=focused && !card.querySelector('.proof-change');
+        }
+      };
+      bar.append(part('strong','同编号 · '+(related.length+1)+' 份原单'),toggle);
+      proofSet.append(bar);
+    }
     for(const number of [line,...related]){
       const {paper,record}=rows[number-2];
       const proof=part('div','','sheet-proof'),text=part('p','');
@@ -1468,6 +1496,10 @@ SOFTWARE.
         const value=record[key]==null?'未填':record[key]+unit;
         change.append(part('span',name),part('del',value),part('span','→'),part('ins',paper[key]+unit));
         proof.append(change);
+      }
+      if(related.length){
+        proof.dataset.different=String(Boolean(differences.length));
+        proof.prepend(part('span',differences.length?'待修正':'与原单一致','proof-state'));
       }
       if(differences.length){
         const fix=part('button','按原单修正第 '+number+' 行','action');
@@ -1486,6 +1518,8 @@ SOFTWARE.
       }
       proofSet.append(proof);
     }
+    const filter=proofSet.querySelector('.proof-filter');
+    if(filter)filter.hidden=!proofSet.querySelector('.proof-change') || !proofSet.querySelector('[data-different=false]');
     return details;
   }
   let reviewLine=0;

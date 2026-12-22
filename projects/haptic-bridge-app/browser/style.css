@@ -587,3 +587,17 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   #main .scope-panel .fine-tune { padding-block:4px }
   #main .scope-panel .platform-lens { margin-block:6px }
 }
+
+.cue-track { position:relative; margin-top:6px; padding-bottom:5px }
+.cue-track::after { content:""; position:absolute; left:var(--cue-center,50%); bottom:-7px; height:12px;
+  border-left:1px dashed var(--scope-trace); pointer-events:none }
+#main #cue-step {
+  display:flex; align-items:center; justify-content:center; gap:8px; width:min(100%,224px);
+  margin-left:clamp(0px,calc(var(--cue-center,50%) - 112px),max(0px,100% - 224px));
+  min-height:38px; border:1px solid var(--scope-grid); border-radius:9px;
+  font-size:12px; padding:5px; color:var(--scope-ink); background:var(--arrow-key)
+}
+#main #cue-step:is(:hover,:focus-visible) { border-color:var(--scope-readout) }
+#cue-time { font:12px var(--mono); color:var(--scope-readout); font-variant-numeric:tabular-nums }
+#main #cue-step svg { flex:none; color:var(--scope-trace) }
+@media (pointer:coarse) { #main #cue-step {min-height:44px} }

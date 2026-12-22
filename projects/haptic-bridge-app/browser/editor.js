@@ -95,6 +95,8 @@ const steps = [];
 const jumpSteps = document.querySelector('#jump-steps');
 const segment = document.querySelector('#segment');
 const segmentInfo = document.querySelector('#segment-info');
+const cue = document.querySelector('#cue-step');
+const cueTime = document.querySelector('#cue-time');
 const axis = document.querySelector('.axis');
 
 // Geometry is calculated once per valid shape, shared by the trace and the focused field.
@@ -161,6 +163,14 @@ function highlightStep(target) {
   segment.setAttribute('x', shapeChanged ? 0 : active.start);
   segment.setAttribute('width', shapeChanged ? 0 : active.width);
   positionEdge(active, steps[selected + 1]);
+  cue.disabled = shapeChanged || jumpSteps.hidden || !track;
+  if (cue.disabled) cueTime.textContent = '—';
+  else {
+    const begin = active.startMs, end = begin + active.time.valueAsNumber;
+    cueTime.textContent = (begin / 1000).toFixed(3) + ' – ' + (end / 1000).toFixed(3) + ' s';
+    cue.setAttribute('aria-label', '从第 ' + (selected+1) + ' 步开始预览，' + begin + ' 至 ' + end + ' 毫秒');
+    cue.parentElement.style.setProperty('--cue-center', (active.start + active.width/2) / 6 + '%');
+  }
   waveLevel.hidden = shapeChanged || jumpSteps.hidden;
   if (!waveLevel.hidden) {
     waveLevel.style.left = ((active.start + active.width / 2) / 6) + '%';
@@ -535,6 +545,12 @@ play.onclick = () => {
   started = performance.now()-elapsed;
   tick();
 };
+cue.onclick = () => {
+  if (!track || shapeChanged || document.hidden) return;
+  // Use the same clock as the full preview. Never start a second animation loop.
+  pausePlayback(steps[selected].startMs);
+  play.click();
+};
 rewind.onclick = () => pausePlayback(0);
 scrub.oninput = () => pausePlayback(scrub.valueAsNumber);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAtCurrentTime(); });
@@ -635,6 +651,7 @@ function preview(validForm = false) {
         jump.setAttribute('aria-label',label);
         jump.textContent = String(index+1).padStart(2,'0')+' · '+value+'%';
       }
+      steps[index].startMs = elapsed;
       steps[index].start = 600*elapsed/period;
       steps[index].width = 600*durationMs/period;
       elapsed += durationMs;
