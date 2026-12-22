@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>一次性 AI 请求</title>
+  <link rel="stylesheet" href="./panel.css">
+  <script type="module" src="./panel.js"></script>
+</head>
+<body hidden>
+<header>
+  <div><p id="product"></p><h1 id="title"></h1></div>
+  <button id="close" type="button" aria-label="关闭并清空" title="关闭并清空">×</button>
+</header>
+<main>
+  <section id="setup">
+    <div class="step"><b>01</b> 连接与内容 <span>1 / 2</span></div>
+    <div class="field">
+      <label for="endpoint">API 地址</label>
+      <input id="endpoint" type="text" inputmode="url" placeholder="https://api.example.com/v1" autocapitalize="off" autocorrect="off" autocomplete="off" maxlength="384" spellcheck="false" dir="ltr" required>
+      <p>使用支持浏览器跨域的 OpenAI 兼容接口，可填基础地址或完整的 Chat Completions 地址。</p>
+    </div>
+    <div class="row">
+      <div class="field"><label for="model">模型名称</label>
+        <input id="model" type="text" autocomplete="off" placeholder="填写服务商的模型 ID" maxlength="128" spellcheck="false" autocapitalize="off" dir="ltr" required></div>
+      <div class="field"><label for="focus">关注方向</label><select id="focus"></select></div>
+    </div>
+    <div class="field">
+      <label for="excerpt"><span id="scope"></span><small id="count"></small></label>
+      <textarea id="excerpt" rows="5" autocomplete="off" spellcheck="false" required></textarea>
+      <p id="hint"></p>
+    </div>
+  </section>
+  <section id="confirm" hidden>
+    <div class="step"><b>02</b> 核对并授权 <span>2 / 2</span></div>
+    <div class="target">
+      <span>密钥和内容仅发往</span>
+      <strong id="host" dir="ltr"></strong>
+      <code id="destination" dir="ltr"></code>
+      <span id="model-name"></span>
+    </div>
+    <details id="payload"><summary id="payload-label">查看完整发送内容</summary><pre id="preview"></pre></details>
+    <div class="field">
+      <label for="key">API Key <small>仅本次请求</small></label>
+      <input type="password" id="key" placeholder="粘贴临时密钥" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="2048" dir="ltr" required>
+      <p>请使用临时、限额的访问密钥，勿填服务端主密钥。页面不会保存密钥。</p>
+    </div>
+    <label class="consent"><input type="checkbox" id="consent"><span id="permission"></span></label>
+  </section>
+  <section id="pending" hidden>
+    <div class="progress" aria-hidden="true"></div>
+    <h2 tabindex="-1">正在等待模型回复</h2>
+    <p id="request-info"></p><p>停止等待后，本页不会重试。服务商可能已经收到请求并计费。</p>
+  </section>
+  <section id="result" hidden>
+    <div class="step">AI 生成 · 仅供参考</div>
+    <h2 id="result-title" tabindex="-1"></h2>
+    <p id="result-info"></p><article id="answer" tabindex="0"></article>
+  </section>
+</main>
+<footer>
+  <p role="alert" id="error" hidden></p>
+  <p role="status" id="status"></p>
+  <div class="actions">
+    <button id="back" hidden>返回修改</button>
+    <button id="stop" hidden>停止等待</button>
+    <button id="copy" hidden>复制建议</button>
+    <button class="primary" id="next">预览请求 <span aria-hidden="true">→</span></button>
+    <button class="primary" id="send" disabled hidden>确认发送一次</button>
+    <button class="primary" id="done" hidden>完成并关闭</button>
+  </div>
+</footer>
+</body>
+</html>

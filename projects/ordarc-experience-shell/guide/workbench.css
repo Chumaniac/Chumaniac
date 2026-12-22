@@ -335,3 +335,25 @@ footer { padding: 12px 0 32px; gap: 24px }
   .schedule { display:flex; flex-direction:column }
   #offset-tool { order:1 }
 }
+
+.month-days button.neighbor { color:var(--muted) }
+.month-days button.neighbor:not(.anchor,.between) small { opacity:.8 }
+#month-days.export-range { column-gap:0 }
+#month-days.export-range button.between { border-radius:0;border-inline-color:transparent }
+#month-days.export-range button.anchor[aria-pressed=false] small { color:var(--on-bright) }
+#month-days.export-range button:focus-visible:is(.anchor,[aria-pressed=true]) { outline-color:var(--on-bright) }
+#month-view :is(#export-count,#export-dates,#day-distance) { font-variant-numeric:tabular-nums }
+#month-days.export-range button.anchor { background:var(--bright);color:var(--on-bright);border-radius:8px }
+#month-days.export-range button.anchor small { color:inherit }
+#month-days button:focus-visible { outline:2px solid var(--focus);outline-offset:-3px }
+@media(max-width:910px) {
+  #month-view .calendar-export { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:13px;padding:10px 0;border:0 }
+  #month-view .export-preview { grid-column:1/-1;padding:10px 12px;gap:2px }
+  #month-view .calendar-export label { grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:10px }
+  #month-view #event-title { flex:1;min-width:0 }
+  #month-view :is(#event-scope,#save-calendar) { width:100%;min-width:0;padding-inline:6px;white-space:normal }
+  #month-view .date-pair { margin:0;padding:8px 0 }
+  #month-days { padding-block:8px;row-gap:2px }
+  #month-days button { min-height:44px;padding-block:3px }
+  #calendar .interval { padding-top:8px }
+}

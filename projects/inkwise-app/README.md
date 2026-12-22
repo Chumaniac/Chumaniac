@@ -18,7 +18,7 @@
 
 [Windows x64](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-offline-linux-x64.tar.gz)
 
-网页、Windows 和 Linux 版由老师手动评分，作文留在本机。Mac 版还可用本地模型辅助评分。老师确认前，报告标为草稿。
+网页默认在本机手动评分。选用「AI 辅助批改」时，先删去个人信息，再核对[发送范围与授权](docs/privacy.md)。建议不会自动写入成绩。Windows 和 Linux 离线版由老师手动评分，Mac 版还可用本地模型辅助评分。老师确认前，报告标为草稿。
 
 解压后，Windows 双击 `Inkwise.exe`，Linux 运行 `./Inkwise`。使用时保留终端窗口，按 Ctrl+C 退出。
 

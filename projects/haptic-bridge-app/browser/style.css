@@ -546,7 +546,22 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #main .wave-output summary { color:var(--scope-readout); line-height:26px; font-size:13px; min-height:44px; padding-inline:9px }
 #main .scope-panel #apple-timing { margin:6px 0; color:var(--scope-muted); font-size:12px; clear:both }
 #main .scope-panel #apple-timing:empty { display:none }
-#main .scope-panel .wave-output:not(:has([open])):not(:has(#export-apple:disabled)) + #apple-timing { display:none }
+.platform-lens { display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:13px;font-variant-numeric:tabular-nums }
+#main .platform-lens button { min-height:34px;padding:5px 12px;background:transparent;color:var(--scope-muted);border:1px solid var(--scope-grid);border-radius:7px;font-size:13px }
+#main .platform-lens button[aria-pressed=true] { color:var(--scope-bg); background:var(--scope-readout) }
+#lens-duration { margin-inline-start:auto;color:var(--scope-readout) }
+.hatch-line { fill:none;stroke:var(--scope-readout);stroke-opacity:.55 }
+#main .scope-panel #jump-steps { margin-bottom:4px }
+#main .scope-panel .fine-tune { margin:2px 0 8px;padding:8px 0;gap:10px }
+#main .scope-panel #apple-timing { clear:none;padding-block:6px }
+.extra-steps { border-top:1px solid var(--scope-grid);margin-top:12px;padding-top:12px }
+@media (max-width:680px) {
+  #main .platform-lens button { min-height:40px }
+  #lens-duration { flex:1 1 120px;text-align:right;font-size:12px }
+  #main .scope-panel .fine-tune { row-gap:4px }
+  #main .scope-panel #jump-steps:not(:has(button:nth-child(5))) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));gap:4px }
+  #main .scope-panel #jump-steps:not(:has(button:nth-child(5))) button { min-width:0;padding-inline:2px;white-space:normal;font-size:12px }
+}
 #main .edit-actions {display:flex; width:auto}
 @media(min-width:960px) {
   .wave-tools { float:right; margin:0 0 8px 24px }
@@ -559,4 +574,16 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   #main .scope-panel .transport { padding-bottom:6px; margin-bottom:6px }
   #main .scope-panel .axis { padding-bottom:6px }
   #main .page-heading { margin-bottom:10px }
+}
+
+#main .platform-lens button:focus-visible,
+#main .scope-panel #jump-steps button:focus-visible { outline:2px solid var(--scope-readout);outline-offset:-3px }
+#main .platform-lens button[aria-pressed=true]:focus-visible { outline-color:var(--scope-bg) }
+@media (prefers-reduced-motion:no-preference) {
+  #main .platform-lens button { transition:color .12s,background-color .12s }
+}
+@media(max-width:680px) {
+  #main .platform-lens button { min-height:44px;padding-inline:9px }
+  #main .scope-panel .fine-tune { padding-block:4px }
+  #main .scope-panel .platform-lens { margin-block:6px }
 }

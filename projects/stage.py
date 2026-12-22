@@ -10,6 +10,24 @@ SPECS = json.loads((HERE.parent / 'portable/versions.json').read_text())
 EXTENSIONS = {'.html', '.css', '.js', '.json', '.svg', '.png', '.webp', '.woff2', '.txt', '.md'}
 
 
+def add_assistant(site, task):
+    """Keep the optional network client out of stand-alone and desktop builds."""
+    target = site / 'assistant'
+    target.mkdir()
+    for name in ('launch.js', 'launch.css', 'panel.html', 'panel.js', 'panel.css', 'request.mjs'):
+        source = HERE / 'assistant' / name
+        if source.is_symlink() or not source.is_file() or source.stat().st_size > 128 * 1024:
+            raise ValueError(f'Invalid assistant asset: {name}')
+        shutil.copyfile(source, target / name)
+    page = site / 'index.html'
+    markup = page.read_text(encoding='utf-8')
+    if markup.count('</head>') != 1:
+        raise ValueError(f'Expected one document head in {page}')
+    resources = ('<link rel="stylesheet" href="./assistant/launch.css">\n'
+                 f'<script defer src="./assistant/launch.js" data-assistant="{task}"></script>\n')
+    page.write_text(markup.replace('</head>', resources + '</head>'), encoding='utf-8')
+
+
 def stage(output):
     sites = {name: spec[2] for name, spec in SPECS.items() if spec[1] == 'workspace'}
     sites['chumanic-blog'] = 'site'
@@ -26,6 +44,10 @@ def stage(output):
                 (item.is_file() and item.suffix in EXTENSIONS and item.stat().st_size <= 2**21)):
                 raise ValueError(f'Unexpected public asset: {item}')
         shutil.copytree(source, output / project)
+        if project == 'inkwise-app':
+            add_assistant(output / project, 'essay')
+        elif project == 'ordarc-experience-shell':
+            add_assistant(output / project, 'chart')
         print('Staged', project, relative)
 
 

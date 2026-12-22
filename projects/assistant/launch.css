@@ -1,0 +1,33 @@
+#assistant-dialog {
+  box-sizing:border-box; width:min(570px,calc(100% - 32px)); max-width:100%; max-height:94dvh;
+  margin:auto; padding:0; border:0; border-radius:18px; overflow:hidden;
+  box-shadow:0 22px 76px rgb(0 0 0 / .28); background:var(--surface-card,var(--panel));
+}
+#assistant-dialog::backdrop { background:rgb(10 12 13 / .5); backdrop-filter:blur(3px) }
+#assistant-dialog iframe:not([hidden]) { display:block; width:100%; height:min(714px,90dvh); border:0 }
+#assistant-dialog > button:not([hidden]) { margin:24px; min-height:44px }
+body:has(#assistant-dialog[open]) { overflow:hidden }
+.assistant-trigger {
+  display:inline-flex; justify-content:center; align-items:center; gap:7px; padding:7px 14px;
+  border:1px solid currentColor; border-radius:9px; min-height:42px;
+  font:600 14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  color:var(--brand,var(--bright)); background:transparent; cursor:pointer;
+}
+.assistant-trigger::before { content:""; width:14px; height:16px; background:currentColor; clip-path:polygon(50% 0,63% 34%,100% 50%,63% 64%,50% 100%,36% 64%,0 50%,36% 34%) }
+.assistant-trigger:is(:hover,:focus-visible) { background:var(--surface-muted,var(--selected)) }
+.assistant-trigger:focus-visible { outline:2px solid currentColor; outline-offset:2px }
+#review-panel .assistant-trigger { color:var(--brand); font-size:13px; border-color:var(--border); background:var(--surface-muted) }
+#paper-panel .assistant-trigger { display:none }
+.sample-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.sample-actions > * { flex:1 1 auto; white-space:nowrap; font-size:13px }
+.reading:has(#weight-ring:not([hidden])) .sample-actions { grid-column:1/-1 }
+@media (max-width:850px) {
+  #paper-panel :is(#grade,.assistant-trigger) { width:calc(100% - 32px); margin-inline:16px }
+  #paper-panel .assistant-trigger { display:flex; margin-top:8px; min-height:44px }
+  .sample-actions > * { padding-inline:8px; min-height:44px }
+}
+@media (max-width:600px) {
+  #assistant-dialog { width:100%; margin:auto auto 0; border-radius:20px 20px 0 0 }
+  #assistant-dialog iframe:not([hidden]) { height:min(750px,93dvh) }
+}
+@media print { .assistant-trigger, #assistant-dialog { display:none !important } }
