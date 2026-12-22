@@ -88,16 +88,16 @@ main > section { margin-top: 34px }
 #pillars b { font: 500 24px/1.18 "Songti SC", STSong, serif; color: var(--ink) }
 #pillars button[aria-pressed=true] { color: #c1d7c7 }
 #elements { display: grid; align-content: space-between; min-height: 126px; font-size: 13px }
-#elements div { display: grid; align-items: center; grid-template-columns: auto 1fr 44px; gap: 12px; text-align: right }
+#elements button { display: grid; align-items: center; grid-template-columns: auto 1fr 44px; gap: 12px; text-align: right }
 meter { appearance: none; width: 100%; height: 7px; background: #31373b; border: 0; border-radius: 4px }
 meter::-webkit-meter-bar { background: transparent; border: 0; height: 7px }
 meter::-webkit-meter-optimum-value { background: var(--bar); border-radius: 4px }
 meter::-moz-meter-bar { background: var(--bar); border-radius: 4px }
-#elements div:nth-child(1) { --bar: #a1c9aa }
-#elements div:nth-child(2) { --bar: #e69a84 }
-#elements div:nth-child(3) { --bar: #dfbd84 }
-#elements div:nth-child(4) { --bar: #dcdad9 }
-#elements div:nth-child(5) { --bar: #93b9d5 }
+#elements button:nth-child(1) { --bar: #a1c9aa }
+#elements button:nth-child(2) { --bar: #e69a84 }
+#elements button:nth-child(3) { --bar: #dfbd84 }
+#elements button:nth-child(4) { --bar: #dcdad9 }
+#elements button:nth-child(5) { --bar: #93b9d5 }
 .reading { display: flex; flex-direction: column; justify-content: space-between; gap: 12px }
 .reading p { margin-top: 4px; font-size: 13px }
 .action { align-self: flex-end; padding: 0 20px; gap: 18px; min-height: 44px; border-radius: 10px; font-weight: 560 }
@@ -268,4 +268,36 @@ footer { padding: 12px 0 32px; gap: 24px }
 }
 @media (forced-colors: active) {
   button[aria-pressed=true], .rail [aria-current] { outline: 2px solid Highlight; outline-offset: -3px }
+}
+
+/* A quiet chart surface above the technique gallery. */
+.intro { max-width:870px; position:relative; isolation:isolate }
+.intro::before { content:""; pointer-events:none; position:absolute; z-index:-1; inset:-28px -4% 0; background:radial-gradient(ellipse at 50% 25%,#7fa58b12,transparent 68%) }
+.intro .sample { background:linear-gradient(120deg,#1c2122,var(--panel) 55%); border:1px solid #394344; box-shadow:0 14px 40px #0003 }
+.sample .switch { border-color:#ffffff13 }
+#pillars button { background:#ffffff04; border:1px solid #ffffff14; border-radius:10px; min-height:138px; gap:10px }
+#pillars button b { font-size:26px }
+#pillars button[aria-pressed=true] { background:linear-gradient(175deg,#36483f,#243129); border-color:#7a9786; box-shadow:inset 0 1px #b4d7bc26 }
+#pillars button:hover { border-color:#7a9786 }
+#elements button { width:100%; padding:4px 10px; min-height:35px; border:1px solid transparent; background:transparent; color:var(--ink); font-size:13px }
+#elements button:is(:hover,[aria-pressed=true]) { background:var(--soft); border-color:var(--outline) }
+#weight-ring { flex:none; align-self:center }
+#weight-ring[hidden] { display:none }
+#weight-ring text { fill:var(--ink); font-size:16px; font-weight:600 }
+#weight-ring text+text { fill:var(--muted); font:12px system-ui }
+#weight-ring circle { stroke-width:9 }
+#weight-ring circle.active { stroke-width:14 }
+#weight-ring:has(.active) circle:not(.active) { opacity:.42 }
+.reading:has(#weight-ring:not([hidden])) { display:grid; grid-template-columns:112px 1fr; align-items:center }
+.reading:has(#weight-ring:not([hidden])) .action { grid-column:1/-1; justify-self:end }
+@media(prefers-reduced-motion:no-preference) {
+  #weight-ring circle { transition:opacity 150ms,stroke-width 150ms }
+  .techniques img { transition:transform .3s ease }
+  .techniques a:is(:hover,:focus-visible) img { transform:scale(1.035) }
+}
+@media(max-width:760px){
+  #elements button { min-height:44px }
+  .reading:has(#weight-ring:not([hidden])) .action { justify-self:stretch }
+  #pillars button { min-height:110px }
+  .intro::before { inset-inline:0 }
 }

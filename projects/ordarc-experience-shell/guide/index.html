@@ -93,13 +93,17 @@ SOFTWARE.
           <button aria-pressed="false" data-note="丁是天干，巳是地支。这份示例的出生时刻落在巳时。">时柱<b>丁</b><b>巳</b></button>
         </div>
         <div id="elements" role="group" aria-label="五行权重" hidden>
-          <div>木<meter aria-label="木" min="0" max="100" value="2.4"></meter>2.4%</div>
-          <div>火<meter aria-label="火" min="0" max="100" value="41.6"></meter>41.6%</div>
-          <div>土<meter aria-label="土" min="0" max="100" value="19.2"></meter>19.2%</div>
-          <div>金<meter aria-label="金" min="0" max="100" value="28.6"></meter>28.6%</div>
-          <div>水<meter aria-label="水" min="0" max="100" value="8.2"></meter>8.2%</div>
+          <button type="button" aria-pressed="false">木<meter aria-label="木" min="0" max="100" value="2.4"></meter>2.4%</button>
+          <button type="button" aria-pressed="false">火<meter aria-label="火" min="0" max="100" value="41.6"></meter>41.6%</button>
+          <button type="button" aria-pressed="false">土<meter aria-label="土" min="0" max="100" value="19.2"></meter>19.2%</button>
+          <button type="button" aria-pressed="false">金<meter aria-label="金" min="0" max="100" value="28.6"></meter>28.6%</button>
+          <button type="button" aria-pressed="false">水<meter aria-label="水" min="0" max="100" value="8.2"></meter>8.2%</button>
         </div>
         <div class="reading">
+          <svg id="weight-ring" width="112" height="112" viewBox="0 0 112 112" aria-hidden="true" hidden>
+            <text x="56" y="52" text-anchor="middle"></text>
+            <text x="56" y="72" text-anchor="middle"></text>
+          </svg>
           <div aria-live="polite" aria-atomic="true">
             <h2 id="sample-name">日柱 · 癸未</h2>
             <p id="sample-note">癸是这张命盘的日主，位于日柱上方。下方的未是地支。</p>

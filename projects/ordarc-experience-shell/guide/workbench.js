@@ -13,11 +13,52 @@ function showPillar(button) {
 }
 
 for (const pillar of pillars.children) pillar.addEventListener('click', () => showPillar(pillar));
+// The five meters are the only source of weights for the ring and the selected share.
+const ring = document.getElementById('weight-ring');
+const weights = [...elements.children];
+let consumed = 0;
+for (const button of weights) {
+  const meter = button.querySelector('meter');
+  const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  const length = meter.value - 0.5;
+  for (const [name, value] of Object.entries({
+    cx:56, cy:56, r:46, pathLength:100, fill:'none', transform:'rotate(-90 56 56)',
+    stroke:getComputedStyle(button).getPropertyValue('--bar').trim(),
+    'stroke-dasharray':length+' '+(100-length), 'stroke-dashoffset':-consumed,
+  })) arc.setAttribute(name, String(value));
+  ring.append(arc);
+  consumed += meter.value;
+  button.addEventListener('click', () => {
+    for (const row of weights) row.setAttribute('aria-pressed', String(row === button));
+    for (const segment of ring.querySelectorAll('circle')) segment.classList.toggle('active', segment === arc);
+    const label = meter.getAttribute('aria-label');
+    const share = meter.value + '%';
+    ring.firstElementChild.textContent = label;
+    ring.querySelectorAll('text')[1].textContent = share;
+    sampleName.textContent = label + ' · ' + share;
+    sampleNote.textContent = '五行权重第 ' + (1 + weights.filter(row => row.querySelector('meter').value > meter.value).length) + ' 位';
+  });
+}
+for (const group of [pillars, elements]) group.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const rows = [...group.children], index = rows.indexOf(event.target);
+  const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
+  if (index < 0 || (!forward && event.key !== 'ArrowLeft' && event.key !== 'ArrowUp')) return;
+  event.preventDefault();
+  const target = rows[(index + (forward ? 1 : -1) + rows.length) % rows.length];
+  target.focus();
+  target.click();
+});
 for (const mode of modes) mode.addEventListener('click', () => {
   for (const item of modes) item.setAttribute('aria-pressed', String(item === mode));
   pillars.hidden = mode.getAttribute('aria-controls') !== 'pillars';
   elements.hidden = !pillars.hidden;
+  ring.toggleAttribute('hidden', elements.hidden);
   if (pillars.hidden) {
+    const chosen = elements.querySelector('[aria-pressed=true]');
+    if (chosen) return chosen.click();
+    ring.firstElementChild.textContent = '五行';
+    ring.querySelectorAll('text')[1].textContent = '100%';
     sampleName.textContent = '五行权重';
     sampleNote.textContent = '这张示例命盘中，火占 41.6%，金占 28.6%。数值取自正式站的八字示例。';
   } else {
