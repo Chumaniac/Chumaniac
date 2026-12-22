@@ -500,3 +500,38 @@ button:disabled {
   outline: 2px solid #365d4a;
   outline-offset: 3px;
 }
+
+/* A single reading column with an optional distraction-free mode. */
+@media screen {
+  header { min-height:78px; padding-block:18px }
+  main { grid-template-columns: minmax(190px,23%) minmax(0,1fr); gap:clamp(24px,4vw,60px) }
+  #directory input { border-radius:9px; padding-inline:13px }
+  #list { display:grid; gap:5px; border:0 }
+  #list button { padding:14px 15px; border:1px solid transparent; border-radius:10px; font-weight:550; font-size:14px }
+  #list button[aria-current] { border-color:#dce5d7; background:#e8eee1 }
+  #list button small { font-weight:400; font-size:12px }
+  article { min-height:0; padding:clamp(24px,3.4vw,54px); border:1px solid var(--line); border-radius:18px; box-shadow:0 6px 24px #22382005 }
+  .reading-bar { display:flex; gap:12px; align-items:center; margin-bottom:20px }
+  .reading-bar #section { margin:0; font-size:13px; font-weight:600 }
+  #article-index { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums }
+  #focus-reading { margin-left:auto; display:flex; gap:7px; align-items:center; border-radius:8px; font-size:13px; min-height:40px; padding:7px 12px; background:none }
+  #focus-reading[aria-pressed=true] { color:#fff; background:#294937 }
+  #body { padding-block:24px; font-family:Georgia,"Songti SC",serif; font-size:18px; line-height:2.05 }
+  mark { color:inherit; background:#f2e8b5; border-radius:3px }
+  #reading :is(.reading-settings,.reading-backup):not([open]) { display:inline-block; padding:6px 12px; margin:0 8px 8px 0; border:1px solid var(--line); border-radius:8px; background:#f8f9f3; font-size:13px }
+  .article-pagination button { border-radius:8px }
+  body.focused { background:#fffefa }
+  .focused :is(aside,header,.reader-purpose,.reading-backup,.reading-settings) { display:none!important }
+  body.focused main { display:block; max-width:850px; min-height:100dvh; padding-top:10px }
+  .focused article { padding-inline:0; border:0; box-shadow:none }
+  .focused .reading-bar { position:sticky; top:0; padding-block:10px; background:#fffefa; border-bottom:1px solid var(--line) }
+  @media(max-width:650px) {
+    main { display:block }
+    article { padding:20px 16px; border-radius:13px }
+    .reading-bar { gap:8px }
+    #focus-reading { min-height:44px; padding-inline:8px }
+    .reading-bar #section { font-size:12px }
+    #reading :is(.reading-settings,.reading-backup):not([open]) { padding:10px; margin-inline-end:4px }
+  }
+}
+@media print { #focus-reading, #article-index { display:none } }
