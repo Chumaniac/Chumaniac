@@ -25,6 +25,22 @@ export function createReview(key, title, text, policy, manualOnly = false) {
   };
 }
 
+// Positions are checked against the exact original, even for repeated sentences.
+function marginsFor(r) {
+  const marks = r.margins ?? [];
+  if (!Array.isArray(marks) || marks.length > 24) throw Error("旁批数量超出限制。");
+  let end = 0;
+  return marks.map(mark => {
+    const {at, quote, body} = mark || {};
+    if (!Number.isInteger(at) || at < end || typeof quote !== "string" ||
+        !quote.trim() || quote.length > 500 || !r.text.startsWith(quote, at) ||
+        typeof body !== "string" || body.length > 500)
+      throw Error("旁批与原文不匹配，请检查文件。");
+    end = at + quote.length;
+    return {at, quote, body};
+  });
+}
+
 export async function readReviewFile(file) {
   if (file.size > 256 * 1024) throw Error("文件超过 256 KB，请选择一份网页导出的评阅文件。");
   let data;
@@ -68,6 +84,7 @@ export async function readReviewFile(file) {
         (!Number.isInteger(v) || v < 0 || v > review.weights[i]))) {
     throw Error("分数缺失或超出范围，请检查文件。");
   }
+  if (r.margins !== undefined) review.margins = marginsFor(r);
   review.comment = r.comment;
   return { key, review, scores };
 }
@@ -109,6 +126,7 @@ export function parseHistory(raw) {
           )))
     )
       throw Error("历史记录内容校验失败，未载入原文。");
+    if (r.margins !== undefined) r.margins = marginsFor(r);
   }
   return value.items;
 }

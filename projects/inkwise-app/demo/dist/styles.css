@@ -689,3 +689,21 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #marked-paper { text-align:start }
 #report .feedback small { display:block; margin-bottom:8px }
 #report .feedback blockquote { padding:8px 12px; border-radius:6px }
+
+.checkpoint,.paperfoot { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.checkpoint { margin:8px 0 14px }
+#work-view .checkpoint .button { min-height:40px; font-size:13px; padding:6px 10px }
+#work-view #marked-paper textarea.margin-input, #work-view #report textarea.margin-copy { display:block; margin:10px 0 4px; width:100%; min-height:86px; height:86px; max-height:240px; resize:vertical; padding:10px 12px; border-radius:8px; font:16px/1.7 var(--font-sans); color:inherit; background:var(--surface-card); border:1px solid var(--border) }
+.margin-input:focus { outline:2px solid var(--brand); outline-offset:2px }
+#report .margin-copy { white-space:pre-wrap; overflow-wrap:anywhere }
+#marked-paper .margin-comment .comment-link { display:inline-flex; min-height:42px; align-items:center; margin-right:12px }
+#mark-index { max-width:100%; overflow-x:auto; flex-wrap:nowrap; justify-content:safe center }
+#mark-index button { flex-shrink:0 }
+@media(max-width:700px) {
+  #work-view .lesson .toolbar { gap:6px }
+  #paper-panel #mark-tools:not([hidden]) { padding-block:6px; margin:0 3% }
+  #paper-panel .paper-meta { margin-block:4px; padding-block:5px }
+  #paper-panel .paper-writing { padding-top:6px }
+  #paper-panel .panelhead { padding-block:10px }
+  #work-view .checkpoint .button { min-height:44px }
+}

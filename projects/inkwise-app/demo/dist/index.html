@@ -144,7 +144,7 @@ SOFTWARE.
               <button id="mark-next" class="button secondary" type="button" aria-keyshortcuts="F8" title="F8">下一条</button>
             </div>
             <div class="paper-writing"><article id="marked-paper" aria-label="原文批注" hidden></article><label for="essay" class="sr-only">作文正文，最多一万五千字符</label><textarea id="essay" autocorrect="off" autocapitalize="off" spellcheck="false" name="essay" autocomplete="off"></textarea>
-            </div><div class="paperfoot"><button id="edit-original" class="button secondary" type="button" hidden>编辑原文</button><button id="return-marks" class="button secondary" type="button" hidden>返回批注</button><span id="char-count"></span><span id="language-label"></span></div>
+            </div><div class="paperfoot"><button type="button" class="button secondary" id="annotate" hidden>给选中原文写批注</button><button id="edit-original" class="button secondary" type="button" hidden>编辑原文</button><button id="return-marks" class="button secondary" type="button" hidden>返回批注</button><span id="char-count"></span><span id="language-label"></span></div>
             <details class="ocr"><summary>对照原稿图片</summary><p>试用页不识别图片里的文字。可以选一张图片对照着录入，图片不会上传。</p><label class="upload" for="image-input">选择原稿图片（PNG / JPEG，最多 10 MB）</label><input id="image-input" type="file" accept="image/png,image/jpeg" name="image-input" autocomplete="off"><img width="1200" height="900" decoding="async" id="image-preview" alt="本机选择的作文原稿" hidden><button id="clear-image" class="button secondary" hidden>移除图片</button><p class="hint">只改录入时的笔误。原稿里的错别字请保留，方便讲评。</p></details>
             <label class="check"><input type="checkbox" id="text-confirmed" checked name="text-confirmed" autocomplete="off">已核对原文，本次评阅以这份文字为准</label>
             <button id="grade" aria-keyshortcuts="Control+Enter Meta+Enter" class="button primary"><strong id="grade-label">开始评阅</strong> <span>Ctrl / ⌘ + Enter</span></button>
@@ -152,6 +152,11 @@ SOFTWARE.
           </section>
           <section id="review-panel" class="review panel" aria-labelledby="report-heading">
             <div class="panelhead"><h2 id="report-heading" tabindex="-1">评阅报告</h2><span id="report-state" class="tag amber">示例报告</span><button type="button" class="button primary" id="edit-review">打分写评语</button></div>
+            <div class="checkpoint">
+              <button class="button secondary" id="stash-review" type="button">暂存到本标签页</button>
+              <button class="button secondary" id="recover-review" type="button" hidden>预览暂存稿</button>
+              <button class="button secondary" id="forget-review" type="button" hidden>清除暂存</button>
+            </div>
             <div id="report" aria-live="polite"></div>
           </section>
         </div>

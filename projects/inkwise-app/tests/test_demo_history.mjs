@@ -57,6 +57,13 @@ const draft = {
   draftScores: [0, 20, null, null, 18],
 };
 const read = value => readReviewFile(new Blob([JSON.stringify(value)]));
+const margin = { at: 5, quote: "第二段", body: "再补一处细节。" };
+const annotated = await read({ ...draft, margins: [margin] });
+assert.deepEqual(annotated.review.margins, [margin]);
+for (const margins of [
+  [{ ...margin, at: 1 }], [margin, margin], [{ ...margin, body: "甲".repeat(501) }],
+  [{ ...margin, quote: "" }], Array(25).fill(margin),
+]) await assert.rejects(read({ ...draft, margins }), /旁批/);
 const resumed = await read({
   ...draft, approved: true, approvedAt: "forged", allowReuse: true,
   feedback: [{ title: "unverified" }], stats: { length: 3 },
