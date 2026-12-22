@@ -158,7 +158,20 @@ if (typeof document !== "undefined") {
     setNight(night.getAttribute("aria-pressed") !== "true");
   };
   const focusButton = byId("focus-reading");
+  const settings = document.querySelector(".reading-settings");
+  settings.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !e.isComposing && settings.open) {
+      e.preventDefault();
+      settings.open = false;
+      settings.querySelector("summary").focus();
+    }
+  });
+  document.addEventListener("click", e => {
+    if (settings.open && !settings.contains(e.target)) settings.open = false;
+  });
   function focusReading(on) {
+    settings.open = false;
+    closeDirectory();
     document.body.classList.toggle("focused", on);
     focusButton.setAttribute("aria-pressed", String(on));
     focusButton.querySelector("span").textContent = on ? "退出专注" : "专注阅读";
@@ -254,7 +267,10 @@ if (typeof document !== "undefined") {
       byId("directory-toggle").getAttribute("aria-expanded") !== "true";
     document.querySelector("aside").dataset.open = String(open);
     byId("directory-toggle").setAttribute("aria-expanded", String(open));
-    if (open) byId("query").focus();
+    if (open) {
+      settings.open = false;
+      byId("query").focus();
+    }
   };
   byId("directory").addEventListener("keydown", (e) => {
     if (e.key === "Escape") {

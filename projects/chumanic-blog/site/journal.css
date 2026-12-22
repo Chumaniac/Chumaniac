@@ -564,3 +564,39 @@ button:disabled {
   }
 }
 @media print { #night { display:none } }
+
+@media screen {
+  main { padding-top:28px }
+  .reading-bar { position:relative; margin-bottom:14px }
+  #reading .reading-bar .reading-settings { padding:0; margin:0 0 0 auto; background:transparent; border:0; color:inherit }
+  .reading-settings summary { display:grid; place-items:center; list-style:none; height:44px; width:44px; font:600 18px Georgia,serif; border-radius:9px }
+  .reading-settings summary::-webkit-details-marker { display:none }
+  .reading-settings[open] summary, .reading-settings summary:hover { background:var(--line) }
+  .reading-bar #night { margin-left:0 }
+  .focused .reading-bar #night { margin-left:auto }
+  .preference-panel { position:absolute; inset:calc(100% + 6px) 0 auto auto; width:min(380px,100%); padding:16px; background:#fffefa; border:1px solid var(--line); box-shadow:0 12px 34px #1021121a; border-radius:12px; z-index:4 }
+  .night .preference-panel { background:#242e29 }
+  .preference-panel #preferences { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0 }
+  .preference-panel #preferences :is(select,button) { width:100%; min-width:0; min-height:44px }
+  #reading .reading-backup { margin-top:12px }
+  #reading #title { margin-bottom:0 }
+  #reading #body { padding-block:18px 15px }
+  #reading #body p:last-child { margin-bottom:0 }
+  .reader-purpose { padding-block:18px 34px }
+}
+@media screen and (max-width:650px) {
+  body header { min-height:56px; padding-block:10px }
+  body main { position:relative; padding-top:0 }
+  main aside { position:absolute; top:10px; left:20px; right:20px; margin:0; z-index:3; pointer-events:none }
+  main aside > * { pointer-events:auto }
+  main #reading { padding:10px 0 20px; border:0; border-radius:0; box-shadow:none; background:transparent }
+  main #directory-toggle { position:static; width:71px; padding:6px 10px; min-height:44px; z-index:2; border-radius:8px; border-color:var(--line); font-size:14px }
+  main #directory { position:absolute; top:48px; left:0; width:100%; z-index:5; border:1px solid var(--line); box-shadow:0 12px 34px #1021121a; border-radius:12px; max-height:64dvh; overflow:auto }
+  body:not(.focused) .reading-bar { padding-left:76px; gap:4px; margin-bottom:16px }
+  body:not(.focused) #reading #section { display:none }
+  #reading .reading-bar #focus-reading { min-height:44px; padding:6px 8px }
+  #reading #title { font-size:clamp(22px,6.6vw,28px); line-height:1.45 }
+  #reading #body { padding-top:16px }
+  .article-pagination { margin-top:18px }
+}
+@media screen and (max-width:370px) { body:not(.focused) #article-index { display:none } }
