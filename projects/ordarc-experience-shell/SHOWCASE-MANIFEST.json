@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "0153d03b39835be41351e271c23654cbcd4014a9",
+  "sourceCommit": "678f713315305d69273ee4417c7bdbb50184c8ad",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "26e91d2120341266dda6498417748a23aa8773a1701ecf1c2e591e79ed263b25",
+  "sourceTreeSha256": "7f0040329386e12d76931d222a3ee06e3eb5963d4f794b5f314a2cf43db2ec2f",
   "files": [
     {
       "path": ".gitignore",
@@ -135,8 +135,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 16302,
-      "sha256": "e5cbcdaac092aa0b7706a4cf6f967113e0e4f3f98e7a4fdc473ac192be214705"
+      "bytes": 16752,
+      "sha256": "06acb73f7013afddab5a4b828786fce3f9b24d52d627b4b5110400b27dec3503"
     },
     {
       "path": "guide/ordarc.svg",
@@ -150,13 +150,13 @@
     },
     {
       "path": "guide/workbench.css",
-      "bytes": 14920,
-      "sha256": "6f38ad687ea638e2b900584fd24adc776f90040ac3a333015f5bdee3f39850a4"
+      "bytes": 17049,
+      "sha256": "0c9616396d66e3c06d8c3a414748481af6bbe6d1f9a1c28d931a194d99889143"
     },
     {
       "path": "guide/workbench.js",
-      "bytes": 2340,
-      "sha256": "9586a4de590c407dca17562cbf51401d07c523efc140b663e1af15f379dbb829"
+      "bytes": 4551,
+      "sha256": "e03cc26b03e5c98679f5f020f870b77e9b1fb91651b315b294d8dbc3f30f95d2"
     },
     {
       "path": "guide/ziwei.webp",
