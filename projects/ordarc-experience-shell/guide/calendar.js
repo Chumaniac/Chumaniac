@@ -47,15 +47,26 @@ const civil=document.getElementById('civil');
   let startDay = '';
   const eventScope=document.getElementById('event-scope');
   const rangeToggle = document.getElementById('use-range');
+  function exportDates() {
+    if (!validDay(civil.value)) return null;
+    const range = eventScope.value === 'range' && validDay(startDay) && startDay !== civil.value;
+    const [first,last] = [range ? startDay : civil.value, civil.value].sort();
+    return {first, last, range, count: (Date.parse(last)-Date.parse(first))/86400000+1};
+  }
   function syncRangeToggle(){
+    const dates = exportDates();
     rangeToggle.hidden = eventScope.options[1].disabled;
-    const range = eventScope.value === 'range' && !rangeToggle.hidden;
-    rangeToggle.setAttribute('aria-pressed', String(range));
+    rangeToggle.setAttribute('aria-pressed', String(Boolean(dates?.range)));
     if (!rangeToggle.hidden) {
       const count = Math.abs(civil.valueAsNumber - Date.parse(startDay)) / 86400000 + 1;
-      rangeToggle.textContent = (range ? '已选整段 · ' : '选整段导出 · ') + count + ' 天';
+      rangeToggle.textContent = (dates.range ? '已选整段 · ' : '选整段导出 · ') + count + ' 天';
     }
-    saveCalendar.textContent = range ? '导出区间日程' : '导出日历文件';
+    days.classList.toggle('export-range', Boolean(dates?.range));
+    document.getElementById('export-dates').textContent = dates
+      ? dates.range ? dates.first + ' — ' + dates.last : dates.first
+      : '请先选择有效日期';
+    document.getElementById('export-count').textContent = dates ? dates.count + ' 天' : '';
+    saveCalendar.textContent = dates ? '导出日历 · ' + dates.count + ' 天' : '导出日历';
   }
   rangeToggle.onclick = () => {
     eventScope.value = eventScope.value === 'range' ? 'day' : 'range';
@@ -152,9 +163,9 @@ const civil=document.getElementById('civil');
   }
   const saveCalendar=document.getElementById('save-calendar');
   saveCalendar.onclick=()=>{
-    if(!validDay(civil.value))return;
-    const range=eventScope.value==='range' && validDay(startDay) && startDay!==civil.value;
-    const [first,last]=[range?startDay:civil.value,civil.value].sort();
+    const dates=exportDates();
+    if(!dates)return;
+    const {first,last,range}=dates;
     // All-day events use civil dates. The end date is exclusive in iCalendar.
     const compact=date=>date.replaceAll('-','');
     const next=new Date(Date.parse(last)+86400000).toISOString().slice(0,10);

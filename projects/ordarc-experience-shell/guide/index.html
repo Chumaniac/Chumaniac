@@ -144,11 +144,9 @@ SOFTWARE.
       </div>
       <div class="schedule">
         <div class="interval">
-          <button id="pin-day" type="button" aria-pressed="false">设为起点</button>
-          <span id="day-distance" role="status">选两个日期算天数，本标签页可接着查看。</span>
           <button type="button" data-range-shift="-1" hidden>上一段</button>
           <button type="button" data-range-shift="1" hidden>下一段</button>
-          <button type="button" id="use-range" aria-pressed="false" aria-controls="event-scope" hidden></button>
+
           <button type="button" id="swap-days" hidden>交换起止</button>
           <button type="button" id="go-start" hidden>回起点</button>
         </div>
@@ -162,12 +160,16 @@ SOFTWARE.
           <p id="offset-note" role="status"></p>
         </details>
         <div class="calendar-export">
+          <div class="export-preview" role="status">
+            <span>日历文件 · 全天</span><strong id="export-count"></strong>
+            <output id="export-dates" for="civil event-scope"></output>
+          </div>
           <label>日程标题<input id="event-title" type="text" maxlength="120" autocomplete="off" placeholder="选填，默认使用日期"></label>
           <select id="event-scope" aria-label="保存到日历的日期范围">
             <option value="day">所选日期</option>
             <option value="range" disabled>整个区间（含首尾）</option>
           </select>
-          <button type="button" id="save-calendar" title="下载可导入系统日历的 .ics 文件">导出日历文件</button>
+          <button type="button" id="save-calendar" aria-describedby="export-dates export-count" title="下载可导入系统日历的 .ics 文件">导出日历文件</button>
         </div>
       </div>
       <section class="calendar" id="month-view" aria-label="月历">
@@ -185,6 +187,11 @@ SOFTWARE.
           <div class="tools"><button id="today">今天</button><button id="back-month" aria-label="上个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button><button id="forward-month" aria-label="下个月"><svg aria-hidden="true" focusable="false" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button></div>
         </div>
         <div class="month-days" id="month-days" role="group" aria-labelledby="month-name" aria-describedby="keys"></div>
+        <div class="date-pair">
+          <button id="pin-day" type="button" aria-pressed="false">设为起点</button>
+          <span id="day-distance" role="status">选两个日期算天数，本标签页可接着查看。</span>
+          <button type="button" id="use-range" aria-pressed="false" aria-controls="event-scope" hidden></button>
+        </div>
         <div class="examples"><label for="civil">公历</label><input aria-label="公历日期" type="date" id="civil" min="1901-01-01" max="2100-12-31" value="2024-02-10">
           <button type="button" data-date="2024-02-10" aria-pressed="true">正月示例</button>
           <button type="button" data-date="2023-03-22" aria-pressed="false">闰月示例</button>

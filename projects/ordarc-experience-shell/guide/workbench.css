@@ -313,3 +313,25 @@ footer { padding: 12px 0 32px; gap: 24px }
 #month-days button:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
 #day-distance { font-variant-numeric:tabular-nums; line-height:1.75 }
 @media(max-width:760px) { #use-range { flex-basis:100%; min-height:44px } }
+
+.date-pair { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px 0; font-size:13px; border-block:1px solid var(--line); margin-top:12px }
+.date-pair #use-range { flex:1 0 100%; min-height:44px }
+#month-days:not(.export-range) button.between { background:transparent; border-color:transparent }
+#month-days:not(.export-range) .anchor[aria-pressed=false] { background:transparent; border-style:dashed }
+#month-days.export-range button:is(.anchor,.between) { background:color-mix(in srgb,var(--bright) 18%,var(--panel)); border-color:transparent; color:var(--bright) }
+#month-days.export-range button.anchor { border-color:var(--bright) }
+.export-preview { width:100%; display:grid; grid-template-columns:1fr auto; gap:6px; padding:14px; border-radius:12px; background:var(--soft); color:var(--muted); font-variant-numeric:tabular-nums }
+.export-preview output { grid-column:1/-1; color:var(--ink); font-size:clamp(14px,1.25vw,18px); font-weight:550; overflow-wrap:anywhere }
+.export-preview strong { color:var(--bright) }
+.schedule .interval:not(:has(button:not([hidden]))) { display:none }
+@media(max-width:760px) {
+  #calendar .poster { display:grid; grid-template-columns:1fr auto; align-items:center }
+  #calendar .poster>span:first-child { grid-column:1/-1 }
+  #calendar .poster #year { grid-column:1 }
+  #calendar .poster .foot { grid-column:2; grid-row:2/4; flex-direction:column-reverse; width:auto; font-size:11px; margin:0 }
+  #calendar .poster :is(#hint,#copy-fallback) { grid-column:1/-1; margin-block:6px 0 }
+  #calendar #lunar { font-size:24px }
+  #calendar .spread { gap:10px }
+  .schedule { display:flex; flex-direction:column }
+  #offset-tool { order:1 }
+}
