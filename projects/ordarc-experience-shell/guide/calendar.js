@@ -46,7 +46,22 @@ const civil=document.getElementById('civil');
   const rangeKey = 'ordarc.calendar.range.v1';
   let startDay = '';
   const eventScope=document.getElementById('event-scope');
-  eventScope.addEventListener('change', saveRange);
+  const rangeToggle = document.getElementById('use-range');
+  function syncRangeToggle(){
+    rangeToggle.hidden = eventScope.options[1].disabled;
+    const range = eventScope.value === 'range' && !rangeToggle.hidden;
+    rangeToggle.setAttribute('aria-pressed', String(range));
+    if (!rangeToggle.hidden) {
+      const count = Math.abs(civil.valueAsNumber - Date.parse(startDay)) / 86400000 + 1;
+      rangeToggle.textContent = (range ? '已选整段 · ' : '选整段导出 · ') + count + ' 天';
+    }
+    saveCalendar.textContent = range ? '导出区间日程' : '导出日历文件';
+  }
+  rangeToggle.onclick = () => {
+    eventScope.value = eventScope.value === 'range' ? 'day' : 'range';
+    eventScope.dispatchEvent(new Event('change'));
+  };
+  eventScope.addEventListener('change', () => { saveRange(); syncRangeToggle(); });
   const offsetNote=document.getElementById('offset-note');
   const offsetInput=document.getElementById('day-offset');
   document.getElementById('offset-form').onsubmit=event=>{
@@ -168,6 +183,7 @@ const civil=document.getElementById('civil');
     saveCalendar.disabled=!ok;
     eventScope.options[1].disabled=!ok || !startDay || startDay===civil.value;
     if(eventScope.options[1].disabled)eventScope.value='day';
+    syncRangeToggle();
     pin.disabled = !ok && !startDay;
     pin.textContent = startDay ? '取消起点' : '设为起点';
     pin.setAttribute('aria-pressed', String(Boolean(startDay)));
@@ -232,7 +248,8 @@ const civil=document.getElementById('civil');
     const day=(new Date(civil.valueAsNumber).getUTCDay()+6)%7;
     const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-day,End:6-day}[event.key];
     const page=event.key==='PageUp'?-1:event.key==='PageDown'?1:0;
-    if(!page && (typeof delta!=='number'||event.shiftKey))return;
+    if(!page && typeof delta!=='number')return;
+    if(!page && event.shiftKey && !startDay) startDay=civil.value;
     event.preventDefault();
     const target=page?monthShift(civil.value,page*(event.shiftKey?12:1),desiredDay):
       new Date(civil.valueAsNumber+delta*86400000).toISOString().slice(0,10);
@@ -250,7 +267,11 @@ const civil=document.getElementById('civil');
   next.onclick=()=>turnPage(1);
   days.onclick=event=>{
     const date=event.target.closest('button')?.dataset.civil;
-    if(date){civil.value=date;updateCalendar();event.target.closest('button').focus({preventScroll:true});}
+    if(!date)return;
+    if(event.shiftKey && !startDay && validDay(civil.value))startDay=civil.value;
+    civil.value=date;
+    updateCalendar();
+    event.target.closest('button').focus({preventScroll:true});
   };
   let version=0;
   function updateCalendar(paging = false){

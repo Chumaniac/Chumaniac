@@ -26,6 +26,15 @@ for (const button of weights) {
     stroke:getComputedStyle(button).getPropertyValue('--bar').trim(),
     'stroke-dasharray':length+' '+(100-length), 'stroke-dashoffset':-consumed,
   })) arc.setAttribute(name, String(value));
+  // The labelled list buttons remain the keyboard equivalents of the painted arcs.
+  const title = document.createElementNS('http://www.w3.org/2000/svg','title');
+  title.textContent = meter.getAttribute('aria-label') + ' · ' + meter.value + '%';
+  arc.append(title);
+  arc.addEventListener('click', () => button.click());
+  arc.addEventListener('pointerenter', () => button.classList.add('linked'));
+  arc.addEventListener('pointerleave', () => button.classList.remove('linked'));
+  button.addEventListener('pointerenter', () => arc.classList.add('linked'));
+  button.addEventListener('pointerleave', () => arc.classList.remove('linked'));
   ring.append(arc);
   consumed += meter.value;
   button.addEventListener('click', () => {

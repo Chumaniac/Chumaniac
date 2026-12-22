@@ -301,3 +301,15 @@ footer { padding: 12px 0 32px; gap: 24px }
   #pillars button { min-height:110px }
   .intro::before { inset-inline:0 }
 }
+
+#weight-ring circle { cursor:pointer; pointer-events:visiblePainted }
+#weight-ring circle:is(:hover,.linked) { stroke-width:15; opacity:1 }
+#elements button.linked { border-color:var(--bar); background:var(--soft) }
+#use-range { color:var(--focus); border-color:var(--outline); border-radius:10px }
+#use-range[aria-pressed=true] { color:var(--on-bright); background:var(--bright) }
+#month-days button.between { border-radius:6px; background:var(--selected); border-block-color:var(--outline) }
+#month-days button.anchor[aria-pressed=false] small { color:var(--focus) }
+#month-days button[aria-pressed=true] { font-weight:650; box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--outline) }
+#month-days button:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+#day-distance { font-variant-numeric:tabular-nums; line-height:1.75 }
+@media(max-width:760px) { #use-range { flex-basis:100%; min-height:44px } }
