@@ -159,15 +159,45 @@ if (typeof document !== "undefined") {
   };
   const focusButton = byId("focus-reading");
   const settings = document.querySelector(".reading-settings");
-  settings.addEventListener("keydown", e => {
+  function finishType() {
+    settings.open = false;
+    settings.querySelector("summary").focus({preventScroll:true});
+  }
+  byId("finish-type").onclick = finishType;
+  let paragraph;
+  function rememberParagraph() {
+    const line = Math.max(0, document.querySelector(".reading-bar").getBoundingClientRect().bottom);
+    const next = Array.from(byId("body").children).find(p => p.getBoundingClientRect().bottom > line);
+    if (paragraph?.node !== next) {
+      paragraph?.node.removeAttribute("data-reading");
+      next?.setAttribute("data-reading", "");
+    }
+    paragraph = next && {node:next, top:next.getBoundingClientRect().top};
+  }
+  function keepReadingPosition() {
+    if (!settings.open || !paragraph?.node.isConnected || !window.scrollY) return;
+    const shift = paragraph.node.getBoundingClientRect().top - paragraph.top;
+    if (Math.abs(shift) >= 1) window.scrollBy({top:shift, behavior:"instant"});
+  }
+  settings.addEventListener("toggle", () => {
+    if (settings.open) {
+      closeDirectory();
+      rememberParagraph();
+      window.addEventListener("scroll", rememberParagraph, {passive:true});
+    } else {
+      window.removeEventListener("scroll", rememberParagraph);
+      paragraph?.node.removeAttribute("data-reading");
+      paragraph = undefined;
+    }
+  });
+  document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !e.isComposing && settings.open) {
       e.preventDefault();
-      settings.open = false;
-      settings.querySelector("summary").focus();
+      finishType();
     }
   });
   document.addEventListener("click", e => {
-    if (settings.open && !settings.contains(e.target)) settings.open = false;
+    if (settings.open && !settings.contains(e.target) && !night.contains(e.target)) settings.open = false;
   });
   function focusReading(on) {
     settings.open = false;
@@ -209,7 +239,9 @@ if (typeof document !== "undefined") {
         current = article.id;
         render();
         closeDirectory();
-        document.querySelector("article").focus();
+        const reading = byId("reading");
+        reading.focus({preventScroll:true});
+        reading.scrollIntoView({block:"start"});
       };
       list.append(button);
     }
@@ -304,6 +336,7 @@ if (typeof document !== "undefined") {
     /* Native selects remain usable. */
   }
   function savePreferences() {
+    keepReadingPosition();
     cancelImport("已停止导入。");
     try {
       localStorage.setItem(
@@ -319,6 +352,7 @@ if (typeof document !== "undefined") {
   }
   byId("preferences").addEventListener("change", savePreferences);
   byId("preferences").addEventListener("reset", () => {
+    requestAnimationFrame(keepReadingPosition);
     cancelImport("已停止导入。");
     try {
       localStorage.removeItem(preferenceKey);

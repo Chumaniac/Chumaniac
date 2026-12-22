@@ -576,13 +576,39 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
     #handover #sheet-status { margin-bottom:0 }
     @media(max-width:680px){
       #handover .panel-head { padding-bottom:6px }
-      #handover .sheet-filters { display:flex; flex-wrap:nowrap; overflow:auto; scrollbar-width:thin; max-width:100%; gap:4px }
-      #handover .sheet-filters button { flex:none; padding:6px 10px; white-space:nowrap }
+      #handover .sheet-filters { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); max-width:100%; gap:4px }
+      #handover .sheet-filters button { grid-column:span 2; padding:5px 2px; font-size:13px; gap:4px; white-space:normal }
+      #handover .sheet-filters button:nth-child(-n+2) { grid-column:span 3 }
+      #sheet-rows summary { padding:10px 4px;gap:4px 8px }
       #handover .sheet-tools { min-width:0; gap:8px }
       #handover .sheet-progress { margin-block:6px; padding-block:8px }
       #handover .sheet-downloads { gap:6px; margin-bottom:10px }
       #handover .sheet-downloads button { padding:10px 8px; font-size:13px }
       #handover #sheet-search { margin-top:8px }
+    }
+    #sheet-rows details[open] summary { box-shadow:inset 3px 0 var(--accent);padding-inline-start:12px }
+    #sheet-rows .sheet-proof { align-items:start; padding:12px;gap:8px; font-variant-numeric:tabular-nums }
+    .sheet-proof+.sheet-proof { border-top:1px solid var(--line) }
+    .proof-change { display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;flex-basis:100%;font-size:14px }
+    .proof-change del { color:var(--warn-ink) }
+    .proof-change ins { color:var(--accent);text-decoration:none;font-weight:650 }
+    #sheet-status { scroll-margin-block:120px }
+    #sheet-rows details { scroll-margin-block:94px 22px }
+    #sheet-rows summary:focus-visible { outline:2px solid var(--accent);outline-offset:-2px }
+    #sheet-rows .proof-set { overscroll-behavior:contain }
+    #handover #show-pending:not([hidden]) { min-height:44px;border:1px solid var(--line);margin:6px 0 12px;color:var(--accent) }
+    @media (prefers-reduced-motion:no-preference) {
+      #sheet-rows details[open] .proof-set { animation:show-paper 140ms ease-out }
+      @keyframes show-paper { from {opacity:.4;transform:translateY(3px)} }
+    }
+    @media screen and (min-width:851px) {
+      #sheet-rows:has(details[open]) { position:relative; padding-inline-end:42%; min-height:320px }
+      #sheet-rows:has(details[open]) summary { grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding:12px }
+      #sheet-rows:has(details[open]) .sheet-label { grid-column:1;grid-row:2 }
+      #sheet-rows:has(details[open]) .sheet-values { grid-column:2;grid-row:2;text-align:end }
+      #sheet-rows:has(details[open]) .sheet-toggle { grid-column:2;grid-row:1;justify-self:end }
+      #sheet-rows:has(details[open]) .sheet-result { grid-column:1/-1 }
+      #sheet-rows .proof-set { position:absolute; inset:0 0 0 auto; width:40%; background:var(--surface-2);border-radius:12px;overflow:auto }
     }
   </style>
 <!--
@@ -771,6 +797,7 @@ SOFTWARE.
         </div>
         <div id="sheet-rows"></div>
         <p id="sheet-empty" hidden></p>
+        <button type="button" id="show-pending" hidden>查看整班待核对</button>
         <details class="sheet-transfer">
           <summary>换台电脑继续核对</summary>
           <p>「复制交班摘要」和「整班交接」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
@@ -1381,6 +1408,7 @@ SOFTWARE.
       const added=incoming.filter(line=>!corrections.includes(line));
       if(!added.length)return renderSheet('这些修正都已记录。');
       undone.length=0;
+      for(const line of added)correctionViews.delete(line);
       corrections.push(...added);
       sheetStorage();
       reviewLine=0;sheetFilter='fixed';search.value='';
@@ -1391,6 +1419,8 @@ SOFTWARE.
   };
   const sheetFilters=document.querySelectorAll('[data-sheet]');
   let sheetFilter='pending';
+  // Keep the view for each corrected sample row only for this session.
+  const correctionViews=new Map();
   function part(tag,text,cls=''){
     const node=document.createElement(tag);
     node.className=cls;
@@ -1401,7 +1431,19 @@ SOFTWARE.
     const details=document.createElement('details'),summary=document.createElement('summary');
     const {line,record:r,reason,status,related}=row;
     details.dataset.line=String(line);
-    summary.addEventListener('click',()=>{reviewLine=line;});
+    details.name='shift-proof';
+    summary.addEventListener('click',()=>{
+      reviewLine=line;
+      // Keep one comparison visible even on engines without exclusive details groups.
+      if(!details.open && matchMedia('(max-width:850px)').matches){
+        requestAnimationFrame(()=>{
+          if(details.open)details.scrollIntoView({block:'nearest'});
+        });
+      }
+      for(const other of byId('sheet-rows').querySelectorAll('details[open]')){
+        if(other!==details)other.open=false;
+      }
+    });
     const label=part('strong',r.requestId||'未填编号','sheet-label');
     label.append(part('small',r.at+' · '+r.species));
     const values=part('span',r.catchKg==null?'未填渔获量':r.catchKg+' 公斤','sheet-values');
@@ -1410,26 +1452,39 @@ SOFTWARE.
       part('span',status,reason?'sheet-result sheet-issue':'sheet-result'),
       part('span','对照原单','sheet-toggle'));
     details.append(summary);
+    const proofSet=part('div','','proof-set');
+    details.append(proofSet);
     for(const number of [line,...related]){
       const {paper,record}=rows[number-2];
       const proof=part('div','','sheet-proof'),text=part('p','');
       text.append(part('strong','第 '+number+' 行原单 · '+paper.requestId),
         part('small',[paper.at,paper.species,paper.catchKg+' 公斤',paper.effortHours+' 小时'].join(' · ')));
       proof.append(text);
-      if(paper.requestId!==record.requestId||paper.catchKg!==record.catchKg||paper.effortHours!==record.effortHours){
+      const differences=[
+        ['requestId','登记编号',''],['catchKg','渔获量',' 公斤'],['effortHours','时长',' 小时']
+      ].filter(([key])=>paper[key]!==record[key]);
+      for (const [key,name,unit] of differences) {
+        const change=part('div','','proof-change');
+        const value=record[key]==null?'未填':record[key]+unit;
+        change.append(part('span',name),part('del',value),part('span','→'),part('ins',paper[key]+unit));
+        proof.append(change);
+      }
+      if(differences.length){
         const fix=part('button','按原单修正第 '+number+' 行','action');
         fix.type='button';
         fix.onclick=()=>{
           if(corrections.includes(number))return;
           undone.length=0;
+          correctionViews.set(number,{filter:sheetFilter,query:search.value});
           corrections.push(number);sheetStorage();
           reviewLine=number;
           renderSheet('已修正第 '+number+' 行。');
-          if(!focusIssue())byId('sheet-status').focus();
+          byId('sheet-status').focus({preventScroll:true});
+          byId('sheet-status').scrollIntoView({block:'nearest'});
         };
         proof.append(fix);
       }
-      details.append(proof);
+      proofSet.append(proof);
     }
     return details;
   }
@@ -1462,6 +1517,10 @@ SOFTWARE.
   });
   const search=byId('sheet-search');
   search.oninput=()=>{reviewLine=0;renderSheet();};
+  byId('show-pending').onclick=()=>{
+    search.value='';sheetFilter='pending';reviewLine=0;
+    renderSheet();focusIssue();
+  };
   search.onkeydown=event=>{
     if(event.isComposing)return;
     if(event.key==='Escape'){event.preventDefault();search.value='';search.oninput();}
@@ -1498,6 +1557,10 @@ SOFTWARE.
     byId('sheet-rows').replaceChildren(...visible.map(row=>sheetEntry(row,rows)));
     byId('sheet-empty').hidden=visible.length>0;
     byId('sheet-empty').textContent=query?'当前分类下没有找到该编号或鱼种。请清空查找或切换分类。':sheetFilter==='fixed'?'还没有修正记录。请先对照原单。':count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
+    if(query && !visible.length && matching.length && sheetFilter==='pending'){
+      byId('sheet-empty').textContent='本次筛选已核完。'+(count?'整班还有 '+count+' 行待核对。':'整班已核完。');
+    }
+    byId('show-pending').hidden=visible.length>0 || !count || (!query && sheetFilter==='pending');
     const handover=byId('save-handover');
     const {outstanding,corrected}=handoverRows(rows);
     const shift=[...outstanding,...corrected];
@@ -1543,9 +1606,13 @@ SOFTWARE.
     (redo?corrections:undone).push(reviewLine);
     sheetStorage();
     const rows=auditSheet(slips,corrections);
-    if(!sheetSelection(rows,'all',search.value).some(row=>row.line===reviewLine))search.value='';
-    if(!sheetSelection(rows,sheetFilter).some(row=>row.line===reviewLine)){
-      sheetFilter=redo?'fixed':'pending';
+    const view=correctionViews.get(reviewLine);
+    if(view){
+      sheetFilter=view.filter;
+      search.value=view.query;
+    }else{
+      if(!sheetSelection(rows,'all',search.value).some(row=>row.line===reviewLine))search.value='';
+      if(!sheetSelection(rows,sheetFilter).some(row=>row.line===reviewLine))sheetFilter=redo?'fixed':'pending';
     }
     renderSheet('已'+(redo?'重做':'撤销')+'第 '+reviewLine+' 行的修正。');
     if(!focusIssue(true))byId('sheet-status').focus();

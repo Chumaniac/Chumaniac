@@ -600,3 +600,48 @@ button:disabled {
   .article-pagination { margin-top:18px }
 }
 @media screen and (max-width:370px) { body:not(.focused) #article-index { display:none } }
+
+@media screen {
+  .article-pagination button:disabled, .article-pagination:not(:has(button:enabled)) { display:none }
+  #reading .article-pagination #next { text-align:end }
+  .type-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font:15px system-ui,sans-serif }
+  .type-heading button { min-height:40px; border:0; background:#e6ede1; border-radius:8px; padding-inline:16px }
+  .night .type-heading button { background:#364c40 }
+  #preferences label { font-size:13px }
+  #reading #body { text-wrap:pretty; overflow-wrap:anywhere }
+  #reading #body p { scroll-margin-top:78px }
+  #reading #pref-status { display:block; padding-top:6px; min-height:1.6em }
+}
+@media screen and (min-width:901px) {
+  body:not(.focused) main { position:relative }
+  body:not(.focused) .reading-bar { position:static }
+  main:has(.reading-settings[open]) aside { visibility:hidden }
+  main { --reader-inset:clamp(20px,4vw,48px) }
+  .preference-panel {
+    inset:28px auto auto var(--reader-inset);
+    width:max(190px,calc((100% - 2 * var(--reader-inset)) * .23));
+    border:0; box-shadow:none; background:transparent; padding:0;
+  }
+  .preference-panel #preferences { grid-template-columns:1fr; gap:16px }
+  .preference-panel #preferences select { margin:6px 0 0 }
+  .night .preference-panel { background:transparent }
+}
+@media screen and (max-width:900px) {
+  .preference-panel { position:fixed; inset:auto 0 0; margin:auto; width:min(100%,540px); max-height:42dvh; overflow:auto; overscroll-behavior:contain; padding:12px 18px max(12px,env(safe-area-inset-bottom)); border-radius:18px 18px 0 0; box-shadow:0 -6px 38px #09181117 }
+  #reading:has(.reading-settings[open]) { padding-bottom:min(42dvh,290px) }
+  .type-heading { margin-bottom:4px }
+  .preference-panel #preferences { align-items:end; gap:6px 12px }
+  .preference-panel #preferences :is(select,button) { margin:2px 0; font-size:15px }
+  .preference-panel #pref-status:empty { display:none }
+}
+
+@media screen {
+  #body p[data-reading] { position:relative }
+  #body p[data-reading]::before { content:""; position:absolute; inset: .38em auto .38em -11px; width:2px; background:currentColor; opacity:.35; border-radius:2px }
+  .preference-panel #finish-type { min-height:40px;padding-inline:12px }
+  .reading-settings summary:focus-visible { outline:2px solid currentColor; outline-offset:2px }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .reading-settings[open] .preference-panel { animation:reveal-settings .14s ease-out }
+  @keyframes reveal-settings { from { opacity:.4;translate:0 4px } }
+}

@@ -707,3 +707,55 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   #paper-panel .panelhead { padding-block:10px }
   #work-view .checkpoint .button { min-height:44px }
 }
+
+@media screen {
+  .review-stack { min-width:0; align-self:stretch }
+  #margin-dock { background:var(--surface-card); border:1px solid var(--border); border-left:3px solid var(--brand); border-radius:10px; padding:12px 16px; margin-bottom:18px; max-height:56dvh; overflow:auto; overscroll-behavior:contain }
+  .margin-bar { display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 14px var(--font-sans) }
+  #work-view #close-margin { min-height:38px;font-size:13px;padding:6px 10px }
+  #margin-notes .margin-comment { margin:0; padding:0; background:transparent; font-size:14px; line-height:1.65; overflow-wrap:anywhere }
+  #margin-notes q { display:block; padding:10px 12px; margin:10px 0; background:var(--surface-muted); font:17px/1.65 'Songti SC',serif; border-radius:7px;max-height:7em;overflow:auto;white-space:pre-wrap }
+  #margin-notes .margin-input { display:block; width:100%; padding:10px; min-height:84px; max-height:25dvh; resize:vertical; margin:10px 0 0; background:var(--surface-card); color:inherit; border:1px solid var(--border); border-radius:7px; font:16px/1.6 var(--font-sans) }
+  #margin-notes .comment-link { min-height:42px;margin-right:14px }
+  #marked-paper .ink-mark { scroll-margin-top:96px }
+  .review-stack:has(#margin-dock:not([hidden])) #report .scorehero { background:transparent; box-shadow:none }
+}
+@media screen and (min-width:851px) {
+  #margin-dock { position:sticky; top:10px; z-index:2;box-shadow:0 3px 18px color-mix(in srgb,var(--text-primary) 5%,transparent) }
+  .review-stack:has(#margin-dock:not([hidden])) #report .feedback { scroll-margin-top:calc(56dvh + 20px) }
+}
+@media screen and (max-width:850px) {
+  .workspace[data-pane=review] #margin-dock { display:none }
+  #margin-dock { position:fixed;inset:auto 0 0;z-index:6;max-height:40dvh; margin:0 auto; max-width:590px; border:1px solid var(--border);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px color-mix(in srgb,var(--text-primary) 9%,transparent); padding:8px 16px max(6px,env(safe-area-inset-bottom)) }
+  #margin-notes q { margin-block:4px;padding:5px 9px; font-size:15px; max-height:3.7em }
+  #margin-notes .margin-input { min-height:68px;margin-top:5px }
+  .workspace[data-pane=paper]:has(#margin-dock:not([hidden])) #paper-panel { padding-bottom:43dvh }
+  #marked-paper .ink-mark {scroll-margin-block:162px 40dvh}
+  #work-view .lesson { gap:6px; margin-block:4px 10px }
+  #work-view .lesson .toolbar { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:end }
+  #work-view .lesson .rubric-chip { grid-column:1/-1;display:flex;align-items:center;padding:2px 0;gap:8px }
+  #work-view .lesson .rubric-chip small { margin:0 }
+}
+#work-view #rule-toggle { display:none }
+#paper-panel #essay { scroll-margin-top:76px }
+@media screen and (max-width:850px) {
+  #work-view .lesson .toolbar { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center }
+  #work-view .lesson .toolbar .sample-picker { grid-column:1;min-width:0;width:auto }
+  #work-view .lesson .toolbar .sample-picker label { position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden }
+  #work-view #rule-toggle { display:inline-flex;min-height:44px;padding:5px 10px;font-size:13px }
+  #rule-toggle::after { content:"＋" }
+  #rule-toggle[aria-expanded=true]::after { content:"−" }
+  #work-view #rule-toggle[aria-expanded=false] ~ :is(#language-rule,#rubric) { display:none }
+  #work-view .lesson .toolbar #rubric { display:grid;grid-column:2;align-self:center;justify-self:end;gap:4px }
+  #work-view .lesson #language-rule { min-width:0 }
+  #work-view .lesson #policy { min-width:0;width:100%;font-size:16px }
+  #paper-panel #mark-tools:not([hidden]) { gap:3px; padding-block:5px; margin-inline:3% }
+  #paper-panel #mark-index { flex-wrap:nowrap;overflow-x:auto;justify-content:safe center }
+  #paper-panel #mark-index button { flex:none }
+  #paper-panel #mark-tools button { min-height:42px }
+  #paper-panel .paper-writing #marked-paper { padding-top:6px }
+  #margin-dock { margin-bottom:0 }
+  #margin-dock .margin-bar { position:sticky;top:-8px;background:var(--surface-card);padding-block:4px }
+  #work-view #close-margin { min-height:42px }
+}
+@media print { #margin-dock { display:none } }

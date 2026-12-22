@@ -47,6 +47,24 @@ function continueReview(){
 }
 $('edit-review').onclick=()=>report.mode==='manual-review'?continueReview():editField('score-0');
 let markIndex=-1;
+const marginDock=$('margin-dock');
+function revealMark(mark) {
+  const bounds=mark.getBoundingClientRect();
+  const mobile=matchMedia('(max-width:850px)').matches;
+  const top=Math.max(0,$('mark-tools').getBoundingClientRect().bottom);
+  const bottom=mobile ? marginDock.getBoundingClientRect().top : innerHeight;
+  if(bounds.top<top || bounds.bottom>bottom)
+    mark.scrollIntoView({block:'center',behavior:'instant'});
+}
+function dismissMargin(){
+  const mark=$('marked-paper').querySelector('[aria-expanded=true]');
+  if(markIndex>=0)openMark(markIndex);
+  mark?.focus({preventScroll:true});
+}
+$('close-margin').onclick=dismissMargin;
+marginDock.onkeydown=event=>{
+  if(event.key==='Escape'&&!event.isComposing){event.preventDefault();dismissMargin();}
+};
 function syncFeedback(){
   const active=$('mark-index').querySelector('[aria-pressed=true]')?.getAttribute('aria-controls');
   for(const card of $('report').querySelectorAll('.feedback')){
@@ -69,12 +87,15 @@ function openMark(index,focus=false){
   });
   $('mark-place').textContent=collapse?'共 '+marks.length+' 条批注':(index+1)+' / '+marks.length+' 条批注';
   syncFeedback();
+  marginDock.hidden=collapse;
   if(collapse)return;
+  $('margin-count').textContent='原句旁批　'+(index+1)+' / '+marks.length;
+  marginDock.scrollTop=0;
   const comment=$(mark.getAttribute('aria-controls'));
   mark.setAttribute('aria-expanded','true');
   comment.hidden=false;
   if(focus)mark.focus({preventScroll:true});
-  comment.scrollIntoView({block:'nearest'});
+  revealMark(mark);
 }
 function stepMark(direction){
   const count=$('marked-paper').querySelectorAll('.ink-mark').length;
@@ -97,6 +118,8 @@ document.addEventListener('keydown',event=>{
 });
 function editOriginal() {
   markIndex=-1;
+  marginDock.hidden=true;
+  $('margin-notes').replaceChildren();
   if(!$('marked-paper').hidden)$('return-marks').hidden=false;
   $('annotate').hidden=report?.mode!=='manual-review';
   $('mark-tools').hidden=true;
@@ -106,7 +129,15 @@ function editOriginal() {
   syncFeedback();
   $('marked-paper').replaceChildren();
 }
-$('edit-original').onclick=()=>$('essay').focus();
+$('rule-toggle').onclick=event=>{
+  const button=event.currentTarget;
+  button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+};
+$('edit-original').onclick=()=>{
+  const field=$('essay');
+  field.focus({preventScroll:true});
+  field.scrollIntoView({block:'start',behavior:'instant'});
+};
 $('essay').addEventListener('focus',editOriginal);
 // Number both panes in reading order without changing the stored assessment.
 function orderedFeedback(){
@@ -139,7 +170,7 @@ $('annotate').onclick=()=>{
   $('report').querySelector('.report-tab').click();
   showAnnotations();
   openMark(report.margins.findIndex(m=>m.at===at),true);
-  $('marked-paper').querySelector('.margin-comment:not([hidden]) textarea').focus();
+  marginDock.querySelector('.margin-comment:not([hidden]) textarea').focus();
 };
 function showAnnotations() {
   const paper=$('marked-paper');
@@ -158,7 +189,7 @@ function showAnnotations() {
     const comment=el('span',undefined,'margin-comment');
     comment.id='margin-'+i;
     tag.setAttribute('aria-controls',comment.id);
-    comment.append(el('strong',note.title),document.createTextNode(note.body));
+    comment.append(el('q',note.quote),el('strong',note.title),document.createTextNode(note.body));
     comment.hidden=true;
     const toReport=el('button','查看点评 ↗','comment-link');
     toReport.type='button';
@@ -207,7 +238,8 @@ function showAnnotations() {
     jump.setAttribute('aria-controls',comment.id);
     jump.onclick=()=>openMark(position,true);
     $('mark-index').append(jump);
-    paper.append(text.slice(end,at),tag,comment);
+    paper.append(text.slice(end,at),tag);
+    $('margin-notes').append(comment);
     end=at+note.quote.length;
   }
   if(!end)return;
@@ -362,7 +394,7 @@ function renderDetail(index,root){
             if(index!==markIndex)openMark(index,true);
             else {
               mark.focus({preventScroll:true});
-              $(card.dataset.mark).scrollIntoView({block:'nearest'});
+              revealMark(mark);
             }
             return;
           }

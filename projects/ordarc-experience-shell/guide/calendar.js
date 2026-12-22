@@ -68,9 +68,28 @@ const civil=document.getElementById('civil');
     document.getElementById('export-count').textContent = dates ? dates.count + ' 天' : '';
     saveCalendar.textContent = dates ? '导出日历 · ' + dates.count + ' 天' : '导出日历';
   }
+  const compactCalendar = window.matchMedia('(max-width: 910px)');
+  const exportPanel = document.querySelector('.calendar-export');
+  // Keep one set of controls so rotating a phone preserves the title and the selected scope.
+  function placeExport() {
+    const focused = exportPanel.contains(document.activeElement) && document.activeElement;
+    if (compactCalendar.matches) document.querySelector('#month-view .examples').before(exportPanel);
+    else document.querySelector('#calendar .schedule').append(exportPanel);
+    if (focused) focused.focus({preventScroll:true});
+  }
+  if (compactCalendar.matches) placeExport();
+  compactCalendar.addEventListener('change', placeExport);
   rangeToggle.onclick = () => {
     eventScope.value = eventScope.value === 'range' ? 'day' : 'range';
     eventScope.dispatchEvent(new Event('change'));
+    if (compactCalendar.matches) {
+      const selected = days.querySelector('[aria-pressed="true"]');
+      const top = selected?.getBoundingClientRect().top;
+      const bottom = saveCalendar.getBoundingClientRect().bottom;
+      // A tap on a trailing day can put the selected date above the viewport after the month turns.
+      if (top < 16 && bottom - top <= innerHeight - 112) selected.scrollIntoView({block:'start'});
+      else saveCalendar.scrollIntoView({block:'nearest'});
+    }
   };
   eventScope.addEventListener('change', () => { saveRange(); syncRangeToggle(); });
   const offsetNote=document.getElementById('offset-note');
@@ -228,15 +247,17 @@ const civil=document.getElementById('civil');
         const label=document.createElement('small');label.textContent=weekday;days.append(label);
       }
       const offset=(new Date(month+'-01T00:00Z').getUTCDay()+6)%7;
-      for(let i=0;i<offset;i++)days.append(document.createElement('span'));
-      const [year,number]=month.split('-').map(Number);
-      const count=new Date(Date.UTC(year,number,0)).getUTCDate();
-      for(let i=1;i<=count;i++){
-        const date=month+'-'+String(i).padStart(2,'0');
+      const first = Date.parse(month+'-01');
+      // Six stable weeks let a range cross a month boundary without moving the toolbar.
+      for(let cell=0;cell<42;cell++){
+        const date = new Date(first+(cell-offset)*86400000).toISOString().slice(0,10);
+        if(!validDay(date)){ days.append(document.createElement('span')); continue; }
         let result;
         try{result=calendarEntry(date);}catch{}
         const button=document.createElement('button'),small=document.createElement('small');
-        button.dataset.civil=date;button.textContent=String(i);
+        button.dataset.civil=date;
+        button.classList.toggle('neighbor', !date.startsWith(month));
+        button.textContent=String(Number(date.slice(-2)));
         button.setAttribute('aria-label',date+' '+(result?.[1]||'暂不可换算'));
         small.textContent=result?(result[1].endsWith('初一')?result[1].slice(0,-2):result[1].slice(-2)):'—';
         button.append(small);days.append(button);
@@ -273,6 +294,7 @@ const civil=document.getElementById('civil');
     desiredDay ??= Number(civil.value.slice(-2));
     civil.value = monthShift(civil.value,delta,desiredDay);
     updateCalendar(true);
+    days.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
   }
   previous.onclick=()=>turnPage(-1);
   next.onclick=()=>turnPage(1);
@@ -282,7 +304,7 @@ const civil=document.getElementById('civil');
     if(event.shiftKey && !startDay && validDay(civil.value))startDay=civil.value;
     civil.value=date;
     updateCalendar();
-    event.target.closest('button').focus({preventScroll:true});
+    days.querySelector('[aria-pressed="true"]')?.focus();
   };
   let version=0;
   function updateCalendar(paging = false){

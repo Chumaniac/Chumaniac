@@ -9,6 +9,24 @@ window.addEventListener('unhandledrejection', showPageError);
 const exportButton = document.querySelector('#export-android');
 const appleButton = document.querySelector('#export-apple');
 const appleTiming = document.querySelector('#apple-timing');
+const lensApple = document.querySelector('#lens-apple');
+const lensAndroid = document.querySelector('#lens-android');
+const lensDuration = document.querySelector('#lens-duration');
+const omittedTail = document.querySelector('#omitted-tail');
+function showFileEnd() {
+  const apple = lensApple.getAttribute('aria-pressed') === 'true';
+  // The waveform shows one cycle. Only the final cycle loses its trailing silence.
+  const pause = apple && track ? trailingPauseMs(track.draft) : 0;
+  const width = track ? 600 * pause / track.period : 0;
+  omittedTail.setAttribute('x', String(600 - width));
+  omittedTail.setAttribute('width', String(width));
+  lensDuration.textContent = !track ? '等待有效节奏' : pause === track.period
+    ? '仅有停顿，无法导出' : '结束于 ' + (track.total - pause) / 1000 + ' 秒' + (pause ? ' · 斜纹为末轮省略段' : '');
+}
+for (const button of [lensApple, lensAndroid]) button.onclick = () => {
+  for (const option of [lensApple, lensAndroid]) option.setAttribute('aria-pressed', String(option === button));
+  showFileEnd();
+};
 const list = document.querySelector('#steps');
 const trace = document.querySelector('#trace');
 const output = document.querySelector('output');
@@ -543,6 +561,8 @@ function clear(message) {
   platformPreview.hidden = true;
   exportButton.disabled = appleButton.disabled = libraryButton.disabled = true;
   appleTiming.textContent = '';
+  omittedTail.setAttribute('width', '0');
+  lensDuration.textContent = '等待有效节奏';
   output.textContent = message;
 }
 function readDraft() {
@@ -648,6 +668,7 @@ function preview(validForm = false) {
   platformSummary.textContent = `Android 共 ${draft.length * cycles} 步，Apple 共 ${draft.filter(step=>step.value>0).length * cycles} 段振动。停顿通过时间间隔保留。`;
   exportButton.disabled = libraryButton.disabled = false;
   platformPreview.hidden = false;
+  showFileEnd();
   return {draft, cycles};
 }
 function exportCurrent(convert, filename) {
