@@ -478,3 +478,26 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 .fit-cycle button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
 .fit-cycle small{flex:1 0 100%;line-height:1.5}
 @media(max-width:550px){.fit-cycle label{flex-basis:100%}}
+
+/* The handle uses the same 20…120 vertical scale as the SVG trace. */
+.wave-stage { position:relative; margin-block:8px; border-radius:10px; background:linear-gradient(180deg,color-mix(in srgb,var(--scope-grid) 15%,transparent),transparent),radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--scope-muted) 16%,transparent) 1px,transparent 1px); background-size:auto,16px 16px; }
+#main .wave-stage #scope { margin:0; cursor:crosshair }
+#main #wave-level {
+  position:absolute; top:calc(14.285714% - 9px); transform:translateX(-50%);
+  writing-mode:vertical-lr; direction:rtl; appearance:none; background:transparent;
+  min-height:0; height:calc(71.428572% + 18px); width:36px; min-width:0; border:0; margin:0; padding:0;
+  border-radius:8px; cursor:ns-resize; touch-action:none; pointer-events:none; box-shadow:none;
+}
+#main #wave-level::-webkit-slider-thumb { appearance:none; pointer-events:auto; cursor:ns-resize; width:18px; height:18px; background:var(--scope-ink); border:3px solid var(--scope-bg); border-radius:50%; box-shadow:0 0 0 2px var(--scope-readout),0 0 0 8px color-mix(in srgb,var(--scope-readout) 18%,transparent) }
+#main #wave-level::-moz-range-thumb { pointer-events:auto; cursor:ns-resize; width:12px; height:12px; background:var(--scope-ink); border:3px solid var(--scope-bg); border-radius:50%; box-shadow:0 0 0 2px var(--scope-readout) }
+#main #wave-level:focus-visible { outline:2px solid var(--scope-readout) }
+#main .scope-panel { border-radius:18px; border:1px solid var(--scope-grid); background:linear-gradient(155deg,color-mix(in srgb,var(--scope-trace) 6%,var(--scope-bg)),var(--scope-bg) 55%); box-shadow:0 12px 38px color-mix(in srgb,var(--ink) 11%,transparent) }
+#main .scope-panel .transport { border-bottom:1px solid var(--scope-grid); padding-bottom:15px; margin-bottom:14px }
+#main .scope-panel #clock { color:var(--scope-ink); font-size:clamp(17px,1.7vw,24px); letter-spacing:-.045em }
+#main .scope-heading #segment-info { font-size:13px; color:var(--scope-readout) }
+#main .scope-panel #jump-steps button { border-radius:8px; border:1px solid transparent; font:13px var(--mono) }
+#main .scope-panel #jump-steps [aria-current] { border-color:var(--scope-readout) }
+#main .scope-panel #jump-steps button:hover { border-color:var(--scope-ink) }
+#main .scope-panel .fine-tune { padding-block:14px; margin-block:6px; border-top:1px solid var(--scope-grid) }
+#main .scope-panel .axis { padding-bottom:16px }
+@media(max-width:600px) { #main .scope-panel { border-radius:12px } }

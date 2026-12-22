@@ -91,6 +91,7 @@ scope.addEventListener('click', event => {
 const previous = document.querySelector('#previous-step');
 const following = document.querySelector('#next-step');
 const intensity = document.querySelector('#level-slider');
+const waveLevel = document.querySelector('#wave-level');
 const duration = document.querySelector('#time-slider');
 let selected = 0;
 function highlightStep(target) {
@@ -107,6 +108,12 @@ function highlightStep(target) {
   document.querySelector('#current-step').textContent = '第 ' + (selected + 1) + ' 步';
   segment.setAttribute('x', shapeChanged ? 0 : active.start);
   segment.setAttribute('width', shapeChanged ? 0 : active.width);
+  waveLevel.hidden = shapeChanged || jumpSteps.hidden;
+  if (!waveLevel.hidden) {
+    waveLevel.style.left = ((active.start + active.width / 2) / 6) + '%';
+    waveLevel.value = active.level.value;
+    waveLevel.setAttribute('aria-valuetext', '第 ' + (selected + 1) + ' 步，强度 ' + active.level.value + '%');
+  }
   intensity.disabled = duration.disabled = !active.level.validity.valid || !active.time.validity.valid;
   if (shapeChanged) {
     segmentInfo.textContent = '请先核对步骤数值';
@@ -137,7 +144,7 @@ function selectStep(index) {
 }
 previous.onclick = () => selectStep(selected - 1);
 following.onclick = () => selectStep(selected + 1);
-for (const [slider, key] of [[intensity,'level'], [duration,'time']]) {
+for (const [slider, key] of [[intensity,'level'], [waveLevel,'level'], [duration,'time']]) {
   let startingEdit = true;
   slider.addEventListener('input', () => {
     if (startingEdit) recordEdit();
