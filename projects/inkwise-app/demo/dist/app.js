@@ -58,6 +58,9 @@ function openMark(index,focus=false){
     $(old.getAttribute('aria-controls')).hidden=true;
   }
   markIndex=collapse?-1:index;
+  Array.from($('mark-index').children).forEach((node, i) => {
+    node.setAttribute('aria-pressed', String(i === markIndex));
+  });
   $('mark-place').textContent=collapse?'共 '+marks.length+' 条批注':(index+1)+' / '+marks.length+' 条批注';
   if(collapse)return;
   const comment=$(mark.getAttribute('aria-controls'));
@@ -91,6 +94,7 @@ function editOriginal() {
   $('mark-tools').hidden=true;
   $('marked-paper').hidden=true;
   $('edit-original').hidden=true;
+  $('mark-index').replaceChildren();
   $('marked-paper').replaceChildren();
 }
 $('edit-original').onclick=()=>$('essay').focus();
@@ -118,6 +122,14 @@ function showAnnotations() {
     comment.hidden=true;
     const position=count++;
     tag.onclick=()=>openMark(position);
+    const jump=el('button',String(i+1),note.type==='strength'?'strength':'suggestion');
+    jump.type='button';
+    jump.title=note.title;
+    jump.setAttribute('aria-label','批注 '+(i+1)+' · '+note.title);
+    jump.setAttribute('aria-pressed','false');
+    jump.setAttribute('aria-controls',comment.id);
+    jump.onclick=()=>openMark(position,true);
+    $('mark-index').append(jump);
     paper.append(text.slice(end,at),tag,comment);
     end=at+note.quote.length;
   }
