@@ -144,6 +144,19 @@ if (typeof document !== "undefined") {
     }
     node.append(text.slice(from));
   }
+  const night = byId("night");
+  const systemNight = matchMedia("(prefers-color-scheme:dark)");
+  function setNight(on) {
+    document.documentElement.classList.toggle("night",on);
+    night.setAttribute("aria-pressed",String(on));
+  }
+  const followNight = () => setNight(systemNight.matches);
+  followNight();
+  systemNight.addEventListener("change",followNight);
+  night.onclick = () => {
+    systemNight.removeEventListener("change",followNight);
+    setNight(night.getAttribute("aria-pressed") !== "true");
+  };
   const focusButton = byId("focus-reading");
   function focusReading(on) {
     document.body.classList.toggle("focused", on);
@@ -206,13 +219,22 @@ if (typeof document !== "undefined") {
       ["next", 1],
     ]) {
       const next = matches[index + offset];
-      byId(id).disabled = !article || !next;
+      const control = byId(id);
+      control.disabled = !article || !next;
+      control.textContent = offset < 0 ? "← 上一篇" : "下一篇 →";
+      if (article && next) {
+        const label = document.createElement("small");
+        label.textContent = next.title;
+        control.append(label);
+      }
       byId(id).onclick = () => {
         if (next) {
           current = next.id;
           render();
           closeDirectory();
-          document.querySelector("article").focus();
+          const reading = byId("reading");
+          reading.focus({preventScroll:true});
+          reading.scrollIntoView({block:"start"});
         }
       };
     }
