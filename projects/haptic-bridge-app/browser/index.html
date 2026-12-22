@@ -67,6 +67,7 @@ SOFTWARE.
 <pattern id="selected-pulses" patternUnits="userSpaceOnUse" width="4" height="100"><rect width="2.4" height="100"/></pattern>
 <clipPath id="active-clip"><use href="#segment"/></clipPath></defs><path class="grid" d="M0 20H600M0 70H600M0 120H600"/><rect id="segment" x="0" y="20" width="0" height="100"/><path id="trace-fill" fill="url(#pulses)"/><path id="selected-trace" fill="url(#selected-pulses)" clip-path="url(#active-clip)"/><path id="dividers" fill="none"/><path id="trace" fill="none"/>
 <g id="playhead" visibility="hidden" aria-hidden="true"><path d="M0 12V126" vector-effect="non-scaling-stroke"/><path class="needle" d="M-6 8H6L0 16Z"/></g></svg>
+  <input type="range" id="wave-edge" aria-label="移动选中步骤的结束时间，保持单轮总时长" title="左右拖动调整相邻两步的时长" step="1" hidden>
   <input type="range" id="wave-level" aria-label="在波形上调整选中步骤的强度" title="上下拖动调整强度" min="0" max="100" step="1" hidden>
 </div><div class="axis" aria-hidden="true"><span>0 秒</span><span id="midpoint"></span><span id="endpoint"></span></div><div id="jump-steps" role="group" aria-label="跳到步骤，修改强度"></div><div class="play-meta"><output aria-live="polite">等待预览</output><span id="play-status"></span></div>
 <div class="fine-tune" role="group" aria-label="调整选中的步骤">

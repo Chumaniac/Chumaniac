@@ -501,3 +501,25 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #main .scope-panel .fine-tune { padding-block:14px; margin-block:6px; border-top:1px solid var(--scope-grid) }
 #main .scope-panel .axis { padding-bottom:16px }
 @media(max-width:600px) { #main .scope-panel { border-radius:12px } }
+
+#main #wave-edge {
+  position:absolute; appearance:none; min-width:0; min-height:0; height:32px; bottom:calc(7.14% - 16px);
+  margin:0; padding:0; border:0; background:transparent; border-radius:6px; box-shadow:none;
+  cursor:ew-resize; pointer-events:none; touch-action:none;
+}
+#main #wave-edge:focus-visible { outline:2px solid var(--scope-trace) }
+#main #wave-edge::-webkit-slider-thumb {
+  appearance:none; box-sizing:border-box; pointer-events:auto; width:28px; height:24px; cursor:ew-resize; border-radius:7px;
+  border:2px solid var(--scope-bg);
+  background:
+    linear-gradient(135deg,transparent 42%,var(--scope-bg) 43% 65%,transparent 66%) 24% 35%/5px 5px no-repeat,
+    linear-gradient(45deg,transparent 42%,var(--scope-bg) 43% 65%,transparent 66%) 24% 65%/5px 5px no-repeat,
+    linear-gradient(45deg,transparent 35%,var(--scope-bg) 36% 57%,transparent 58%) 76% 35%/5px 5px no-repeat,
+    linear-gradient(135deg,transparent 35%,var(--scope-bg) 36% 57%,transparent 58%) 76% 65%/5px 5px no-repeat var(--scope-trace);
+}
+#main #wave-edge::-moz-range-thumb {
+  box-sizing:border-box; pointer-events:auto; width:28px; height:22px; cursor:ew-resize; border-radius:7px;
+  border:2px solid var(--scope-bg); background:var(--scope-trace);
+}
+#main #wave-edge:active::-webkit-slider-thumb { box-shadow:0 0 0 4px color-mix(in srgb,var(--scope-trace) 22%, transparent) }
+#scope #dividers { stroke:var(--scale-label); stroke-width:1; stroke-dasharray:2 4; opacity:.42 }
