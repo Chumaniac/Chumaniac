@@ -566,7 +566,25 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
       #main .sea-map #area-detail { padding:9px;bottom:10px;left:10px;right:10px }
       #main .area-register button { padding-inline:5px;gap:5px;grid-template-columns:52px minmax(0,1fr) 96px }
     }
-    </style>
+      .sheet-downloads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:10px 0 18px }
+    #handover .sheet-downloads button { width:100%; display:grid; justify-items:start; gap:4px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; color:var(--accent); background:var(--surface-2); font-size:14px; text-align:left }
+    #handover .sheet-downloads button:enabled:hover { border-color:var(--accent); background:var(--hover) }
+    .sheet-downloads small { font-size:12px; font-weight:400; color:var(--muted); white-space:normal; overflow-wrap:anywhere }
+    .sheet-downloads span { white-space:normal; font-variant-numeric:tabular-nums }
+    .sheet-downloads span::before { content:"↓ "; font-weight:600 }
+    .sheet-downloads .download-label { grid-column:1/-1; font-size:12px; color:var(--muted) }
+    #handover #sheet-status { margin-bottom:0 }
+    @media(max-width:680px){
+      #handover .panel-head { padding-bottom:6px }
+      #handover .sheet-filters { display:flex; flex-wrap:nowrap; overflow:auto; scrollbar-width:thin; max-width:100%; gap:4px }
+      #handover .sheet-filters button { flex:none; padding:6px 10px; white-space:nowrap }
+      #handover .sheet-tools { min-width:0; gap:8px }
+      #handover .sheet-progress { margin-block:6px; padding-block:8px }
+      #handover .sheet-downloads { gap:6px; margin-bottom:10px }
+      #handover .sheet-downloads button { padding:10px 8px; font-size:13px }
+      #handover #sheet-search { margin-top:8px }
+    }
+  </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -726,12 +744,7 @@ SOFTWARE.
         <div>
           <p class="shift-label">模拟登记表 · 10 月 9 日早班</p>
           <h2 id="sheet-title" tabindex="-1">交班前核对渔获</h2>
-          <p class="caption">展开一行对照原单。下载的清单只包含当前显示的行。</p>
         </div>
-        <button type="button" class="action" id="export-sheet">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          <span>下载清单（CSV）</span>
-        </button>
       </div>
       <div class="panel-body">
         <div class="sheet-progress"><span></span><progress aria-label="整班无待核对问题的行数"></progress></div>
@@ -751,12 +764,19 @@ SOFTWARE.
         </div>
         <input id="sheet-search" type="search" autocomplete="off" maxlength="80" placeholder="查登记编号或鱼种" aria-label="查登记编号或鱼种">
         <p id="sheet-status" role="status" tabindex="-1"></p>
+        <div class="sheet-downloads" role="group" aria-label="下载 CSV，按原表行号预览">
+          <small class="download-label">下载 CSV</small>
+          <button type="button" id="export-sheet"><span></span><small id="sheet-lines"></small></button>
+          <button type="button" id="save-handover"><span></span><small id="shift-lines"></small></button>
+        </div>
+        <div id="sheet-rows"></div>
+        <p id="sheet-empty" hidden></p>
         <details class="sheet-transfer">
           <summary>换台电脑继续核对</summary>
-          <p>「复制交班摘要」和「导出整班待办」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
+          <p>「复制交班摘要」和「整班交接」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
           <div class="review-actions">
             <button type="button" id="copy-handover">复制交班摘要</button>
-            <button type="button" id="save-handover">导出整班待办</button>
+
             <button type="button" id="save-progress" disabled>保存进度</button>
             <button type="button" id="load-progress">打开进度文件</button>
             <input type="file" hidden id="progress-file" accept=".json,application/json">
@@ -764,8 +784,6 @@ SOFTWARE.
           <p id="handover-status" role="status"></p>
           <textarea id="handover-text" aria-label="整班交班摘要" rows="6" readonly hidden></textarea>
         </details>
-        <div id="sheet-rows"></div>
-        <p id="sheet-empty" hidden></p>
         <p class="sheet-note">仅检查示例表的登记编号、渔获量和作业时长。同号记录一起核对，不会自动删行。<span id="sheet-save">本标签页会记住修正进度。</span></p>
       </div>
     </section>
@@ -1481,7 +1499,13 @@ SOFTWARE.
     byId('sheet-empty').hidden=visible.length>0;
     byId('sheet-empty').textContent=query?'当前分类下没有找到该编号或鱼种。请清空查找或切换分类。':sheetFilter==='fixed'?'还没有修正记录。请先对照原单。':count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
     const handover=byId('save-handover');
-    handover.textContent='导出整班待办（剩 '+count+' 行）';
+    const {outstanding,corrected}=handoverRows(rows);
+    const shift=[...outstanding,...corrected];
+    const lineList=items=>items.length?'原表 '+items.map(row=>row.line).join('、')+' 行':'暂无匹配';
+    handover.querySelector('span').textContent='整班交接 · '+shift.length+' 行';
+    byId('shift-lines').textContent=lineList(shift)+(corrected.length?' · 含已修正 '+corrected.length+' 行':'');
+    handover.title=outstanding.length+' 行待核对，'+corrected.length+' 行已修正';
+    handover.disabled=!shift.length;
     handover.onclick=()=>downloadCSV('marine-shift-review.csv',handoverCSV(rows));
     byId('copy-handover').onclick=async()=>{
       const request=++copyRequest, text=handoverText(rows);
@@ -1504,7 +1528,8 @@ SOFTWARE.
     byId('next-issue').disabled=!visible.some(row=>row.reason);
     const download=byId('export-sheet');
     download.disabled=!visible.length;
-    download.querySelector('span').textContent=query?'下载这 '+visible.length+' 行（CSV）':sheetFilter==='all'?'下载登记表（CSV）':'下载清单（CSV）';
+    download.querySelector('span').textContent='当前清单 · '+visible.length+' 行';
+    byId('sheet-lines').textContent=lineList(visible);
     download.onclick=()=>downloadCSV('marine-handover-'+sheetFilter+'.csv',sheetCSV(visible));
   }
   for(const button of sheetFilters)button.onclick=()=>{
