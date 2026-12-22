@@ -47,6 +47,12 @@ function continueReview(){
 }
 $('edit-review').onclick=()=>report.mode==='manual-review'?continueReview():editField('score-0');
 let markIndex=-1;
+function syncFeedback(){
+  const active=$('mark-index').querySelector('[aria-pressed=true]')?.getAttribute('aria-controls');
+  for(const card of $('report').querySelectorAll('.feedback')){
+    card.toggleAttribute('data-current',card.dataset.mark===active);
+  }
+}
 function openMark(index,focus=false){
   const marks=$('marked-paper').querySelectorAll('.ink-mark');
   const mark=marks[index];
@@ -62,6 +68,7 @@ function openMark(index,focus=false){
     node.setAttribute('aria-pressed', String(i === markIndex));
   });
   $('mark-place').textContent=collapse?'共 '+marks.length+' 条批注':(index+1)+' / '+marks.length+' 条批注';
+  syncFeedback();
   if(collapse)return;
   const comment=$(mark.getAttribute('aria-controls'));
   mark.setAttribute('aria-expanded','true');
@@ -95,22 +102,29 @@ function editOriginal() {
   $('marked-paper').hidden=true;
   $('edit-original').hidden=true;
   $('mark-index').replaceChildren();
+  syncFeedback();
   $('marked-paper').replaceChildren();
 }
 $('edit-original').onclick=()=>$('essay').focus();
 $('essay').addEventListener('focus',editOriginal);
+// Number both panes in reading order without changing the stored assessment.
+function orderedFeedback(){
+  const text=report.text;
+  return report.feedback.map(note=>{
+    const at=note.quote ? text.indexOf(note.quote) : -1;
+    const unique=at>=0 && text.indexOf(note.quote,at+1)===-1;
+    return {note,at:unique?at:Infinity};
+  }).sort((a,b)=>a.at-b.at);
+}
 function showAnnotations() {
   const paper=$('marked-paper');
   editOriginal();
   $('return-marks').hidden=true;
   if(!report || report.text!==$('essay').value || !report.feedback.length) return;
   const text=report.text;
-  const items=report.feedback.map((note,i)=>({note,i,at:text.indexOf(note.quote)}))
-    .filter(({note,at})=>note.quote&&at>=0&&text.indexOf(note.quote,at+1)===-1)
-    .sort((a,b)=>a.at-b.at);
   let end=0, count=0;
-  for(const {note,i,at} of items){
-    if(at<end)continue;
+  for(const [i,{note,at}] of orderedFeedback().entries()){
+    if(!Number.isFinite(at)||at<end)continue;
     const tag=el('button',note.quote,'ink-mark '+note.type);
     tag.type='button';
     tag.setAttribute('aria-expanded','false');
@@ -120,6 +134,17 @@ function showAnnotations() {
     tag.setAttribute('aria-controls',comment.id);
     comment.append(el('strong',note.title),document.createTextNode(note.body));
     comment.hidden=true;
+    const toReport=el('button','查看点评 ↗','comment-link');
+    toReport.type='button';
+    toReport.addEventListener('click',()=>{
+      setReviewPane('review');
+      const tab=$('report').querySelector('.report-tab');
+      if(!tab.classList.contains('active'))tab.click();
+      const card=$('feedback-'+i);
+      card.focus({preventScroll:true});
+      card.scrollIntoView({block:'nearest'});
+    });
+    comment.append(toReport);
     const position=count++;
     tag.onclick=()=>openMark(position);
     const jump=el('button',String(i+1),note.type==='strength'?'strength':'suggestion');
@@ -249,15 +274,29 @@ function renderDetail(index,root){
       updateStudentNote();
       return;
     }
-    for(const [noteIndex,f] of report.feedback.entries()){const card=el('article',undefined,'feedback'),head=el('h3');head.append(el('span',f.type==='strength'?'亮点':'下一步',`label ${f.type==='improve'?'improve':''}`),el('span',String(noteIndex+1)+'　'+f.title));card.append(head,el('blockquote',`“${f.quote}”`),el('p',f.body),el('small',rules.find(rule=>rule.id===f.rule)?.title || '评分参考'));
-      const original=report.text, start=original.indexOf(f.quote);
-      if(f.quote && start>=0 && original.indexOf(f.quote,start+1)<0){
+    for(const [noteIndex,{note:f,at:start}] of orderedFeedback().entries()){const card=el('article',undefined,'feedback'),head=el('h3');head.append(el('span',f.type==='strength'?'亮点':'下一步',`label ${f.type==='improve'?'improve':''}`),el('span',String(noteIndex+1)+'　'+f.title));card.append(head,el('blockquote',`“${f.quote}”`),el('p',f.body),el('small',rules.find(rule=>rule.id===f.rule)?.title || '评分参考'));
+      card.id='feedback-'+noteIndex;
+      card.dataset.mark='margin-'+noteIndex;
+      card.tabIndex=-1;
+      const original=report.text;
+      if(Number.isFinite(start)){
         const jump=el('button','定位原文','button secondary');
         jump.type='button';
         jump.addEventListener('click',()=>{
           const essay=$('essay');
           if(essay.value!==original){toast('原文已变动，请重新评阅后定位。');return;}
           setReviewPane('paper');
+          if($('marked-paper').hidden)showAnnotations();
+          const mark=$('marked-paper').querySelector('[aria-controls="margin-'+noteIndex+'"]');
+          if(mark){
+            const index=[...$('marked-paper').querySelectorAll('.ink-mark')].indexOf(mark);
+            if(index!==markIndex)openMark(index,true);
+            else {
+              mark.focus({preventScroll:true});
+              $(card.dataset.mark).scrollIntoView({block:'nearest'});
+            }
+            return;
+          }
           essay.focus();
           essay.setSelectionRange(start,start+f.quote.length);
         });
@@ -265,6 +304,7 @@ function renderDetail(index,root){
       }
       root.append(card);
     }
+    syncFeedback();
   }else if(index===1){
     for(const rule of rules){const card=el('div',rule.title,'evidence-card');card.append(el('small',rule.text));root.append(card);}
   }else{
