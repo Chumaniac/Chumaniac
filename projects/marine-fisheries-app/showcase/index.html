@@ -520,6 +520,19 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
  body :is(button, [role=button], #pin-reading,#export-trend,[aria-pressed=true]):not(:disabled,[aria-disabled=true]):active {scale:1}
 }
 
+    #window-start{flex:none;min-height:40px;padding:6px 12px;margin-left:auto}
+    #window-start[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    #window-result:not([hidden]){display:block;margin:0 16px 10px;font-size:13px;line-height:1.8;letter-spacing:.01em;font-variant-numeric:tabular-nums;padding:10px 14px;border-radius:10px;background:var(--surface-2);color:var(--ink);border-inline-start:3px solid var(--accent)}
+    .window-band{fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-opacity:.55;pointer-events:none}
+    .sheet-progress{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;background:var(--surface-2);color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;border-radius:10px;padding:14px 18px;margin-bottom:18px}
+    .sheet-progress progress{flex:1 1 120px;height:8px;accent-color:var(--accent);border:0;border-radius:8px;overflow:hidden}
+    .sheet-progress progress::-webkit-progress-bar{background:var(--surface)}
+    .sheet-progress progress::-webkit-progress-value{background:var(--accent)}
+    @media(max-width:640px){
+      #main .reading-mode{flex-wrap:wrap}
+      #main .reading-mode span{flex-basis:100%}
+      #main .reading-mode button{flex:1;min-height:44px}
+    }
     .reading-mode{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 0;color:var(--muted);font-size:13px}
     #pin-reading{flex:none;min-inline-size:96px;min-block-size:40px;font-size:14px}
     #pin-reading[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -639,9 +652,11 @@ SOFTWARE.
         <div class="plot-switch"><button id="compare-history" aria-pressed="false" type="button"><svg aria-hidden="true" focusable="false" class="lucide lucide-chart-no-axes-combined" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16v5" /><path d="M16 14.639V21" /><path d="M20 10.656V21" /><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /><path d="M4 18.463V21" /><path d="M8 14.656V21" /></svg>对照三种鱼的历史曲线</button></div>
         <div class="reading-mode">
           <span id="reading-state" role="status">轻触曲线，或在时间条上按左右键查看数值</span>
+          <button type="button" id="window-start" aria-pressed="false" aria-controls="trend window-result">区间统计</button>
           <button type="button" id="pin-reading" aria-pressed="false" aria-controls="trend inspect">固定时间</button>
         </div>
         <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="每小时渔获量的历史与预测曲线" aria-describedby="observation-summary"></svg></div>
+        <output id="window-result" for="inspect" hidden></output>
         <div class="legend" id="trend-legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
         <div class="inspect"><label for="inspect">选择时间</label><div class="time-controls"><button id="earlier" type="button" aria-label="前 15 分钟">←</button><input id="inspect" aria-describedby="reading-state" type="range" min="0" max="10" step="1" value="6"><button id="later" type="button" aria-label="后 15 分钟">→</button></div></div>
         <section class="catch-note" aria-labelledby="change-title"><h3 id="change-title">过去 90 分钟</h3><dl class="window-values"><div><dt>最低</dt><dd id="low-value"></dd></div><div><dt>平均</dt><dd id="mean-value"></dd></div><div><dt>最高</dt><dd id="high-value"></dd></div></dl><p id="change-summary"></p>
@@ -719,6 +734,7 @@ SOFTWARE.
         </button>
       </div>
       <div class="panel-body">
+        <div class="sheet-progress"><span></span><progress aria-label="整班无待核对问题的行数"></progress></div>
         <div class="sheet-tools">
           <div class="sheet-filters" role="group" aria-label="筛选登记行">
             <button type="button" data-sheet="pending" aria-pressed="true">待核对 <span></span></button>
@@ -791,6 +807,44 @@ SOFTWARE.
   const left=53, right=639, upper=28, lower=241;
   const x=i=>left+(right-left)*i/(mode==='offline'?6:10), y=v=>lower-v/24*(lower-upper);
   let currentRows=[];
+  let windowStart=null;
+  const windowToggle=byId('window-start'),windowResult=byId('window-result');
+  const band=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  band.setAttribute('class','window-band');
+  band.setAttribute('y',upper);
+  band.setAttribute('height',lower-upper);
+  function renderWindow(index){
+    if(windowStart===null) {
+      band.remove();
+      windowResult.hidden=true;
+      return;
+    }
+    const from=Math.min(index,windowStart), to=Math.max(index,windowStart);
+    const width=x(to)-x(from);
+    band.setAttribute('x',x(from)-(width?0:2));
+    band.setAttribute('width',width||4);
+    if(band.parentNode!==chart)chart.prepend(band);
+    const values=currentRows.slice(from,to+1).map(row=>row[1]);
+    const mean=values.reduce((a,b)=>a+b,0)/values.length;
+    const delta=values.at(-1)-values[0];
+    const label=i=>i===6?'最近观测':'−'+(6-i)*15+' min';
+    windowResult.hidden=false;
+    windowResult.textContent=from===to ? label(from)+' · 点击另一个观测点，或用时间条选择终点'
+      : label(from)+' 至 '+label(to)+'　'+values.length+' 个观测点　均值 '+mean.toFixed(1)+'　变化 '+(delta>0?'+':'')+delta.toFixed(1)+' 公斤 / 小时';
+  }
+  // Only observed samples belong in this comparison. Predictions stay on their own axis.
+  windowToggle.onclick=()=>{
+    const enabled=windowStart===null;
+    const slider=byId('inspect');
+    windowStart=enabled?Math.min(6,Number(slider.value)):null;
+    windowToggle.setAttribute('aria-pressed',String(enabled));
+    windowToggle.textContent=enabled?'退出区间':'区间统计';
+    slider.max=String(enabled?6:currentRows.length-1);
+    if(!enabled && pinnedIndex!==null)slider.value=String(Math.min(pinnedIndex,currentRows.length-1));
+    pin.disabled=enabled;
+    describePin();
+    renderInspect();
+  };
   // One chart and table per species and availability state (six at most).
   function trendRows(item,offline) {
     const rows=item.history.map((value,i)=>[(i-6)*15,value,'历史','','']);
@@ -856,8 +910,8 @@ SOFTWARE.
     byId('observation-summary').textContent=label+(offline?' · 仅显示已保存的 90 分钟观测':' · 过去 90 分钟的观测与未来 1 小时的预测');
     const {plot,rows,cells}=views[index+(offline?series.length:0)]??=buildView(item,offline);
     // A shorter offline range can clamp the slider, but never the user's pinned time.
-    byId('inspect').max=String(rows.length-1);
-    if(pinnedIndex!==null){
+    byId('inspect').max=String(windowStart===null?rows.length-1:6);
+    if(pinnedIndex!==null && windowStart===null){
       byId('inspect').value=String(Math.min(pinnedIndex,rows.length-1));
       describePin();
     }
@@ -892,7 +946,8 @@ SOFTWARE.
       button.querySelector('small').textContent=suffix+(delta===0?' 持平':(delta>0?' +':' −')+(Math.abs(delta)/10).toFixed(1));
     }
     byId('earlier').disabled=index===0;
-    byId('later').disabled=index===currentRows.length-1;
+    byId('later').disabled=index===Number(byId('inspect').max);
+    renderWindow(index);
     byId('trend-cursor').style.transform='translateX('+x(index)+'px)';
     byId('trend-marker').setAttribute('cx',x(index));byId('trend-marker').setAttribute('cy',y(value));
   }
@@ -902,7 +957,7 @@ SOFTWARE.
     drawChart(Number(button.dataset.fish));
   };
   function chooseTime(){
-    if(pinnedIndex!==null){
+    if(pinnedIndex!==null && windowStart===null){
       pinnedIndex=Number(byId('inspect').value);
       describePin();
     }
@@ -935,8 +990,8 @@ SOFTWARE.
   function inspectPoint(event){
     const box=byId('trend').getBoundingClientRect(), position=(event.clientX-box.left)/box.width*680;
     if(!box.width||!currentRows.length)return;
-    const step=Math.max(0,Math.min(currentRows.length-1,Math.round((position-left)/(right-left)*(currentRows.length-1))));
-    if(Number(byId('inspect').value)!==step || (pinnedIndex!==null && pinnedIndex!==step)){
+    const step=Math.max(0,Math.min(Number(byId('inspect').max),Math.round((position-left)/(right-left)*(currentRows.length-1))));
+    if(Number(byId('inspect').value)!==step || (windowStart===null && pinnedIndex!==null && pinnedIndex!==step)){
       byId('inspect').value=String(step);
       chooseTime();
     }
@@ -945,7 +1000,7 @@ SOFTWARE.
   const readingState=byId('reading-state'), readingHelp=readingState.textContent;
   let pinnedIndex=null;
   function describePin(){
-    const message=pinnedIndex===null ? readingHelp
+    const message=windowStart!==null?'只统计历史观测，切换鱼种可对照同一时段':pinnedIndex===null ? readingHelp
       : pinnedIndex>Number(byId('inspect').max)
         ? '离线时显示最后观测，联网后恢复固定的 +'+(pinnedIndex-6)*15+' 分钟预测'
         : '时间已固定，可切换鱼种对比';
@@ -965,7 +1020,7 @@ SOFTWARE.
   chart.addEventListener('pointermove',event=>{
     if(!event.isPrimary)return;
     if(chart.hasPointerCapture(event.pointerId)||
-       (event.pointerType==='mouse'&&pinnedIndex===null))inspectPoint(event);
+       (event.pointerType==='mouse'&&pinnedIndex===null&&windowStart===null))inspectPoint(event);
   });
   // Round cumulative boundaries so the six simulated areas add up to the observed count.
   const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};
@@ -1407,6 +1462,10 @@ SOFTWARE.
     fallback.value='';
     const rows=auditSheet(slips,corrections);
     const count=sheetSelection(rows,'pending').length;
+    const meter=document.querySelector('.sheet-progress progress');
+    meter.max=rows.length;
+    meter.value=rows.length-count;
+    meter.previousElementSibling.textContent='无待核对问题　'+meter.value+' / '+meter.max;
     const query=search.value.trim();
     const matching=sheetSelection(rows,'all',query);
     let visible=[];
