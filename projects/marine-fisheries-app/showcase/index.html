@@ -532,6 +532,27 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
       .c-marker{transition:cx 80ms ease-out,cy 80ms ease-out}
     }
     @media print{.reading-mode{display:none}}
+    /* Ocean overview and synchronized area comparison. */
+    #main #overview .grid { gap:clamp(16px,2vw,28px) }
+    #main #overview .panel { background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,1.75vw,26px) }
+    #overview .panel .panel-head { align-items:center;justify-content:space-between;min-height:44px;padding:0 0 12px }
+    #main #overview .reading-figure { padding:8px 0 18px }
+    #main #overview .reading-figure strong { font-size:clamp(52px,5.2vw,76px);font-variant-numeric:tabular-nums }
+    #overview .area-register { padding:0 }
+    #overview #pin-area { display:inline-flex;align-items:center;gap:5px;padding:5px 10px;font-size:13px;color:var(--accent);background:var(--surface-2);border:1px solid var(--line);border-radius:9px }
+    #overview #pin-area[aria-pressed=true] { color:var(--on-accent);background:var(--accent) }
+    #main .sea-map { margin-top:0; border-radius:12px;overflow:hidden }
+    .sea-map::before { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,white 1px,transparent 1px),linear-gradient(white 1px,transparent 1px);background-size:12.5% 12.5%;opacity:.13 }
+    #main .sea-map .site[data-pinned] { outline:2px dashed white;outline-offset:7px }
+    #main .sea-map .site:focus-visible { box-shadow:0 0 0 4px var(--site-text),0 0 0 7px white }
+    #area-compare { font:600 14px/1.6 var(--font);font-variant-numeric:tabular-nums;margin:0 0 12px;padding:12px;text-align:center;background:var(--hover);color:var(--ink);border-radius:10px }
+    @media(max-width:580px){
+      #main #overview .panel { padding:12px;border-radius:14px }
+      #main #overview .sea-map { height:clamp(435px,125vw,545px) }
+      #main .sea-map .site { width:44px;height:44px }
+      #main .sea-map #area-detail { padding:9px;bottom:10px;left:10px;right:10px }
+      #main .area-register button { padding-inline:5px;gap:5px;grid-template-columns:52px minmax(0,1fr) 96px }
+    }
     </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
@@ -632,7 +653,12 @@ SOFTWARE.
         </div>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
+        <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div>
+          <button type="button" id="pin-area" aria-pressed="false" aria-controls="area-detail area-compare">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v7l4 4H5l4-4ZM7 4h10M12 15v6"/></svg>
+            <span>固定海区</span>
+          </button>
+        </div>
         <div class="sea-map" role="group" aria-label="模拟海区轨迹分布，位置仅作示意">
           <span class="chart-key">示意海区　·　轨迹数</span>
           <button class="site" data-area="A" aria-pressed="true"><span>A</span><strong></strong></button>
@@ -644,6 +670,7 @@ SOFTWARE.
           <span id="map-values" hidden></span>
           <div class="map-detail" id="area-detail" role="status">海区 A</div>
         </div>
+        <p id="area-compare" role="status" hidden></p>
         <div class="area-register" role="group" aria-label="各海区轨迹数和占比"></div>
 
 
@@ -954,6 +981,13 @@ SOFTWARE.
     });
   }
   let area=document.querySelector('[data-area][aria-pressed="true"]').dataset.area;
+  const pinArea=byId('pin-area');
+  const areaCompare=byId('area-compare');
+  let comparisonArea=null;
+  pinArea.addEventListener('click',()=>{
+    comparisonArea=comparisonArea ? null : area;
+    renderArea();
+  });
   const areaRows=Object.keys(areaShare).map(name=>{
     const button=document.createElement('button');
     button.type='button';
@@ -969,6 +1003,17 @@ SOFTWARE.
     const total=series[Number(byId('species').value)].count;
     const counts=areaCounts(total);
     const chosen=counts.find(([name])=>name===area)[1];
+    pinArea.setAttribute('aria-pressed',String(Boolean(comparisonArea)));
+    pinArea.querySelector('span').textContent=comparisonArea ? '取消固定 '+comparisonArea : '固定海区';
+    areaCompare.hidden=!comparisonArea;
+    if(comparisonArea) {
+      // Always compare two areas within the currently selected species.
+      const reference=counts.find(([name])=>name===comparisonArea)[1];
+      const delta=chosen-reference;
+      areaCompare.textContent=area===comparisonArea
+        ? '已固定 '+area+' 区 · 选择另一海区对比'
+        : area+' 区 '+chosen+' 条　/　'+comparisonArea+' 区 '+reference+' 条　'+(delta>0?'+':'')+delta+' 条';
+    } else areaCompare.textContent='';
     counts.forEach(([name,count],i)=>{
       const {button,bar,value}=areaRows[i];
       bar.value=total ? count/total : 0;
@@ -979,6 +1024,7 @@ SOFTWARE.
     document.querySelectorAll('[data-area]').forEach((cell,i)=>{
       const [name,count]=counts[i];
       cell.setAttribute('aria-pressed',String(name===area));
+      cell.toggleAttribute('data-pinned',name===comparisonArea);
       cell.setAttribute('aria-label','海区 '+name+'，'+count+' 条轨迹');
       cell.querySelector('strong').textContent=count;
     });
@@ -987,6 +1033,17 @@ SOFTWARE.
   document.querySelectorAll('[data-area]').forEach(cell=>{
     const choose=()=>{area=cell.dataset.area;renderArea();};
     cell.addEventListener('click',choose);
+    cell.addEventListener('keydown',event=>{
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const keys=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'];
+      const direction=keys.indexOf(event.key);
+      if(direction<0)return;
+      event.preventDefault();
+      const sites=[...document.querySelectorAll('[data-area]')];
+      const next=sites[(sites.indexOf(cell)+(direction<2?1:-1)+sites.length)%sites.length];
+      next.focus();
+      next.click();
+    });
 
   });
   byId('species').addEventListener('change',event=>drawChart(Number(event.target.value)));
