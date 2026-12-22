@@ -63,10 +63,28 @@ SOFTWARE.
   <input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="所有轮次的播放进度" disabled>
   <time id="clock">0.0 秒</time>
 </div>
-<div class="scope-heading"><h2>单轮波形</h2><span id="segment-info">强度 0–100%</span></div><svg id="scope" preserveAspectRatio="none" viewBox="0 0 600 140" role="img" aria-label="一次循环的强度波形"><defs><pattern id="pulses" patternUnits="userSpaceOnUse" width="4" height="100"><rect width="2.4" height="100"/></pattern>
+<div class="scope-heading"><h2>单轮波形</h2><span id="segment-info">强度 0–100%</span></div><div class="wave-stage"><svg id="scope" preserveAspectRatio="none" viewBox="0 0 600 140" role="img" aria-label="一次循环的强度波形"><defs><pattern id="pulses" patternUnits="userSpaceOnUse" width="4" height="100"><rect width="2.4" height="100"/></pattern>
 <pattern id="selected-pulses" patternUnits="userSpaceOnUse" width="4" height="100"><rect width="2.4" height="100"/></pattern>
 <clipPath id="active-clip"><use href="#segment"/></clipPath></defs><path class="grid" d="M0 20H600M0 70H600M0 120H600"/><rect id="segment" x="0" y="20" width="0" height="100"/><path id="trace-fill" fill="url(#pulses)"/><path id="selected-trace" fill="url(#selected-pulses)" clip-path="url(#active-clip)"/><path id="dividers" fill="none"/><path id="trace" fill="none"/>
-<g id="playhead" visibility="hidden" aria-hidden="true"><path d="M0 12V126" vector-effect="non-scaling-stroke"/><path class="needle" d="M-6 8H6L0 16Z"/></g></svg><div class="axis" aria-hidden="true"><span>0 秒</span><span id="midpoint"></span><span id="endpoint"></span></div><div id="jump-steps" role="group" aria-label="跳到步骤，修改强度"></div><div class="play-meta"><output aria-live="polite">等待预览</output><span id="play-status"></span></div>
+<g id="playhead" visibility="hidden" aria-hidden="true"><path d="M0 12V126" vector-effect="non-scaling-stroke"/><path class="needle" d="M-6 8H6L0 16Z"/></g></svg>
+  <input type="range" id="wave-edge" aria-label="移动选中步骤的结束时间，保持单轮总时长" title="左右拖动调整相邻两步的时长" step="1" hidden>
+  <input type="range" id="wave-level" aria-label="在波形上调整选中步骤的强度" title="上下拖动调整强度" min="0" max="100" step="1" hidden>
+</div><div class="axis" aria-hidden="true"><span>0 秒</span><span id="midpoint"></span><span id="endpoint"></span></div><div id="jump-steps" role="group" aria-label="跳到步骤，修改强度"></div><div class="wave-tools" role="group" aria-label="移动选中步骤与历史">
+  <button id="move-left" type="button" aria-label="选中步骤左移">← 左移</button>
+  <button id="move-right" type="button" aria-label="选中步骤右移">右移 →</button>
+  <button type="button" id="undo-edit" aria-keyshortcuts="Control+z Meta+z" disabled><svg aria-hidden="true" focusable="false" class="lucide lucide-undo-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></svg>撤销</button><button type="button" id="redo-edit" aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y" disabled><svg aria-hidden="true" focusable="false" class="lucide lucide-redo-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></svg>重做</button>
+</div>
+<div class="wave-output"><section class="platform-export" aria-labelledby="export-heading">
+  <h2 id="export-heading">导出</h2>
+  <div class="wave-actions">
+    <button id="export-android" type="button" aria-keyshortcuts="Control+Shift+S Meta+Shift+S" title="快捷键 Ctrl/⌘ + Shift + S">Android <span>.json</span></button>
+    <button id="export-apple" type="button" aria-describedby="apple-timing">Apple <span>.ahap</span></button>
+  </div>
+</section><details id="android-preview" class="scope-caption" hidden><summary>输出预览</summary>
+<p id="android-summary" role="status"></p>
+<table><caption>每轮强度 · Android 为 0–255，Apple 为 0–1</caption><thead><tr><th scope="col">步骤</th><th scope="col">毫秒</th><th scope="col">Android</th><th scope="col">Apple</th></tr></thead><tbody id="android-steps"></tbody></table></details></div>
+<p id="apple-timing" role="status"></p>
+<div class="play-meta"><output aria-live="polite">等待预览</output><span id="play-status"></span></div>
 <div class="fine-tune" role="group" aria-label="调整选中的步骤">
   <div class="step-switch"><button type="button" id="previous-step" aria-label="上一步">‹</button>
     <strong id="current-step">第 1 步</strong><button type="button" id="next-step" aria-label="下一步">›</button></div>
@@ -74,9 +92,7 @@ SOFTWARE.
   <label>时长 <span id="time-value"></span><input type="range" id="time-slider" min="100" max="30000" step="1"></label>
   <div class="step-copy-tools"><select id="move-step" aria-label="移动当前步骤到指定位置" title="也可在步骤数值框按 Alt 加上下方向键"><option value="">移动到…</option></select><button type="button" id="split-step" title="分成两步，总时长不变。也可在数值框按 Alt + Enter" aria-keyshortcuts="Alt+Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3"/></svg>拆成两步</button><button type="button" id="precise-split" aria-haspopup="dialog">指定毫秒数</button><button type="button" id="copy-step" title="在当前步骤后插入副本，编辑步骤时也可按 Shift + Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg>复制这步</button><button type="button" id="pause-step" title="在当前步骤后插入强度为 0 的停顿，可调整时长">插入停顿</button><button type="button" id="merge-step" title="合并相邻且强度相同的两步，总时长不变" disabled>与上一步合并</button><button type="button" id="rotate-steps" title="选中这步作为每轮开头，原来在它前面的步骤接到末尾">从这步开始</button><button type="button" id="reverse-steps" title="倒转整轮的步骤顺序，保留每步的时长和强度">倒转顺序</button><span role="status" id="copy-state"></span></div>
 </div>
-<details id="android-preview" class="scope-caption" hidden><summary>对照 Android 和 Apple 参数</summary>
-<p id="android-summary" role="status"></p>
-<table><caption>每轮强度 · Android 为 0–255，Apple 为 0–1</caption><thead><tr><th scope="col">步骤</th><th scope="col">毫秒</th><th scope="col">Android</th><th scope="col">Apple</th></tr></thead><tbody id="android-steps"></tbody></table></details></section>
+</section>
 
 <form id="wave-form"><div class="heading"><h2>编辑节奏</h2><label>总轮数 <input id="cycles" type="number" min="1" max="10" step="1" value="1" required></label></div><label class="pattern-label" hidden>当前节奏<select id="pattern-select" aria-describedby="library-hint"></select><span id="library-hint">切换节奏会保留修改。请在关闭网页前保存文件。</span></label><label class="pattern-label">节奏名称<input id="pattern-name" maxlength="48" value="未命名模式" autocomplete="off" required></label><div class="pattern-actions" role="group" aria-label="管理节奏">
   <button type="button" id="new-pattern">新建</button>
@@ -90,21 +106,14 @@ SOFTWARE.
   <small id="cycle-help">按比例调整每一步，含停顿。强度和轮数不变。</small>
 </div>
 <div class="tempo-tools" role="group" aria-label="调整所有步骤和停顿的时长">
-            <span>整段时长</span><button type="button" id="shorten">缩短 20%</button><button type="button" id="lengthen">延长 20%</button></div><div class="step-tools"><span id="step-count" role="status"></span><div class="edit-actions"><button type="button" id="undo-edit" aria-keyshortcuts="Control+z Meta+z" disabled><svg aria-hidden="true" focusable="false" class="lucide lucide-undo-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></svg>撤销</button><button type="button" id="redo-edit" aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y" disabled><svg aria-hidden="true" focusable="false" class="lucide lucide-redo-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></svg>重做</button><button type="button" id="insert-step">＋ 添加步骤</button></div></div>
+            <span>整段时长</span><button type="button" id="shorten">缩短 20%</button><button type="button" id="lengthen">延长 20%</button></div><div class="step-tools"><span id="step-count" role="status"></span><div class="edit-actions"><button type="button" id="insert-step">＋ 添加步骤</button></div></div>
 <div id="steps"></div></form>
 <aside class="monitor" aria-label="节奏预设和文件"><h2>节奏文件</h2>
 <details class="pattern-guide" id="template-examples" open><summary>选择预设节奏</summary><label for="template-choice">选择节奏</label><select id="template-choice"><option value="wave">轻微起伏</option><option value="double">双击提醒</option><option value="pulse">规律间歇</option></select><p id="template-detail" role="status" aria-live="polite"></p><button id="template-load" type="button">使用这个节奏</button></details>
 <div class="wave-actions">
   <button id="export-library" type="button" aria-keyshortcuts="Control+S Meta+S" title="快捷键 Ctrl/⌘ + S"><svg aria-hidden="true" focusable="false" class="lucide lucide-save" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg>保存全部节奏 <span>Ctrl / ⌘ + S</span></button>
 </div>
-<section class="platform-export" aria-labelledby="export-heading">
-  <h2 id="export-heading">导出当前节奏</h2>
-  <div class="wave-actions">
-    <button id="export-android" type="button" aria-keyshortcuts="Control+Shift+S Meta+Shift+S" title="快捷键 Ctrl/⌘ + Shift + S">Android <span>.json</span></button>
-    <button id="export-apple" type="button" aria-describedby="apple-timing">Apple <span>.ahap</span></button>
-  </div>
-  <p id="apple-timing" role="status"></p>
-</section>
+
 <p class="handoff-note">下次继续编辑，请先保存全部节奏。导入工作台会替换节奏和设置，请先备份。</p>
 </aside>
 </div></main><script type="module" src="./editor.js"></script><dialog id="split-dialog" aria-labelledby="split-heading">

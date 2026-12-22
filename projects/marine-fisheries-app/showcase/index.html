@@ -520,6 +520,19 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
  body :is(button, [role=button], #pin-reading,#export-trend,[aria-pressed=true]):not(:disabled,[aria-disabled=true]):active {scale:1}
 }
 
+    #window-start{flex:none;min-height:40px;padding:6px 12px;margin-left:auto}
+    #window-start[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    #window-result:not([hidden]){display:block;margin:0 16px 10px;font-size:13px;line-height:1.8;letter-spacing:.01em;font-variant-numeric:tabular-nums;padding:10px 14px;border-radius:10px;background:var(--surface-2);color:var(--ink);border-inline-start:3px solid var(--accent)}
+    .window-band{fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-opacity:.55;pointer-events:none}
+    .sheet-progress{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;background:var(--surface-2);color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;border-radius:10px;padding:14px 18px;margin-bottom:18px}
+    .sheet-progress progress{flex:1 1 120px;height:8px;accent-color:var(--accent);border:0;border-radius:8px;overflow:hidden}
+    .sheet-progress progress::-webkit-progress-bar{background:var(--surface)}
+    .sheet-progress progress::-webkit-progress-value{background:var(--accent)}
+    @media(max-width:640px){
+      #main .reading-mode{flex-wrap:wrap}
+      #main .reading-mode span{flex-basis:100%}
+      #main .reading-mode button{flex:1;min-height:44px}
+    }
     .reading-mode{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 0;color:var(--muted);font-size:13px}
     #pin-reading{flex:none;min-inline-size:96px;min-block-size:40px;font-size:14px}
     #pin-reading[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -532,7 +545,46 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
       .c-marker{transition:cx 80ms ease-out,cy 80ms ease-out}
     }
     @media print{.reading-mode{display:none}}
-    </style>
+    /* Ocean overview and synchronized area comparison. */
+    #main #overview .grid { gap:clamp(16px,2vw,28px) }
+    #main #overview .panel { background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,1.75vw,26px) }
+    #overview .panel .panel-head { align-items:center;justify-content:space-between;min-height:44px;padding:0 0 12px }
+    #main #overview .reading-figure { padding:8px 0 18px }
+    #main #overview .reading-figure strong { font-size:clamp(52px,5.2vw,76px);font-variant-numeric:tabular-nums }
+    #overview .area-register { padding:0 }
+    #overview #pin-area { display:inline-flex;align-items:center;gap:5px;padding:5px 10px;font-size:13px;color:var(--accent);background:var(--surface-2);border:1px solid var(--line);border-radius:9px }
+    #overview #pin-area[aria-pressed=true] { color:var(--on-accent);background:var(--accent) }
+    #main .sea-map { margin-top:0; border-radius:12px;overflow:hidden }
+    .sea-map::before { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,white 1px,transparent 1px),linear-gradient(white 1px,transparent 1px);background-size:12.5% 12.5%;opacity:.13 }
+    #main .sea-map .site[data-pinned] { outline:2px dashed white;outline-offset:7px }
+    #main .sea-map .site:focus-visible { box-shadow:0 0 0 4px var(--site-text),0 0 0 7px white }
+    #area-compare { font:600 14px/1.6 var(--font);font-variant-numeric:tabular-nums;margin:0 0 12px;padding:12px;text-align:center;background:var(--hover);color:var(--ink);border-radius:10px }
+    @media(max-width:580px){
+      #main #overview .panel { padding:12px;border-radius:14px }
+      #main #overview .sea-map { height:clamp(435px,125vw,545px) }
+      #main .sea-map .site { width:44px;height:44px }
+      #main .sea-map #area-detail { padding:9px;bottom:10px;left:10px;right:10px }
+      #main .area-register button { padding-inline:5px;gap:5px;grid-template-columns:52px minmax(0,1fr) 96px }
+    }
+      .sheet-downloads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:10px 0 18px }
+    #handover .sheet-downloads button { width:100%; display:grid; justify-items:start; gap:4px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; color:var(--accent); background:var(--surface-2); font-size:14px; text-align:left }
+    #handover .sheet-downloads button:enabled:hover { border-color:var(--accent); background:var(--hover) }
+    .sheet-downloads small { font-size:12px; font-weight:400; color:var(--muted); white-space:normal; overflow-wrap:anywhere }
+    .sheet-downloads span { white-space:normal; font-variant-numeric:tabular-nums }
+    .sheet-downloads span::before { content:"↓ "; font-weight:600 }
+    .sheet-downloads .download-label { grid-column:1/-1; font-size:12px; color:var(--muted) }
+    #handover #sheet-status { margin-bottom:0 }
+    @media(max-width:680px){
+      #handover .panel-head { padding-bottom:6px }
+      #handover .sheet-filters { display:flex; flex-wrap:nowrap; overflow:auto; scrollbar-width:thin; max-width:100%; gap:4px }
+      #handover .sheet-filters button { flex:none; padding:6px 10px; white-space:nowrap }
+      #handover .sheet-tools { min-width:0; gap:8px }
+      #handover .sheet-progress { margin-block:6px; padding-block:8px }
+      #handover .sheet-downloads { gap:6px; margin-bottom:10px }
+      #handover .sheet-downloads button { padding:10px 8px; font-size:13px }
+      #handover #sheet-search { margin-top:8px }
+    }
+  </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -618,9 +670,11 @@ SOFTWARE.
         <div class="plot-switch"><button id="compare-history" aria-pressed="false" type="button"><svg aria-hidden="true" focusable="false" class="lucide lucide-chart-no-axes-combined" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16v5" /><path d="M16 14.639V21" /><path d="M20 10.656V21" /><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /><path d="M4 18.463V21" /><path d="M8 14.656V21" /></svg>对照三种鱼的历史曲线</button></div>
         <div class="reading-mode">
           <span id="reading-state" role="status">轻触曲线，或在时间条上按左右键查看数值</span>
+          <button type="button" id="window-start" aria-pressed="false" aria-controls="trend window-result">区间统计</button>
           <button type="button" id="pin-reading" aria-pressed="false" aria-controls="trend inspect">固定时间</button>
         </div>
         <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="每小时渔获量的历史与预测曲线" aria-describedby="observation-summary"></svg></div>
+        <output id="window-result" for="inspect" hidden></output>
         <div class="legend" id="trend-legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
         <div class="inspect"><label for="inspect">选择时间</label><div class="time-controls"><button id="earlier" type="button" aria-label="前 15 分钟">←</button><input id="inspect" aria-describedby="reading-state" type="range" min="0" max="10" step="1" value="6"><button id="later" type="button" aria-label="后 15 分钟">→</button></div></div>
         <section class="catch-note" aria-labelledby="change-title"><h3 id="change-title">过去 90 分钟</h3><dl class="window-values"><div><dt>最低</dt><dd id="low-value"></dd></div><div><dt>平均</dt><dd id="mean-value"></dd></div><div><dt>最高</dt><dd id="high-value"></dd></div></dl><p id="change-summary"></p>
@@ -632,7 +686,12 @@ SOFTWARE.
         </div>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
+        <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div>
+          <button type="button" id="pin-area" aria-pressed="false" aria-controls="area-detail area-compare">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v7l4 4H5l4-4ZM7 4h10M12 15v6"/></svg>
+            <span>固定海区</span>
+          </button>
+        </div>
         <div class="sea-map" role="group" aria-label="模拟海区轨迹分布，位置仅作示意">
           <span class="chart-key">示意海区　·　轨迹数</span>
           <button class="site" data-area="A" aria-pressed="true"><span>A</span><strong></strong></button>
@@ -644,6 +703,7 @@ SOFTWARE.
           <span id="map-values" hidden></span>
           <div class="map-detail" id="area-detail" role="status">海区 A</div>
         </div>
+        <p id="area-compare" role="status" hidden></p>
         <div class="area-register" role="group" aria-label="各海区轨迹数和占比"></div>
 
 
@@ -684,14 +744,10 @@ SOFTWARE.
         <div>
           <p class="shift-label">模拟登记表 · 10 月 9 日早班</p>
           <h2 id="sheet-title" tabindex="-1">交班前核对渔获</h2>
-          <p class="caption">展开一行对照原单。下载的清单只包含当前显示的行。</p>
         </div>
-        <button type="button" class="action" id="export-sheet">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          <span>下载清单（CSV）</span>
-        </button>
       </div>
       <div class="panel-body">
+        <div class="sheet-progress"><span></span><progress aria-label="整班无待核对问题的行数"></progress></div>
         <div class="sheet-tools">
           <div class="sheet-filters" role="group" aria-label="筛选登记行">
             <button type="button" data-sheet="pending" aria-pressed="true">待核对 <span></span></button>
@@ -708,12 +764,19 @@ SOFTWARE.
         </div>
         <input id="sheet-search" type="search" autocomplete="off" maxlength="80" placeholder="查登记编号或鱼种" aria-label="查登记编号或鱼种">
         <p id="sheet-status" role="status" tabindex="-1"></p>
+        <div class="sheet-downloads" role="group" aria-label="下载 CSV，按原表行号预览">
+          <small class="download-label">下载 CSV</small>
+          <button type="button" id="export-sheet"><span></span><small id="sheet-lines"></small></button>
+          <button type="button" id="save-handover"><span></span><small id="shift-lines"></small></button>
+        </div>
+        <div id="sheet-rows"></div>
+        <p id="sheet-empty" hidden></p>
         <details class="sheet-transfer">
           <summary>换台电脑继续核对</summary>
-          <p>「复制交班摘要」和「导出整班待办」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
+          <p>「复制交班摘要」和「整班交接」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
           <div class="review-actions">
             <button type="button" id="copy-handover">复制交班摘要</button>
-            <button type="button" id="save-handover">导出整班待办</button>
+
             <button type="button" id="save-progress" disabled>保存进度</button>
             <button type="button" id="load-progress">打开进度文件</button>
             <input type="file" hidden id="progress-file" accept=".json,application/json">
@@ -721,8 +784,6 @@ SOFTWARE.
           <p id="handover-status" role="status"></p>
           <textarea id="handover-text" aria-label="整班交班摘要" rows="6" readonly hidden></textarea>
         </details>
-        <div id="sheet-rows"></div>
-        <p id="sheet-empty" hidden></p>
         <p class="sheet-note">仅检查示例表的登记编号、渔获量和作业时长。同号记录一起核对，不会自动删行。<span id="sheet-save">本标签页会记住修正进度。</span></p>
       </div>
     </section>
@@ -764,6 +825,44 @@ SOFTWARE.
   const left=53, right=639, upper=28, lower=241;
   const x=i=>left+(right-left)*i/(mode==='offline'?6:10), y=v=>lower-v/24*(lower-upper);
   let currentRows=[];
+  let windowStart=null;
+  const windowToggle=byId('window-start'),windowResult=byId('window-result');
+  const band=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  band.setAttribute('class','window-band');
+  band.setAttribute('y',upper);
+  band.setAttribute('height',lower-upper);
+  function renderWindow(index){
+    if(windowStart===null) {
+      band.remove();
+      windowResult.hidden=true;
+      return;
+    }
+    const from=Math.min(index,windowStart), to=Math.max(index,windowStart);
+    const width=x(to)-x(from);
+    band.setAttribute('x',x(from)-(width?0:2));
+    band.setAttribute('width',width||4);
+    if(band.parentNode!==chart)chart.prepend(band);
+    const values=currentRows.slice(from,to+1).map(row=>row[1]);
+    const mean=values.reduce((a,b)=>a+b,0)/values.length;
+    const delta=values.at(-1)-values[0];
+    const label=i=>i===6?'最近观测':'−'+(6-i)*15+' min';
+    windowResult.hidden=false;
+    windowResult.textContent=from===to ? label(from)+' · 点击另一个观测点，或用时间条选择终点'
+      : label(from)+' 至 '+label(to)+'　'+values.length+' 个观测点　均值 '+mean.toFixed(1)+'　变化 '+(delta>0?'+':'')+delta.toFixed(1)+' 公斤 / 小时';
+  }
+  // Only observed samples belong in this comparison. Predictions stay on their own axis.
+  windowToggle.onclick=()=>{
+    const enabled=windowStart===null;
+    const slider=byId('inspect');
+    windowStart=enabled?Math.min(6,Number(slider.value)):null;
+    windowToggle.setAttribute('aria-pressed',String(enabled));
+    windowToggle.textContent=enabled?'退出区间':'区间统计';
+    slider.max=String(enabled?6:currentRows.length-1);
+    if(!enabled && pinnedIndex!==null)slider.value=String(Math.min(pinnedIndex,currentRows.length-1));
+    pin.disabled=enabled;
+    describePin();
+    renderInspect();
+  };
   // One chart and table per species and availability state (six at most).
   function trendRows(item,offline) {
     const rows=item.history.map((value,i)=>[(i-6)*15,value,'历史','','']);
@@ -829,8 +928,8 @@ SOFTWARE.
     byId('observation-summary').textContent=label+(offline?' · 仅显示已保存的 90 分钟观测':' · 过去 90 分钟的观测与未来 1 小时的预测');
     const {plot,rows,cells}=views[index+(offline?series.length:0)]??=buildView(item,offline);
     // A shorter offline range can clamp the slider, but never the user's pinned time.
-    byId('inspect').max=String(rows.length-1);
-    if(pinnedIndex!==null){
+    byId('inspect').max=String(windowStart===null?rows.length-1:6);
+    if(pinnedIndex!==null && windowStart===null){
       byId('inspect').value=String(Math.min(pinnedIndex,rows.length-1));
       describePin();
     }
@@ -865,7 +964,8 @@ SOFTWARE.
       button.querySelector('small').textContent=suffix+(delta===0?' 持平':(delta>0?' +':' −')+(Math.abs(delta)/10).toFixed(1));
     }
     byId('earlier').disabled=index===0;
-    byId('later').disabled=index===currentRows.length-1;
+    byId('later').disabled=index===Number(byId('inspect').max);
+    renderWindow(index);
     byId('trend-cursor').style.transform='translateX('+x(index)+'px)';
     byId('trend-marker').setAttribute('cx',x(index));byId('trend-marker').setAttribute('cy',y(value));
   }
@@ -875,7 +975,7 @@ SOFTWARE.
     drawChart(Number(button.dataset.fish));
   };
   function chooseTime(){
-    if(pinnedIndex!==null){
+    if(pinnedIndex!==null && windowStart===null){
       pinnedIndex=Number(byId('inspect').value);
       describePin();
     }
@@ -908,8 +1008,8 @@ SOFTWARE.
   function inspectPoint(event){
     const box=byId('trend').getBoundingClientRect(), position=(event.clientX-box.left)/box.width*680;
     if(!box.width||!currentRows.length)return;
-    const step=Math.max(0,Math.min(currentRows.length-1,Math.round((position-left)/(right-left)*(currentRows.length-1))));
-    if(Number(byId('inspect').value)!==step || (pinnedIndex!==null && pinnedIndex!==step)){
+    const step=Math.max(0,Math.min(Number(byId('inspect').max),Math.round((position-left)/(right-left)*(currentRows.length-1))));
+    if(Number(byId('inspect').value)!==step || (windowStart===null && pinnedIndex!==null && pinnedIndex!==step)){
       byId('inspect').value=String(step);
       chooseTime();
     }
@@ -918,7 +1018,7 @@ SOFTWARE.
   const readingState=byId('reading-state'), readingHelp=readingState.textContent;
   let pinnedIndex=null;
   function describePin(){
-    const message=pinnedIndex===null ? readingHelp
+    const message=windowStart!==null?'只统计历史观测，切换鱼种可对照同一时段':pinnedIndex===null ? readingHelp
       : pinnedIndex>Number(byId('inspect').max)
         ? '离线时显示最后观测，联网后恢复固定的 +'+(pinnedIndex-6)*15+' 分钟预测'
         : '时间已固定，可切换鱼种对比';
@@ -938,7 +1038,7 @@ SOFTWARE.
   chart.addEventListener('pointermove',event=>{
     if(!event.isPrimary)return;
     if(chart.hasPointerCapture(event.pointerId)||
-       (event.pointerType==='mouse'&&pinnedIndex===null))inspectPoint(event);
+       (event.pointerType==='mouse'&&pinnedIndex===null&&windowStart===null))inspectPoint(event);
   });
   // Round cumulative boundaries so the six simulated areas add up to the observed count.
   const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};
@@ -954,6 +1054,13 @@ SOFTWARE.
     });
   }
   let area=document.querySelector('[data-area][aria-pressed="true"]').dataset.area;
+  const pinArea=byId('pin-area');
+  const areaCompare=byId('area-compare');
+  let comparisonArea=null;
+  pinArea.addEventListener('click',()=>{
+    comparisonArea=comparisonArea ? null : area;
+    renderArea();
+  });
   const areaRows=Object.keys(areaShare).map(name=>{
     const button=document.createElement('button');
     button.type='button';
@@ -969,6 +1076,17 @@ SOFTWARE.
     const total=series[Number(byId('species').value)].count;
     const counts=areaCounts(total);
     const chosen=counts.find(([name])=>name===area)[1];
+    pinArea.setAttribute('aria-pressed',String(Boolean(comparisonArea)));
+    pinArea.querySelector('span').textContent=comparisonArea ? '取消固定 '+comparisonArea : '固定海区';
+    areaCompare.hidden=!comparisonArea;
+    if(comparisonArea) {
+      // Always compare two areas within the currently selected species.
+      const reference=counts.find(([name])=>name===comparisonArea)[1];
+      const delta=chosen-reference;
+      areaCompare.textContent=area===comparisonArea
+        ? '已固定 '+area+' 区 · 选择另一海区对比'
+        : area+' 区 '+chosen+' 条　/　'+comparisonArea+' 区 '+reference+' 条　'+(delta>0?'+':'')+delta+' 条';
+    } else areaCompare.textContent='';
     counts.forEach(([name,count],i)=>{
       const {button,bar,value}=areaRows[i];
       bar.value=total ? count/total : 0;
@@ -979,6 +1097,7 @@ SOFTWARE.
     document.querySelectorAll('[data-area]').forEach((cell,i)=>{
       const [name,count]=counts[i];
       cell.setAttribute('aria-pressed',String(name===area));
+      cell.toggleAttribute('data-pinned',name===comparisonArea);
       cell.setAttribute('aria-label','海区 '+name+'，'+count+' 条轨迹');
       cell.querySelector('strong').textContent=count;
     });
@@ -987,6 +1106,17 @@ SOFTWARE.
   document.querySelectorAll('[data-area]').forEach(cell=>{
     const choose=()=>{area=cell.dataset.area;renderArea();};
     cell.addEventListener('click',choose);
+    cell.addEventListener('keydown',event=>{
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const keys=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'];
+      const direction=keys.indexOf(event.key);
+      if(direction<0)return;
+      event.preventDefault();
+      const sites=[...document.querySelectorAll('[data-area]')];
+      const next=sites[(sites.indexOf(cell)+(direction<2?1:-1)+sites.length)%sites.length];
+      next.focus();
+      next.click();
+    });
 
   });
   byId('species').addEventListener('change',event=>drawChart(Number(event.target.value)));
@@ -1350,6 +1480,10 @@ SOFTWARE.
     fallback.value='';
     const rows=auditSheet(slips,corrections);
     const count=sheetSelection(rows,'pending').length;
+    const meter=document.querySelector('.sheet-progress progress');
+    meter.max=rows.length;
+    meter.value=rows.length-count;
+    meter.previousElementSibling.textContent='无待核对问题　'+meter.value+' / '+meter.max;
     const query=search.value.trim();
     const matching=sheetSelection(rows,'all',query);
     let visible=[];
@@ -1365,7 +1499,13 @@ SOFTWARE.
     byId('sheet-empty').hidden=visible.length>0;
     byId('sheet-empty').textContent=query?'当前分类下没有找到该编号或鱼种。请清空查找或切换分类。':sheetFilter==='fixed'?'还没有修正记录。请先对照原单。':count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
     const handover=byId('save-handover');
-    handover.textContent='导出整班待办（剩 '+count+' 行）';
+    const {outstanding,corrected}=handoverRows(rows);
+    const shift=[...outstanding,...corrected];
+    const lineList=items=>items.length?'原表 '+items.map(row=>row.line).join('、')+' 行':'暂无匹配';
+    handover.querySelector('span').textContent='整班交接 · '+shift.length+' 行';
+    byId('shift-lines').textContent=lineList(shift)+(corrected.length?' · 含已修正 '+corrected.length+' 行':'');
+    handover.title=outstanding.length+' 行待核对，'+corrected.length+' 行已修正';
+    handover.disabled=!shift.length;
     handover.onclick=()=>downloadCSV('marine-shift-review.csv',handoverCSV(rows));
     byId('copy-handover').onclick=async()=>{
       const request=++copyRequest, text=handoverText(rows);
@@ -1388,7 +1528,8 @@ SOFTWARE.
     byId('next-issue').disabled=!visible.some(row=>row.reason);
     const download=byId('export-sheet');
     download.disabled=!visible.length;
-    download.querySelector('span').textContent=query?'下载这 '+visible.length+' 行（CSV）':sheetFilter==='all'?'下载登记表（CSV）':'下载清单（CSV）';
+    download.querySelector('span').textContent='当前清单 · '+visible.length+' 行';
+    byId('sheet-lines').textContent=lineList(visible);
     download.onclick=()=>downloadCSV('marine-handover-'+sheetFilter+'.csv',sheetCSV(visible));
   }
   for(const button of sheetFilters)button.onclick=()=>{

@@ -24,6 +24,10 @@ function field(parent, text, value, min, max) {
   return input;
 }
 const addStep = document.querySelector('#insert-step');
+const moveLeft = document.querySelector('#move-left');
+const moveRight = document.querySelector('#move-right');
+moveLeft.onclick = () => reorderStep(selected - 1);
+moveRight.onclick = () => reorderStep(selected + 1);
 const moveTarget = document.querySelector('#move-step');
 const mergeButton = document.querySelector('#merge-step');
 const openSplit = document.querySelector('#precise-split');
@@ -91,6 +95,37 @@ scope.addEventListener('click', event => {
 const previous = document.querySelector('#previous-step');
 const following = document.querySelector('#next-step');
 const intensity = document.querySelector('#level-slider');
+const waveLevel = document.querySelector('#wave-level');
+const waveEdge = document.querySelector('#wave-edge');
+// Keep the adjacent pair's total fixed. The thumb spans the valid interval only.
+function positionEdge(active, next) {
+  waveEdge.hidden = shapeChanged || jumpSteps.hidden || !next;
+  if (waveEdge.hidden) return;
+  const sum = active.time.valueAsNumber + next.time.valueAsNumber;
+  const min = Math.max(100, sum-30000), max = Math.min(30000, sum-100);
+  if (min === max) { waveEdge.hidden = true; return; }
+  const unit = (active.width + next.width) / sum;
+  waveEdge.min = String(min);
+  waveEdge.max = String(max);
+  waveEdge.value = active.time.value;
+  waveEdge.style.left = 'calc(' + ((active.start + min * unit) / 6) + '% - 14px)';
+  waveEdge.style.width = 'calc(' + ((max - min) * unit / 6) + '% + 28px)';
+  waveEdge.setAttribute('aria-valuetext', '第 '+(selected+1)+' 步 '+active.time.value+' 毫秒，下一步 '+next.time.value+' 毫秒');
+}
+let resizing = false;
+waveEdge.addEventListener('input', () => {
+  const active = steps[selected], next = steps[selected+1];
+  if (waveEdge.hidden || !next) return;
+  const delta = waveEdge.valueAsNumber - active.time.valueAsNumber;
+  if (!delta) return;
+  if (!resizing) recordEdit();
+  resizing = true;
+  next.time.value = String(next.time.valueAsNumber - delta);
+  active.time.value = waveEdge.value;
+  editorDirty = true;
+  refresh(true);
+});
+for (const type of ['change','blur','pointercancel']) waveEdge.addEventListener(type, () => { resizing = false; });
 const duration = document.querySelector('#time-slider');
 let selected = 0;
 function highlightStep(target) {
@@ -100,13 +135,20 @@ function highlightStep(target) {
   const active = steps[selected];
   jumpSteps.querySelector('[aria-current]')?.removeAttribute('aria-current');
   active.jump.setAttribute('aria-current','step');
-  mergeButton.disabled = previous.disabled = selected === 0;
+  moveLeft.disabled = mergeButton.disabled = previous.disabled = selected === 0;
   document.querySelector('#rotate-steps').disabled = selected === 0;
   document.querySelector('#reverse-steps').disabled = steps.length < 2;
-  following.disabled = selected === steps.length - 1;
+  moveRight.disabled = following.disabled = selected === steps.length - 1;
   document.querySelector('#current-step').textContent = '第 ' + (selected + 1) + ' 步';
   segment.setAttribute('x', shapeChanged ? 0 : active.start);
   segment.setAttribute('width', shapeChanged ? 0 : active.width);
+  positionEdge(active, steps[selected + 1]);
+  waveLevel.hidden = shapeChanged || jumpSteps.hidden;
+  if (!waveLevel.hidden) {
+    waveLevel.style.left = ((active.start + active.width / 2) / 6) + '%';
+    waveLevel.value = active.level.value;
+    waveLevel.setAttribute('aria-valuetext', '第 ' + (selected + 1) + ' 步，强度 ' + active.level.value + '%');
+  }
   intensity.disabled = duration.disabled = !active.level.validity.valid || !active.time.validity.valid;
   if (shapeChanged) {
     segmentInfo.textContent = '请先核对步骤数值';
@@ -137,7 +179,7 @@ function selectStep(index) {
 }
 previous.onclick = () => selectStep(selected - 1);
 following.onclick = () => selectStep(selected + 1);
-for (const [slider, key] of [[intensity,'level'], [duration,'time']]) {
+for (const [slider, key] of [[intensity,'level'], [waveLevel,'level'], [duration,'time']]) {
   let startingEdit = true;
   slider.addEventListener('input', () => {
     if (startingEdit) recordEdit();

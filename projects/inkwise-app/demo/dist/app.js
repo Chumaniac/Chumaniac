@@ -47,6 +47,12 @@ function continueReview(){
 }
 $('edit-review').onclick=()=>report.mode==='manual-review'?continueReview():editField('score-0');
 let markIndex=-1;
+function syncFeedback(){
+  const active=$('mark-index').querySelector('[aria-pressed=true]')?.getAttribute('aria-controls');
+  for(const card of $('report').querySelectorAll('.feedback')){
+    card.toggleAttribute('data-current',card.dataset.mark===active);
+  }
+}
 function openMark(index,focus=false){
   const marks=$('marked-paper').querySelectorAll('.ink-mark');
   const mark=marks[index];
@@ -58,7 +64,11 @@ function openMark(index,focus=false){
     $(old.getAttribute('aria-controls')).hidden=true;
   }
   markIndex=collapse?-1:index;
+  Array.from($('mark-index').children).forEach((node, i) => {
+    node.setAttribute('aria-pressed', String(i === markIndex));
+  });
   $('mark-place').textContent=collapse?'共 '+marks.length+' 条批注':(index+1)+' / '+marks.length+' 条批注';
+  syncFeedback();
   if(collapse)return;
   const comment=$(mark.getAttribute('aria-controls'));
   mark.setAttribute('aria-expanded','true');
@@ -88,25 +98,59 @@ document.addEventListener('keydown',event=>{
 function editOriginal() {
   markIndex=-1;
   if(!$('marked-paper').hidden)$('return-marks').hidden=false;
+  $('annotate').hidden=report?.mode!=='manual-review';
   $('mark-tools').hidden=true;
   $('marked-paper').hidden=true;
   $('edit-original').hidden=true;
+  $('mark-index').replaceChildren();
+  syncFeedback();
   $('marked-paper').replaceChildren();
 }
 $('edit-original').onclick=()=>$('essay').focus();
 $('essay').addEventListener('focus',editOriginal);
+// Number both panes in reading order without changing the stored assessment.
+function orderedFeedback(){
+  const text=report.text;
+  if (report.mode === 'manual-review') {
+    return (report.margins || []).map(({at,quote}) => ({
+      at, note:{quote, type:'improve', title:'教师旁批', body:''}
+    }));
+  }
+  return report.feedback.map(note=>{
+    const at=note.quote ? text.indexOf(note.quote) : -1;
+    const unique=at>=0 && text.indexOf(note.quote,at+1)===-1;
+    return {note,at:unique?at:Infinity};
+  }).sort((a,b)=>a.at-b.at);
+}
+function setMargin(at, quote, body) {
+  const others = (report.margins || []).filter(m=>m.at!==at);
+  report.margins = [...others, {at,quote,body}].sort((a,b)=>a.at-b.at);
+  draftChanged = true;
+  if (confirmed) reviewChanged({target:$('teacher-comment')});
+}
+$('annotate').onclick=()=>{
+  const input=$('essay'), at=input.selectionStart, end=input.selectionEnd;
+  if (!report || report.mode!=='manual-review' || report.text!==input.value) return;
+  const quote=input.value.slice(at,end), existing=report.margins || [];
+  if (!quote.trim() || quote.length>500) return toast('请选中 1 至 500 个字符。');
+  if (existing.length>=24) return toast('每份评阅最多 24 处旁批。');
+  if (existing.some(m=>at<m.at+m.quote.length && end>m.at)) return toast('选区已有批注，请返回批注修改。');
+  setMargin(at,quote,'');
+  $('report').querySelector('.report-tab').click();
+  showAnnotations();
+  openMark(report.margins.findIndex(m=>m.at===at),true);
+  $('marked-paper').querySelector('.margin-comment:not([hidden]) textarea').focus();
+};
 function showAnnotations() {
   const paper=$('marked-paper');
   editOriginal();
   $('return-marks').hidden=true;
-  if(!report || report.text!==$('essay').value || !report.feedback.length) return;
+  if(!report || report.text!==$('essay').value || !orderedFeedback().length) return;
+  $('annotate').hidden=true;
   const text=report.text;
-  const items=report.feedback.map((note,i)=>({note,i,at:text.indexOf(note.quote)}))
-    .filter(({note,at})=>note.quote&&at>=0&&text.indexOf(note.quote,at+1)===-1)
-    .sort((a,b)=>a.at-b.at);
   let end=0, count=0;
-  for(const {note,i,at} of items){
-    if(at<end)continue;
+  for(const [i,{note,at}] of orderedFeedback().entries()){
+    if(!Number.isFinite(at)||at<end)continue;
     const tag=el('button',note.quote,'ink-mark '+note.type);
     tag.type='button';
     tag.setAttribute('aria-expanded','false');
@@ -116,8 +160,53 @@ function showAnnotations() {
     tag.setAttribute('aria-controls',comment.id);
     comment.append(el('strong',note.title),document.createTextNode(note.body));
     comment.hidden=true;
+    const toReport=el('button','查看点评 ↗','comment-link');
+    toReport.type='button';
+    toReport.addEventListener('click',()=>{
+      setReviewPane('review');
+      const tab=$('report').querySelector('.report-tab');
+      if(!tab.classList.contains('active'))tab.click();
+      const card=$('feedback-'+i);
+      card.focus({preventScroll:true});
+      card.scrollIntoView({block:'nearest'});
+    });
+    const field=el('textarea',undefined,'margin-input');
+    field.maxLength=500;
+    field.rows=2;
+    field.placeholder='写给学生的旁批…';
+    field.setAttribute('aria-label','第 '+(i+1)+' 处教师旁批');
+    field.value=report.margins?.find(m=>m.at===at)?.body || '';
+    field.id='margin-input-'+i;
+    field.oninput=()=>{
+      setMargin(at,note.quote,field.value);
+      const copy=$('feedback-'+i)?.querySelector('.margin-copy');
+      if(copy)copy.value=field.value;
+    };
+    comment.append(field,toReport);
+    if(report.mode==='manual-review'){
+      const remove=el('button','移除旁批','comment-link');
+      remove.type='button';
+      remove.onclick=()=>{
+        if(field.value && !confirm('移除这一处旁批？'))return;
+        report.margins=report.margins.filter(m=>m.at!==at);
+        draftChanged=true;
+        if(confirmed)reviewChanged({target:$('teacher-comment')});
+        $('report').querySelector('.report-tab').click();
+        showAnnotations();
+        ($('mark-index').firstElementChild || $('essay')).focus();
+      };
+      comment.append(remove);
+    }
     const position=count++;
     tag.onclick=()=>openMark(position);
+    const jump=el('button',String(i+1),note.type==='strength'?'strength':'suggestion');
+    jump.type='button';
+    jump.title=note.title;
+    jump.setAttribute('aria-label','批注 '+(i+1)+' · '+note.title);
+    jump.setAttribute('aria-pressed','false');
+    jump.setAttribute('aria-controls',comment.id);
+    jump.onclick=()=>openMark(position,true);
+    $('mark-index').append(jump);
     paper.append(text.slice(end,at),tag,comment);
     end=at+note.quote.length;
   }
@@ -133,6 +222,8 @@ function showAnnotations() {
 function invalidate(){
   editOriginal();
   $('return-marks').hidden=true;
+  $('annotate').hidden=true;
+  $('stash-review').disabled=true;
   $('edit-review').hidden=true;
   $('save-demo-report').hidden=true;
   $('grade-label').textContent='开始评阅';
@@ -165,6 +256,7 @@ function makeReport(preview=false){
   } catch(error){$('input-error').textContent=error.message;}
 }
 function renderReport(initialScores=report.scores){
+  $('stash-review').disabled=false;
   $('edit-review').hidden=false;
   const example=report.mode==='synthetic-example';
   $('sample').value=example?current:'';
@@ -230,22 +322,50 @@ function renderReport(initialScores=report.scores){
 function renderDetail(index,root){
   root.replaceChildren();
   if(index===0){
-    if(!report.feedback.length){
+    if(!orderedFeedback().length){
       const note=el('p',undefined,'pending');
       note.id='student-note';
       root.append(note);
       updateStudentNote();
       return;
     }
-    for(const [noteIndex,f] of report.feedback.entries()){const card=el('article',undefined,'feedback'),head=el('h3');head.append(el('span',f.type==='strength'?'亮点':'下一步',`label ${f.type==='improve'?'improve':''}`),el('span',String(noteIndex+1)+'　'+f.title));card.append(head,el('blockquote',`“${f.quote}”`),el('p',f.body),el('small',rules.find(rule=>rule.id===f.rule)?.title || '评分参考'));
-      const original=report.text, start=original.indexOf(f.quote);
-      if(f.quote && start>=0 && original.indexOf(f.quote,start+1)<0){
+    for(const [noteIndex,{note:f,at:start}] of orderedFeedback().entries()){const card=el('article',undefined,'feedback'),head=el('h3');head.append(el('span',f.type==='strength'?'亮点':'下一步',`label ${f.type==='improve'?'improve':''}`),el('span',String(noteIndex+1)+'　'+f.title));card.append(head,el('blockquote',`“${f.quote}”`),el('p',f.body),el('small',rules.find(rule=>rule.id===f.rule)?.title || '评分参考'));
+      if(Number.isFinite(start)){
+        const side=el('textarea',undefined,'margin-copy');
+        side.maxLength=500;
+        side.rows=2;
+        side.placeholder='写旁批…';
+        side.value=report.margins?.find(m=>m.at===start)?.body || '';
+        side.setAttribute('aria-label','点评 '+(noteIndex+1)+' 的教师旁批');
+        side.oninput=()=>{
+          setMargin(start,f.quote,side.value);
+          const inline=$('margin-input-'+noteIndex);
+          if(inline)inline.value=side.value;
+        };
+        card.append(side);
+      }
+      card.id='feedback-'+noteIndex;
+      card.dataset.mark='margin-'+noteIndex;
+      card.tabIndex=-1;
+      const original=report.text;
+      if(Number.isFinite(start)){
         const jump=el('button','定位原文','button secondary');
         jump.type='button';
         jump.addEventListener('click',()=>{
           const essay=$('essay');
           if(essay.value!==original){toast('原文已变动，请重新评阅后定位。');return;}
           setReviewPane('paper');
+          if($('marked-paper').hidden)showAnnotations();
+          const mark=$('marked-paper').querySelector('[aria-controls="margin-'+noteIndex+'"]');
+          if(mark){
+            const index=[...$('marked-paper').querySelectorAll('.ink-mark')].indexOf(mark);
+            if(index!==markIndex)openMark(index,true);
+            else {
+              mark.focus({preventScroll:true});
+              $(card.dataset.mark).scrollIntoView({block:'nearest'});
+            }
+            return;
+          }
           essay.focus();
           essay.setSelectionRange(start,start+f.quote.length);
         });
@@ -253,6 +373,7 @@ function renderDetail(index,root){
       }
       root.append(card);
     }
+    syncFeedback();
   }else if(index===1){
     for(const rule of rules){const card=el('div',rule.title,'evidence-card');card.append(el('small',rule.text));root.append(card);}
   }else{
@@ -632,6 +753,44 @@ function locateDraft(essay,start,end){
 }
 const preview=$('review-preview');
 let pendingReview=null;
+function showReviewPreview(parsed){
+    const {review,scores}=parsed;
+    $('preview-title').textContent=review.title;
+    $('preview-meta').textContent=review.stats.length+' 字符 · 已填 '+scores.filter(v=>v!==null).length+' / '+scores.length+' 项'+(review.comment?' · 有评语':'');
+    $('preview-essay').textContent=review.text;
+    pendingReview=parsed;
+    preview.showModal();
+    $('preview-essay').scrollTop=0;
+}
+const checkpointKey='inkwise.tab-review.v1';
+function showCheckpoint(available){
+  $('recover-review').hidden=$('forget-review').hidden=!available;
+}
+try { showCheckpoint(!!sessionStorage.getItem(checkpointKey)); } catch { showCheckpoint(false); }
+$('stash-review').onclick=async()=>{
+  const draft=report && currentReview(true);
+  if(!draft)return;
+  try {
+    const raw=JSON.stringify(draft);
+    await readReviewFile(new Blob([raw]));
+    if(!confirm('在本标签页暂存这份原文、评分和评语？会替换上次暂存，不包含图片和修改稿。'))return;
+    sessionStorage.setItem(checkpointKey,raw);
+    showCheckpoint(true);
+    toast('已暂存。刷新后可预览并继续批改。');
+  } catch { toast('暂存失败，请导出评阅文件。'); }
+};
+$('recover-review').onclick=async()=>{
+  try {
+    const raw=sessionStorage.getItem(checkpointKey);
+    if(!raw || raw.length>262144)throw Error();
+    showReviewPreview(await readReviewFile(new Blob([raw])));
+  } catch { toast('无法读取暂存稿，当前评阅未改动。'); }
+};
+$('forget-review').onclick=()=>{
+  if(!confirm('清除本标签页暂存的评阅？当前编辑将保留。'))return;
+  try {sessionStorage.removeItem(checkpointKey);showCheckpoint(false);}
+  catch {toast('清除失败，请检查存储权限。');}
+};
 $('open-review').onclick=()=>$('review-file').click();
 $('review-file').addEventListener('change',async event=>{
   const file=event.target.files[0];
@@ -642,13 +801,7 @@ $('review-file').addEventListener('change',async event=>{
   try {
     const parsed=await readReviewFile(file);
     if($('work-view').hidden)return;
-    const {review,scores}=parsed;
-    $('preview-title').textContent=review.title;
-    $('preview-meta').textContent=review.stats.length+' 字符 · 已填 '+scores.filter(v=>v!==null).length+' / '+scores.length+' 项'+(review.comment?' · 有评语':'');
-    $('preview-essay').textContent=review.text;
-    pendingReview=parsed;
-    preview.showModal();
-    $('preview-essay').scrollTop=0;
+    showReviewPreview(parsed);
   } catch(error) {
     $('file-error').textContent=error.message+' 当前内容已保留。';
   } finally {
@@ -685,6 +838,9 @@ function downloadStudentCopy(){
   const lines=[report.title,report.mode==='synthetic-example'?'示例作文评阅':'作文评阅','',
     ...dimensions.map((label,i)=>label+'　'+report.scores[i]+' / '+report.weights[i]),
     '总分　'+report.scores.reduce((sum,n)=>sum+n,0)+' / 100'];
+  for(const {quote,body} of report.margins || []){
+    if(body.trim())lines.push('','「'+quote+'」',body);
+  }
   if(report.comment)lines.push('','教师评语',report.comment);
   downloadFile(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),'inkwise-student.txt');
 }

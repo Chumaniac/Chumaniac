@@ -625,3 +625,85 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 .reading-progress button:disabled {opacity:.5;cursor:default}
 .reading-progress button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
 @media(max-width:560px){.reading-progress span {flex-basis:100%}.reading-progress button {flex:1}}
+
+/* A paper surface with an addressable index of the teacher's annotations. */
+@media screen {
+  #work-view .workspace { gap:clamp(18px,2.3vw,36px) }
+  #work-view #paper-panel { border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow-panel) }
+  #work-view #paper-panel > .panelhead { border-radius:13px 13px 0 0; background:var(--surface-card); border-bottom:1px solid var(--border) }
+  #paper-panel .paper-meta { padding-block:clamp(22px,2vw,32px) 18px }
+  #paper-panel #essay-title { letter-spacing:-.036em; font-size:clamp(27px,2.54vw,38px) }
+  .paper-meta .sprig { top:3px; width:14%; max-width:99px }
+  #paper-panel #mark-tools:not([hidden]) { margin:6px 7% 10px; padding:4px 0; border-radius:0; border-block:1px solid var(--border); background:transparent; gap:8px }
+  #mark-tools #mark-place { margin:0; color:var(--text-secondary) }
+  #mark-index { display:flex; flex:1; flex-wrap:wrap; align-items:center; gap:5px }
+  #mark-tools #mark-index button { background:var(--surface-muted); border:1px solid transparent; min-width:34px; min-height:34px; padding:0 7px; border-radius:50%; color:var(--brand); font:italic 18px Georgia }
+  #mark-tools #mark-index .strength { color:var(--success) }
+  #mark-tools #mark-index button:hover { border-color:currentColor }
+  #mark-tools #mark-index button[aria-pressed=true] { color:var(--brand-foreground); background:var(--brand) }
+  #mark-tools #mark-index .strength[aria-pressed=true] { background:var(--success) }
+  #marked-paper .ink-mark { scroll-margin-block:95px }
+  #marked-paper .margin-comment { padding:14px 20px; border-left:3px solid var(--brand); border-radius:2px 9px 9px 2px }
+  #review-panel .scorehero { border-block:1px solid var(--border); margin:14px 0 8px; padding-block:18px }
+  #report .feedback { border-radius:12px; border:1px solid var(--border) }
+  #report .feedback:focus-within { border-color:var(--brand) }
+  @media(max-width:650px) {
+    #paper-panel #mark-tools:not([hidden]) { margin-inline:4%; gap:4px; justify-content:space-between }
+    #mark-index { order:3; flex-basis:100%; justify-content:center }
+    #mark-tools #mark-index button { min-width:42px; min-height:42px }
+  }
+}
+
+@media screen {
+  #work-view .lesson .toolbar .sample-picker { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 5px }
+  #work-view .sample-picker label { grid-column:1/-1 }
+  #work-view .sample-picker #sample { grid-column:1; min-width:0; width:100%; text-overflow:ellipsis }
+  #work-view .sample-picker #reset { grid-column:2; width:38px; min-height:38px; margin:0; padding:0; border:0; background:transparent; color:var(--text-secondary); box-shadow:none }
+  #work-view .sample-picker #reset:hover { color:var(--brand); background:var(--surface-muted) }
+  #report .feedback[data-current] { border-color:var(--brand); box-shadow:inset 3px 0 var(--brand); background:color-mix(in srgb,var(--brand) 4%,var(--surface-card)) }
+  #report .feedback { scroll-margin-block:92px; outline-offset:4px }
+  #marked-paper .comment-link { display:block; background:transparent; padding:3px 0; border:0; margin-top:5px; color:var(--brand); font-size:14px; font-weight:600; min-height:34px }
+  #marked-paper .comment-link:hover { text-decoration:underline; text-underline-offset:3px }
+  #paper-panel #mark-tools:not([hidden]) { position:sticky; top:0; z-index:2; background:var(--surface-card) }
+  @media(max-width:850px) {
+    #paper-panel #mark-tools:not([hidden]) { top:54px }
+    #work-view .sample-picker #reset { min-height:44px; width:40px }
+    #marked-paper .comment-link { min-height:44px }
+    #marked-paper .margin-comment { scroll-margin-top:175px }
+    #work-view #paper-panel > .panelhead { gap:5px; flex-wrap:wrap; padding:10px 12px }
+    #paper-panel .panelhead :is(#read-paper,#compare-revision) { font-size:13px; min-height:44px; padding:6px 9px; margin:0; gap:5px }
+  }
+}
+
+@media(max-width:650px) {
+  #work-view .lesson .toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end }
+  #work-view .lesson .toolbar .sample-picker { grid-column:1/-1; width:100% }
+  #work-view .lesson .toolbar :is(#sample,#policy) { font-size:16px; min-height:44px; width:100% }
+  #work-view .lesson .toolbar .rubric-chip { display:grid; grid-column:2; align-self:center; justify-self:center; gap:5px }
+  #work-view #paper-panel > .panelhead { padding:10px; justify-content:space-between }
+  #paper-panel #paper-kind { display:none }
+  #paper-panel .panelhead h2 { font-size:14px }
+  #paper-panel #read-paper svg { display:none }
+  #paper-panel .panelhead :is(#read-paper,#compare-revision) { padding:4px 7px }
+}
+#marked-paper { text-align:start }
+#report .feedback small { display:block; margin-bottom:8px }
+#report .feedback blockquote { padding:8px 12px; border-radius:6px }
+
+.checkpoint,.paperfoot { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.checkpoint { margin:8px 0 14px }
+#work-view .checkpoint .button { min-height:40px; font-size:13px; padding:6px 10px }
+#work-view #marked-paper textarea.margin-input, #work-view #report textarea.margin-copy { display:block; margin:10px 0 4px; width:100%; min-height:86px; height:86px; max-height:240px; resize:vertical; padding:10px 12px; border-radius:8px; font:16px/1.7 var(--font-sans); color:inherit; background:var(--surface-card); border:1px solid var(--border) }
+.margin-input:focus { outline:2px solid var(--brand); outline-offset:2px }
+#report .margin-copy { white-space:pre-wrap; overflow-wrap:anywhere }
+#marked-paper .margin-comment .comment-link { display:inline-flex; min-height:42px; align-items:center; margin-right:12px }
+#mark-index { max-width:100%; overflow-x:auto; flex-wrap:nowrap; justify-content:safe center }
+#mark-index button { flex-shrink:0 }
+@media(max-width:700px) {
+  #work-view .lesson .toolbar { gap:6px }
+  #paper-panel #mark-tools:not([hidden]) { padding-block:6px; margin:0 3% }
+  #paper-panel .paper-meta { margin-block:4px; padding-block:5px }
+  #paper-panel .paper-writing { padding-top:6px }
+  #paper-panel .panelhead { padding-block:10px }
+  #work-view .checkpoint .button { min-height:44px }
+}

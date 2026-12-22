@@ -128,6 +128,66 @@ if (typeof document !== "undefined") {
     backupControls();
     return true;
   }
+  function highlight(node, text, query) {
+    node.replaceChildren();
+    if (!query) {
+      node.textContent = text;
+      return;
+    }
+    let from = 0;
+    const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
+    for (const match of text.matchAll(pattern)) {
+      const mark = document.createElement("mark");
+      mark.textContent = match[0];
+      node.append(text.slice(from, match.index), mark);
+      from = match.index + match[0].length;
+    }
+    node.append(text.slice(from));
+  }
+  const night = byId("night");
+  const systemNight = matchMedia("(prefers-color-scheme:dark)");
+  function setNight(on) {
+    document.documentElement.classList.toggle("night",on);
+    night.setAttribute("aria-pressed",String(on));
+  }
+  const followNight = () => setNight(systemNight.matches);
+  followNight();
+  systemNight.addEventListener("change",followNight);
+  night.onclick = () => {
+    systemNight.removeEventListener("change",followNight);
+    setNight(night.getAttribute("aria-pressed") !== "true");
+  };
+  const focusButton = byId("focus-reading");
+  const settings = document.querySelector(".reading-settings");
+  settings.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !e.isComposing && settings.open) {
+      e.preventDefault();
+      settings.open = false;
+      settings.querySelector("summary").focus();
+    }
+  });
+  document.addEventListener("click", e => {
+    if (settings.open && !settings.contains(e.target)) settings.open = false;
+  });
+  function focusReading(on) {
+    settings.open = false;
+    closeDirectory();
+    document.body.classList.toggle("focused", on);
+    focusButton.setAttribute("aria-pressed", String(on));
+    focusButton.querySelector("span").textContent = on ? "退出专注" : "专注阅读";
+    focusButton.focus({preventScroll: true});
+  }
+  focusButton.onclick = () => focusReading(!document.body.classList.contains("focused"));
+  document.addEventListener("keydown", event => {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    if (!document.body.classList.contains("focused")) return;
+    if (event.key === "Escape") focusReading(false);
+    if (event.target.closest("input,select,textarea,[contenteditable]") || event.repeat) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      byId(event.key === "ArrowLeft" ? "previous" : "next").click();
+    }
+  });
   function render() {
     cancelImport("已停止导入。");
     const query = byId("query").value.trim().toLowerCase(),
@@ -140,7 +200,7 @@ if (typeof document !== "undefined") {
     displayed = article?.id;
     for (const article of matches) {
       const button = document.createElement("button");
-      button.textContent = article.title;
+      highlight(button, article.title, query);
       if (article.id === displayed) button.setAttribute("aria-current", "page");
       const category = document.createElement("small");
       category.textContent = article.section;
@@ -156,7 +216,9 @@ if (typeof document !== "undefined") {
     byId("body").replaceChildren();
     byId("note").textContent = "";
     byId("section").textContent = article?.section || "";
-    byId("title").textContent = article?.title || "没有匹配的文章";
+    highlight(byId("title"), article?.title || "没有匹配的文章", article ? query : "");
+    byId("article-index").textContent = article ? (matches.indexOf(article)+1) + " / " + matches.length : "";
+    focusButton.hidden = !article;
     byId("remember").hidden = !article;
     if (!matches.length) {
       const empty = document.createElement("p");
@@ -170,19 +232,28 @@ if (typeof document !== "undefined") {
       ["next", 1],
     ]) {
       const next = matches[index + offset];
-      byId(id).disabled = !article || !next;
+      const control = byId(id);
+      control.disabled = !article || !next;
+      control.textContent = offset < 0 ? "← 上一篇" : "下一篇 →";
+      if (article && next) {
+        const label = document.createElement("small");
+        label.textContent = next.title;
+        control.append(label);
+      }
       byId(id).onclick = () => {
         if (next) {
           current = next.id;
           render();
           closeDirectory();
-          document.querySelector("article").focus();
+          const reading = byId("reading");
+          reading.focus({preventScroll:true});
+          reading.scrollIntoView({block:"start"});
         }
       };
     }
     for (const text of article?.body || []) {
       const p = document.createElement("p");
-      p.textContent = text;
+      highlight(p, text, query);
       byId("body").append(p);
     }
     backupControls();
@@ -196,7 +267,10 @@ if (typeof document !== "undefined") {
       byId("directory-toggle").getAttribute("aria-expanded") !== "true";
     document.querySelector("aside").dataset.open = String(open);
     byId("directory-toggle").setAttribute("aria-expanded", String(open));
-    if (open) byId("query").focus();
+    if (open) {
+      settings.open = false;
+      byId("query").focus();
+    }
   };
   byId("directory").addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
