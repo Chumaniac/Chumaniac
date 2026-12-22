@@ -523,3 +523,40 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 }
 #main #wave-edge:active::-webkit-slider-thumb { box-shadow:0 0 0 4px color-mix(in srgb,var(--scope-trace) 22%, transparent) }
 #scope #dividers { stroke:var(--scale-label); stroke-width:1; stroke-dasharray:2 4; opacity:.42 }
+
+/* Keep editing and platform output beside the selected waveform. */
+.wave-tools { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; align-items:center }
+#main .wave-tools button, #main .wave-output summary {
+  min-height:42px; padding:8px 12px; border:0; border-radius:8px;
+  background:var(--arrow-key); color:var(--scope-ink); font-size:14px; cursor:pointer;
+}
+#main .wave-tools button { display:flex; align-items:center; justify-content:center; gap:5px }
+#main .wave-tools button:enabled:hover { background:var(--arrow-hover) }
+#main .wave-tools button:disabled { opacity:.46; cursor:default }
+#main .wave-tools #undo-edit { margin-inline-start:auto }
+
+#main .wave-output { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:start; margin-block:6px }
+#main .wave-output .platform-export,#main .wave-output .wave-actions { order:0; display:flex; padding:0; margin:0; gap:6px; background:none; border:0; align-items:center }
+#main .wave-output .wave-actions { flex:1 }
+#main .wave-output .platform-export button { flex:1; color:var(--scope-ink); padding:5px 6px; min-height:44px; font-size:13px; border-radius:8px }
+#main .wave-output .platform-export span { color:var(--scope-muted) }
+#main .wave-output .scope-caption { margin:0; padding:0; border:0; grid-column:2; min-width:0 }
+#main .wave-output .scope-caption[open] { grid-column:1/-1 }
+#main .wave-output:has([open]) .platform-export { grid-column:1/-1 }
+#main .wave-output summary { color:var(--scope-readout); line-height:26px; font-size:13px; min-height:44px; padding-inline:9px }
+#main .scope-panel #apple-timing { margin:6px 0; color:var(--scope-muted); font-size:12px; clear:both }
+#main .scope-panel #apple-timing:empty { display:none }
+#main .scope-panel .wave-output:not(:has([open])):not(:has(#export-apple:disabled)) + #apple-timing { display:none }
+#main .edit-actions {display:flex; width:auto}
+@media(min-width:960px) {
+  .wave-tools { float:right; margin:0 0 8px 24px }
+  .wave-output:has([open]) { clear:both }
+  .play-meta { clear:both }
+}
+@media(max-width:680px) {
+  #main .wave-tools button { flex:1; padding-inline:3px; min-height:44px; font-size:13px }
+  .wave-tools svg,.wave-output h2,.wave-output .platform-export span { display:none }
+  #main .scope-panel .transport { padding-bottom:6px; margin-bottom:6px }
+  #main .scope-panel .axis { padding-bottom:6px }
+  #main .page-heading { margin-bottom:10px }
+}

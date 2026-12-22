@@ -24,6 +24,10 @@ function field(parent, text, value, min, max) {
   return input;
 }
 const addStep = document.querySelector('#insert-step');
+const moveLeft = document.querySelector('#move-left');
+const moveRight = document.querySelector('#move-right');
+moveLeft.onclick = () => reorderStep(selected - 1);
+moveRight.onclick = () => reorderStep(selected + 1);
 const moveTarget = document.querySelector('#move-step');
 const mergeButton = document.querySelector('#merge-step');
 const openSplit = document.querySelector('#precise-split');
@@ -131,10 +135,10 @@ function highlightStep(target) {
   const active = steps[selected];
   jumpSteps.querySelector('[aria-current]')?.removeAttribute('aria-current');
   active.jump.setAttribute('aria-current','step');
-  mergeButton.disabled = previous.disabled = selected === 0;
+  moveLeft.disabled = mergeButton.disabled = previous.disabled = selected === 0;
   document.querySelector('#rotate-steps').disabled = selected === 0;
   document.querySelector('#reverse-steps').disabled = steps.length < 2;
-  following.disabled = selected === steps.length - 1;
+  moveRight.disabled = following.disabled = selected === steps.length - 1;
   document.querySelector('#current-step').textContent = '第 ' + (selected + 1) + ' 步';
   segment.setAttribute('x', shapeChanged ? 0 : active.start);
   segment.setAttribute('width', shapeChanged ? 0 : active.width);
