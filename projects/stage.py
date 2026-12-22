@@ -14,8 +14,7 @@ def stage(output):
     sites = {name: spec[2] for name, spec in SPECS.items() if spec[1] == 'workspace'}
     sites['chumanic-blog'] = 'site'
     output.mkdir(parents=True)
-    for asset in ('index.html', 'covers.svg'):
-        shutil.copyfile(HERE / asset, output / asset)
+    shutil.copyfile(HERE / 'index.html', output / 'index.html')
     downloads = subprocess.check_output(['node', HERE / 'downloads.mjs'])
     (output / 'downloads.json').write_bytes(downloads)
     for project, relative in sites.items():

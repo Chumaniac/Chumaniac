@@ -110,107 +110,11 @@
       @keyframes show-downloads {from {opacity:0;transform:translateY(8px)}}
     }
     @media(max-width:460px){#downloads{padding:16px}#platforms h3{flex-basis:100%}#platforms a{flex-grow:1}}
-    /* The gallery and list share links, filter state and keyboard order. */
-    main {width:min(1160px,calc(100% - 80px));margin:0 auto 32px}
-    header {min-height:76px;border-bottom:1px solid var(--edge)}
-    header .identity {gap:10px;font-size:19px;letter-spacing:-.04em;color:var(--ink);font-weight:650}
-    .identity svg {width:32px;height:32px}
-    .page-heading,.layouts,.layouts button {display:flex;align-items:center}
-    .page-heading {justify-content:space-between;gap:12px;margin:34px 0 0}
-    .page-heading h1 {font-size:clamp(28px,3vw,36px);font-weight:650;letter-spacing:-.055em}
-    .layouts {padding:3px;gap:2px;background:color-mix(in srgb,var(--ink) 5%,var(--paper));border-radius:11px}
-    .layouts button {border:1px solid transparent;background:none;cursor:pointer;width:40px;height:36px;border-radius:8px;justify-content:center;color:var(--quiet)}
-    .layouts button[aria-pressed=true] {color:var(--ink);background:var(--surface);box-shadow:0 1px 3px var(--shade);border-color:var(--edge)}
-    .layouts button:hover {color:var(--key)}
-    .layouts svg {width:18px;height:18px}
-    #project-keys {font-size:12px;margin-top:8px}
-    #filters {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0 22px}
-    #categories {margin:0;order:-1;gap:4px}
-    #categories button {min-height:40px;border-radius:10px;padding-inline:16px;font-weight:500}
-    #categories button[aria-pressed=true] {background:var(--ink);color:var(--surface)}
-    #empty {flex-basis:100%}
-    .search {width:min(360px,100%);border-radius:11px}
-    #query {height:42px}
-    #count {font-size:12px}
-    .cover {display:none}
-    #projects {margin:0 0 36px}
-    #projects[data-view=list] {padding:4px 14px;background:var(--surface);border:1px solid var(--edge);border-radius:16px}
-    #projects[data-view=list] li:is(:hover,:focus-within) {background:var(--paper)}
-    #projects[data-view=gallery] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-    [data-view=gallery] li {
-      display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:1fr auto;
-      gap:4px 8px;align-items:center;background:var(--surface);border:1px solid var(--edge);
-      border-radius:17px;min-width:0;box-shadow:0 2px 4px color-mix(in srgb,var(--ink) 2%,transparent);
-      padding:0 16px 14px;isolation:isolate;position:relative;
-    }
-    [data-view=gallery] .open {display:flex;flex-direction:column;align-self:stretch;align-items:stretch;gap:15px;grid-column:1/-1;padding:0 0 6px;outline-offset:0;border-radius:12px}
-    [data-view=gallery] .open>svg {display:none}
-    [data-view=gallery] .open>span:last-child {padding:0 2px}
-    [data-view=gallery] .open strong {display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:19px;font-weight:620}
-    [data-view=gallery] .open strong::after {content:"↗";font-size:19px;font-weight:400;color:var(--quiet)}
-    [data-view=gallery] .summary {margin-top:5px;font-size:14px;line-height:1.6}
-    [data-view=gallery] .open::after {content:"";position:absolute;inset:0;border-radius:inherit}
-    [data-view=gallery] .cover {display:block;overflow:hidden;margin:0 -16px;aspect-ratio:360/152;border-radius:16px 16px 0 0}
-    .cover svg {display:block;stroke:none;stroke-width:1;width:100%;height:100%}
-    .cover.notes {background:linear-gradient(130deg,#e2ebe2,#c3dacc)}
-    .cover.ink {background:linear-gradient(130deg,#f5e7d5,#edd0bb)}
-    .cover.sync {background:linear-gradient(135deg,#e1eafa,#c9dbf6)}
-    .cover.tape {background:linear-gradient(120deg,#dee0ed,#babdd3)}
-    .cover.haptic {background:radial-gradient(ellipse at 50% 50%,#493025,#201c20)}
-    .cover.marine {background:#468a90}
-    .cover.ordarc {background:radial-gradient(ellipse at 50% 50%,#343447,#181b24)}
-    [data-view=gallery] li::before {content:attr(data-category);grid-row:2;grid-column:1;font-size:12px;color:var(--quiet);padding-left:3px}
-    [data-view=gallery] :is(.download,.source) {position:relative;z-index:1;min-height:38px;height:auto;font-size:13px}
-    [data-view=gallery] .download {padding:0 13px;border-radius:9px;gap:6px;box-shadow:none}
-    [data-view=gallery] .download::before {content:"↓";font-size:16px}
-    [data-view=gallery] li:is(:hover,:focus-within) {border-color:color-mix(in srgb,var(--ink) 26%,var(--edge));box-shadow:0 7px 24px var(--shade)}
-    @media(hover:hover) and (prefers-reduced-motion:no-preference) {
-      [data-view=gallery] .open .cover svg {transition:transform .32s cubic-bezier(.2,.7,.2,1)}
-      [data-view=gallery] .open:hover .cover svg {transform:scale(1.055)}
-    }
-    @media(max-width:990px){
-      main {width:calc(100% - 48px)}
-      #projects[data-view=gallery] {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-      #filters {gap:12px}
-      .search {width:100%}
-      #categories {order:0}
-    }
-    @media(max-width:640px) {
-      main {width:calc(100% - 32px)}
-      header {min-height:64px;gap:8px}
-      header .identity {font-size:16px;gap:6px}
-      .identity svg {width:26px;height:26px}
-      header nav {gap:12px}
-      header nav a {font-size:12px}
-      .page-heading {margin-top:22px}
-      .layouts button {height:40px}
-      #filters {margin:18px 0 14px}
-      #categories {display:flex;flex-wrap:wrap;justify-content:start;gap:3px}
-      #categories button {font-size:13px;padding:0 clamp(7px,2.2vw,12px);min-height:42px}
-      #projects[data-view=gallery] {grid-template-columns:minmax(0,1fr)}
-      #projects[data-view=list] {padding:0 6px}
-      #projects[data-view=list] li {display:grid;grid-template-columns:1fr auto;gap:0 6px;padding:8px}
-      #projects[data-view=list] .open {grid-column:1/-1;align-items:center;padding:8px 0}
-      #projects[data-view=list] .source {justify-self:end}
-      [data-view=gallery] :is(.download,.source) {min-height:44px}
-      footer nav {gap:10px}
-    }
-    @media(max-width:370px){#categories button{padding-inline:5px;font-size:12px}header nav{gap:8px}}
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <a class="identity" href="https://github.com/Chumaniac"><svg aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="currentColor" stroke="none"/><path d="m8 12 8-4 8 4-8 4zm0 5 8 4 8-4m-16 5 8 4 8-4" stroke="var(--surface)"/></svg>Chumaniac</a>
-      <nav aria-label="站点"><a href="chumanic-blog/">开发笔记</a><a href="https://github.com/Chumaniac">GitHub ↗</a></nav>
-    </header>
-    <div class="page-heading">
-      <h1>项目体验</h1>
-      <div class="layouts" role="group" aria-label="项目视图" hidden>
-        <button type="button" aria-controls="projects" aria-label="画廊视图" title="画廊视图" aria-pressed="true" value="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
-        <button type="button" aria-controls="projects" aria-label="列表视图" title="列表视图" aria-pressed="false" value="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg></button>
-      </div>
-    </div>
+    <header><h1>项目体验</h1><a href="https://github.com/Chumaniac">Chumaniac ↗</a></header>
     <p id="project-keys">↑ ↓ 切换项目　← → 选择试用、源码或下载　仅一项时按回车试用</p>
     <div id="filters" hidden>
       <label class="search">
@@ -227,10 +131,9 @@
       </div>
       <p id="empty" hidden>没有匹配的项目<button id="reset" type="button">清除搜索和筛选</button></p>
     </div>
-    <ul id="projects" data-view="gallery" aria-label="项目列表" aria-describedby="project-keys">
+    <ul id="projects" aria-label="项目列表" aria-describedby="project-keys">
       <li data-category="阅读写作" data-keywords="shiye notes 读书 摘录 备份 草稿">
         <a class="open" href="https://chumaniac.github.io/shiye-notes/">
-          <span class="cover notes" aria-hidden="true"><svg viewBox="0 0 360 152"><use href="./covers.svg#notes"/></svg></span>
           <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h4"/></svg>
           <span><strong>拾页笔记</strong><span class="summary">整理阅读提纲，对比旧稿，另存笔记副本。</span></span>
         </a>
@@ -239,7 +142,6 @@
       </li>
       <li data-category="阅读写作" data-keywords="inkwise 写作 评分 评语 教师">
         <a class="open" href="inkwise-app/">
-          <span class="cover ink" aria-hidden="true"><svg viewBox="0 0 360 152"><use href="./covers.svg#ink"/></svg></span>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4a2.12 2.12 0 0 1 3 3L9 18l-5 2zm9-9 3 3m-4 11h6"/></svg>
           <span><strong>墨评</strong><span class="summary">逐句批改作文，对照两稿，下载改动清单。</span></span>
         </a>
@@ -248,7 +150,6 @@
       </li>
       <li data-category="开发测试" data-keywords="skill.md AI 权限 文档 文件夹">
         <a class="open" href="https://chumaniac.github.io/skillsync/">
-          <span class="cover sync" aria-hidden="true"><svg viewBox="0 0 360 152"><use href="./covers.svg#sync"/></svg></span>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm5 6 3 3 5-6"/></svg>
           <span><strong>SkillSync</strong><span class="summary">批量检查技能说明，备份和恢复草稿。</span></span>
         </a>
@@ -257,7 +158,6 @@
       </li>
       <li data-category="开发测试" data-keywords="录制 重放 命令行 库存 数量 核对 技能">
         <a class="open" href="https://chumaniac.github.io/skilltape/">
-          <span class="cover tape" aria-hidden="true"><svg viewBox="0 0 360 152"><use href="./covers.svg#tape"/></svg></span>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h7m-7 6h5m-5 6h7m4-12h5m-7 6h7m-5 6h5"/></svg>
           <span><strong>SkillTape</strong><span class="summary">逐行对比日志，或用示例清单核对库存。</span></span>
         </a>
@@ -266,7 +166,6 @@
       </li>
       <li data-category="开发测试" data-keywords="震动 反馈 波形 触觉 安卓 iOS">
         <a class="open" href="haptic-bridge-app/">
-          <span class="cover haptic" aria-hidden="true"><svg viewBox="0 0 360 152"><use href="./covers.svg#haptic"/></svg></span>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-9v6"/></svg>
           <span><strong>Haptic Bridge</strong><span class="summary">编排振动和停顿，导出 Android 和 Apple 触感文件。</span></span>
         </a>
@@ -274,17 +173,15 @@
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.21" data-project="haptic-bridge-app" aria-label="下载 Haptic Bridge">下载</a>
       </li>
       <li data-category="渔业" data-keywords="marine fisheries 交班 查重 捕捞 海洋">
-        <a class="open" href="marine-fisheries-app/">
-          <span class="cover marine" aria-hidden="true"><svg viewBox="0 0 360 152"><use href="./covers.svg#marine"/></svg></span>
+        <a class="open" href="marine-fisheries-app/#handover">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 9 5-5 4 3 7-4M3 14q3-3 6 0t6 0 6 0M3 19q3-3 6 0t6 0 6 0"/></svg>
-          <span><strong>澜知海洋</strong><span class="summary">对比海区轨迹，核对渔获与交班记录。</span></span>
+          <span><strong>澜知海洋</strong><span class="summary">核对示例渔获表，复制整班交接摘要。</span></span>
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/marine-fisheries-app" aria-label="查看 澜知海洋 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21" data-project="marine-fisheries-app" aria-label="下载 澜知海洋">下载</a>
       </li>
       <li data-category="排盘日历" data-keywords="八字 命盘 万年历 日期 日历">
         <a class="open" href="ordarc-experience-shell/">
-          <span class="cover ordarc" aria-hidden="true"><svg viewBox="0 0 360 152"><use href="./covers.svg#ordarc"/></svg></span>
           <svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.5" stroke-opacity=".55"/><path d="M6.5 23.5c4.5 3 13.5-1 18-7.5S27 4.5 23 5"/><path d="m16 7 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z" fill="currentColor" stroke="none"/></svg>
           <span><strong>Ordarc</strong><span class="summary">点读四柱和五行示例，查农历、导出日程。</span></span>
         </a>
@@ -314,24 +211,6 @@
   <script>
     const projects = document.getElementById('projects');
     const query = document.getElementById('query');
-    const layouts = document.querySelector('.layouts');
-    function chooseView(mode) {
-      projects.dataset.view = mode;
-      for (const control of layouts.children) control.setAttribute('aria-pressed', String(control.value === mode));
-    }
-    for (const control of layouts.children) control.addEventListener('click', () => {
-      chooseView(control.value);
-      try { localStorage.setItem('chumaniac.projectView', control.value); } catch {}
-    });
-    try { if (localStorage.getItem('chumaniac.projectView') === 'list') chooseView('list'); } catch {}
-    layouts.hidden = false;
-    document.addEventListener('keydown', event => {
-      if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey || event.isComposing ||
-          event.target.closest('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return;
-      event.preventDefault();
-      query.focus();
-      query.select();
-    });
     const categories = document.querySelectorAll('#categories button');
     const rows = Array.from(projects.children);
     const searchText = rows.map(row =>
