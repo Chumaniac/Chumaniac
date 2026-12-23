@@ -850,3 +850,8 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   #paper-panel #mark-tools #mark-next {grid-column:3;grid-row:1}
   #paper-panel #mark-tools #mark-index button {min-width:38px}
 }
+#return-strip:not([hidden]) {display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0;padding:12px;background:var(--surface-muted);border-radius:12px}
+#return-strip #return-flag[aria-pressed=true] {background:var(--brand);color:var(--surface-card)}
+#return-count {font-size:13px;flex:1;min-width:110px}
+#return-download:disabled {opacity:.55}
+@media(max-width:540px){#return-download{width:100%}}

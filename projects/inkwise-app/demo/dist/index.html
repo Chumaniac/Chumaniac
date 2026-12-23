@@ -78,7 +78,7 @@ SOFTWARE.
 </dialog>
         <dialog id="revision" aria-labelledby="revision-title">
           <header><h2 id="revision-title">对照两稿</h2><button type="button" class="button secondary" id="close-revision">关闭</button></header>
-          <p id="revision-note">修改原文后，点「查看改动」重新比较。修改稿不随报告保存，切换作文或刷新页面会清空。</p>
+          <p id="revision-note">选出还要修改的句子，下载返修单。编辑任一稿会重置标记，修改稿和标记不随报告保存。</p>
           <label for="revision-text">修改稿</label>
           <textarea id="revision-text" rows="4" spellcheck="false" autocomplete="off" placeholder="粘贴修改后的作文，最多 15,000 字符" aria-describedby="revision-note"></textarea>
           <div class="revision-actions">
@@ -106,6 +106,11 @@ SOFTWARE.
 <div id="passages" hidden>
             <section><h3>原文</h3><p id="first-draft"></p></section>
             <section><h3>修改稿</h3><p id="next-draft"></p></section>
+          </div>
+          <div id="return-strip" hidden>
+            <button type="button" class="button secondary" id="return-flag" aria-pressed="false">＋ 加入返修单</button>
+            <span id="return-count" role="status"></span>
+            <button type="button" class="button primary" id="return-download" disabled>下载全部返修项</button>
           </div>
           <button type="button" id="find-sentence" class="button secondary" hidden>定位原文</button>
           <button type="button" class="button secondary" id="find-revision" hidden>定位修改稿</button>

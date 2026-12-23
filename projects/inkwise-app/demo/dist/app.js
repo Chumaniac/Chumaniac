@@ -590,6 +590,34 @@ const exportChanges=$('export-changes');
 const changeNames={add:'新增',remove:'删除',rewrite:'改写'};
 // Object identity keeps repeated sentences distinct. Nothing is saved with the grade.
 const seenChanges=new Set();
+const returns=new Set();
+function renderReturns(){
+  const item=differences[position];
+  const picked=returns.has(item);
+  $('return-strip').hidden=!item&&!returns.size;
+  $('return-flag').hidden=!item;
+  $('return-flag').setAttribute('aria-pressed',String(picked));
+  $('return-flag').textContent=picked?'✓ 移出返修单':'＋ 加入返修单';
+  $('return-count').textContent=returns.size?'全篇已选 '+returns.size+' 处':'只挑出还需修改的句子';
+  $('return-download').disabled=!returns.size;
+}
+$('return-flag').onclick=()=>{
+  const item=differences[position];
+  if(!item)return;
+  if(!returns.delete(item))returns.add(item);
+  renderReturns();
+};
+$('return-download').onclick=()=>{
+  if(!returns.size)return;
+  const lines=['作文返修单 · '+$('essay-title').value,'还有 '+returns.size+' 处，请逐句复核。'];
+  allChanges.forEach((item,index)=>{
+    if(!returns.has(item))return;
+    lines.push('', '[ ] 第 '+(index+1)+' 处 · '+changeNames[kindOf(item)],
+      '原文　'+(item.prefix+item.from+item.suffix||'〔新增〕'),
+      '修改稿　'+(item.prefix+item.to+item.suffix||'〔删除〕'),'再修改　');
+  });
+  downloadFile(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),'inkwise-revise.txt');
+};
 let unreadCount=0;
 let unreadOnly=false;
 const onlyUnread=$('only-unread');
@@ -646,6 +674,8 @@ function clearChanges(message=''){
   onlyUnread.setAttribute('aria-pressed','false');
   onlyUnread.textContent='只看未看';
   seenChanges.clear();
+  returns.clear();
+  $('return-strip').hidden=true;
   $('reading-progress').hidden=true;
   allChanges=[];
   changeSearch.hidden=true;
@@ -690,6 +720,7 @@ function showChange(index){
   if(!change)return;
   position=index;
   updateReading();
+  renderReturns();
   $('change-picker').value=String(index);
   $('jump-change').value=String(index+1);
   $('revision-result').textContent='第 '+(position+1)+' 处改动，共 '+differences.length+' 处';
@@ -753,7 +784,7 @@ function filterChanges(preferred){
   exportChanges.textContent='下载当前清单（'+differences.length+' 处）';
   unreadCount=differences.length;
   for(const item of differences)if(seenChanges.has(item))unreadCount--;
-  if(!differences.length)emptyReading();
+  if(!differences.length){emptyReading();renderReturns();}
   const picker=$('change-picker');
   const longList=differences.length>80;
   $('jump-control').hidden=!longList;
@@ -1005,3 +1036,9 @@ function paintTheme(theme,explicit){if(explicit)document.documentElement.dataset
 $('theme-toggle').addEventListener('click',()=>{const next=effectiveTheme()==='dark'?'light':'dark';try{localStorage.setItem(THEME_KEY,next);}catch{}paintTheme(next,true);});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>paintTheme(effectiveTheme(),storedTheme()!==null));
 paintTheme(effectiveTheme(),storedTheme()!==null);
+
+if(new URLSearchParams(location.search).get('case')==='revision' &&
+   $('essay').value===samples.zh.text&&!secondDraft.value){
+  $('compare-revision').click();
+  $('revision-example').click();
+}
