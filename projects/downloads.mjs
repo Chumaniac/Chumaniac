@@ -16,15 +16,14 @@ for (const [, repository, release, product] of gallery.matchAll(targets)) {
   const prefix = 'https://github.com/Chumaniac/' + repository + '/releases/download/' + release + '/';
   assert.ok(guide.includes('https://github.com/Chumaniac/' + repository + '/releases/tag/' + release + '"'),
     repo + ' release notes must match the downloads');
-  if (product) {
-    const record = baseline[repo];
-    assert.equal(repository, 'Chumaniac');
-    assert.equal(record.repository, repository);
-    assert.equal(release, record.tag);
-  }
   const links = downloads.filter(url => url.startsWith(prefix));
-  if (product) {
-    const expected = [...Object.keys(baseline[repo].files), specs[repo][0] + '-macos-arm64.zip'];
+  if (product || Object.hasOwn(specs, repo)) {
+    const record = baseline[repo];
+    if (product) assert.equal(repository, 'Chumaniac');
+    else assert.equal(record.commit, specs[repo][1]);
+    assert.equal(record.repository ?? repo, repository);
+    assert.equal(release, record.tag);
+    const expected = [...Object.keys(record.files), specs[repo][0] + '-macos-arm64.zip'];
     if (repo === 'ordarc-experience-shell') expected.push('Ordarc-web-guide.zip');
     assert.deepEqual(links.map(l => l.split('/').at(-1)).sort(), expected.sort(), repo + ' packages differ');
   }
@@ -51,7 +50,7 @@ for (const [, repository, release, product] of gallery.matchAll(targets)) {
 }
 assert.ok(downloads.length, 'No desktop downloads found in the download guide');
 assert.deepEqual(assigned.sort(), downloads.sort(), 'Every download must belong to exactly one product');
-for (const [repo, spec] of Object.entries(specs)) {
-  if (spec[1] === 'workspace') assert.ok(files[repo], repo + ' missing from the gallery');
+for (const repo of Object.keys(specs)) {
+  assert.ok(files[repo], repo + ' missing from the gallery');
 }
 console.log(JSON.stringify(files));

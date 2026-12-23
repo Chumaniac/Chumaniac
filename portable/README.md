@@ -8,10 +8,10 @@
 
 | 应用 | 便携版下载与校验 | 打包所用主线提交 |
 | --- | --- | --- |
-| 拾页笔记 | [Windows 和 Linux 离线版](https://github.com/Chumaniac/shiye-notes/releases/tag/portable-2026.12.23) | [139e11fc24](https://github.com/Chumaniac/shiye-notes/commit/139e11fc248a224120192ff168eac2e09eb78c49) |
-| SkillSync | [Windows 和 Linux 轻量版与工作台](https://github.com/Chumaniac/skillsync/releases/tag/portable-2026.12.23) | [993744bec6](https://github.com/Chumaniac/skillsync/commit/993744bec68d25732a1408e601a7947cb86d24b0) |
+| 拾页笔记 | [Windows 和 Linux 离线版](https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.23.1) | [705a1a88d7](https://github.com/Chumaniac/shiye-notes/commit/705a1a88d78e0c4200b24d830c0fe8c72da18b9d) |
+| SkillSync | [Windows 和 Linux 轻量版与工作台](https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.23.1) | [2318d6006f](https://github.com/Chumaniac/skillsync/commit/2318d6006fbe0d7656a66f29dd15cd5925ece06c) |
 
-这两个项目从各自仓库的固定提交构建。更新时先核对主线，修改[版本清单](versions.json)，在 [Desktop interaction checks](https://github.com/Chumaniac/Chumaniac/actions/workflows/desktop.yml) 选择对应产品和 `candidate`。核对每个平台的包名、来源提交和校验值，再在产品仓库按该提交创建新的 `portable-` 标签。回取发布文件并核对后更新[已发布版本记录](desktop/baseline.json)。此前的桌面版与 macOS 下载保留原标签。
+这两个项目从各自仓库的固定提交构建。更新时先核对主线，修改[版本清单](versions.json)，在 [Desktop interaction checks](https://github.com/Chumaniac/Chumaniac/actions/workflows/desktop.yml) 选择对应产品和 `candidate`。核对每个平台的包名、来源提交和校验值，将 Windows、Linux 包与同一提交构建的 Mac 包一起发布到产品仓库的新 `desktop-` 标签。回取公开文件并核对校验值后，更新[已发布版本记录](desktop/baseline.json)和作品集链接。此前的发行标签保留。
 
 ## 从源码构建
 
