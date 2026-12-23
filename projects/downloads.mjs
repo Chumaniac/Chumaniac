@@ -1,10 +1,10 @@
-// The profile and the project chooser must refer to the same published files.
+// The download guide and the project chooser must refer to the same published files.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const guide = readFileSync(new URL('downloads.md', import.meta.url), 'utf8');
 const gallery = readFileSync(new URL('index.html', import.meta.url), 'utf8');
-const downloads = [...readme.matchAll(/href="(https:\/\/github\.com\/Chumaniac\/[\w-]+\/releases\/download\/[\w.-]+\/[\w.-]+)"/g)]
+const downloads = [...guide.matchAll(/href="(https:\/\/github\.com\/Chumaniac\/[\w-]+\/releases\/download\/[\w.-]+\/[\w.-]+)"/g)]
   .map(match => match[1]);
 const files = {};
 const assigned = [];
@@ -14,7 +14,7 @@ const targets = /class="download" href="https:\/\/github\.com\/Chumaniac\/([\w-]
 for (const [, repository, release, product] of gallery.matchAll(targets)) {
   const repo = product || repository;
   const prefix = 'https://github.com/Chumaniac/' + repository + '/releases/download/' + release + '/';
-  assert.ok(readme.includes('https://github.com/Chumaniac/' + repository + '/releases/tag/' + release + '"'),
+  assert.ok(guide.includes('https://github.com/Chumaniac/' + repository + '/releases/tag/' + release + '"'),
     repo + ' release notes must match the downloads');
   if (product) {
     const record = baseline[repo];
@@ -49,7 +49,7 @@ for (const [, repository, release, product] of gallery.matchAll(targets)) {
   for (const os of ['Windows', 'Mac', 'Linux']) assert(platforms[os]?.length, repo + ' missing ' + os);
   files[repo] = platforms;
 }
-assert.ok(downloads.length, 'No desktop downloads found in the profile');
+assert.ok(downloads.length, 'No desktop downloads found in the download guide');
 assert.deepEqual(assigned.sort(), downloads.sort(), 'Every download must belong to exactly one product');
 for (const [repo, spec] of Object.entries(specs)) {
   if (spec[1] === 'workspace') assert.ok(files[repo], repo + ' missing from the gallery');
