@@ -417,3 +417,13 @@ main:has(.intro:not([hidden])) footer {max-width:960px;margin:20px auto}
   #quick-days button {font-size:11px}
   #quick-days button small {font-size:11px}
 }
+
+.calendar-export .recurrence {display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%;flex-basis:100%;grid-column:1/-1}
+.calendar-export .recurrence label {width:auto}
+.calendar-export .recurrence select {flex:1;min-width:0}
+.calendar-export .recurrence output {width:100%;font-size:13px;line-height:1.8;font-variant-numeric:tabular-nums;color:var(--bright);background:var(--panel);border-left:2px solid currentColor;padding:6px 10px}
+#month-view .calendar-export .recurrence label {width:auto}
+@media(max-width:910px){
+  #month-view .calendar-export .recurrence {grid-row:4}
+  #month-view .calendar-export :is(#event-scope,#save-calendar){grid-row:2}
+}

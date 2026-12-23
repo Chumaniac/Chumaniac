@@ -47,6 +47,13 @@ const civil=document.getElementById('civil');
   let startDay = '';
   const eventScope=document.getElementById('event-scope');
   const rangeToggle = document.getElementById('use-range');
+  const repeat=document.getElementById('repeat-count');
+  const repeatPreview=document.getElementById('repeat-preview');
+  repeat.onchange=syncRangeToggle;
+  function weeklyDates(dates) {
+    if(!dates || dates.range)return [];
+    return Array.from({length:Number(repeat.value)},(_,i)=>shiftDate(dates.first,i*7));
+  }
   function exportDates() {
     if (!validDay(civil.value)) return null;
     const range = eventScope.value === 'range' && validDay(startDay) && startDay !== civil.value;
@@ -66,6 +73,20 @@ const civil=document.getElementById('civil');
       ? dates.range ? dates.first + ' — ' + dates.last : dates.first
       : '请先选择有效日期';
     document.getElementById('export-count').textContent = dates ? dates.count + ' 天' : '';
+    repeat.disabled=!dates||dates.range;
+    if(dates?.range)repeat.value='1';
+    const weekly=weeklyDates(dates);
+    const exceeds=weekly.some(date=>!validDay(date));
+    saveCalendar.disabled=!dates||exceeds;
+    repeatPreview.hidden=!dates||(!dates.range && weekly.length<2);
+    repeatPreview.textContent=dates?.range?'选单日后可设置每周重复。':
+      exceeds?'重复日期超出 2100 年，请减少次数或提前开始。':
+      weekly.map(date=>date.slice(5).replace('-','/')+(date.slice(0,4)===dates?.first.slice(0,4)?'':' ('+date.slice(0,4)+')')).join('　');
+    if(weekly.length>1){
+      document.getElementById('export-count').textContent='每周一次 · 共 '+weekly.length+' 次';
+      saveCalendar.textContent='导出 '+weekly.length+' 次日程';
+      return;
+    }
     saveCalendar.textContent = dates ? '导出日历 · ' + dates.count + ' 天' : '导出日历';
   }
   const compactCalendar = window.matchMedia('(max-width: 910px)');
@@ -224,16 +245,19 @@ const civil=document.getElementById('civil');
     const dates=exportDates();
     if(!dates)return;
     const {first,last,range}=dates;
+    const weekly=weeklyDates(dates);
+    if(weekly.some(date=>!validDay(date)))return;
     // All-day events use civil dates. The end date is exclusive in iCalendar.
     const compact=date=>date.replaceAll('-','');
     const next=new Date(Date.parse(last)+86400000).toISOString().slice(0,10);
     const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
     const title=document.getElementById('event-title').value.trim();
-    const id=title ? Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+    const id=title || weekly.length>1 ? Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
       : compact(first)+'-'+compact(last);
     const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ordarc//Calendar//ZH',
       'BEGIN:VEVENT','UID:ordarc-'+id+'@chumanic.com',
       'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(first),'DTEND;VALUE=DATE:'+compact(next),
+      ...(weekly.length>1?['RRULE:FREQ=WEEKLY;COUNT='+weekly.length]:[]),
       calendarSummary(title||'Ordarc '+first+(range?' 至 '+last:'')),'END:VEVENT','END:VCALENDAR',''];
     const file=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'});
     const link=document.createElement('a');
@@ -445,6 +469,10 @@ const civil=document.getElementById('civil');
       copy.removeAttribute('aria-disabled');
     }
   };
+  if (!startDay && new URLSearchParams(location.search).get('case')==='weekly') {
+    repeat.value='4';
+    document.getElementById('event-title').value='每周阅读回顾';
+  }
   updateCalendar();
   const jump = document.getElementById('jump-dialog');
   const jumpYear = document.getElementById('jump-year');
