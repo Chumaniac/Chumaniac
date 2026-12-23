@@ -854,7 +854,7 @@ SOFTWARE.
         <div class="area-note" hidden id="area-note">
           <p id="area-compare" role="status" hidden></p>
           <button type="button" id="capture-areas" hidden>加入交班摘要</button>
-          <a id="inspect-areas" href="#handover" hidden>查看交班记录 →</a>
+          <button id="inspect-areas" type="button" hidden>查看交班记录 →</button>
         </div>
         <div class="area-register" role="group" aria-label="各海区轨迹数和占比"></div>
 
@@ -911,7 +911,7 @@ SOFTWARE.
         </div>
         <input id="sheet-search" type="search" autocomplete="off" maxlength="80" placeholder="查登记编号或鱼种" aria-label="查登记编号或鱼种">
         <p id="sheet-status" role="status" tabindex="-1"></p>
-        <section id="captured-areas" class="area-note" hidden aria-label="海区对比记录">
+        <section id="captured-areas" tabindex="-1" class="area-note" hidden aria-label="海区对比记录">
           <strong>海区对比 · 模拟观测</strong>
           <p id="captured-text"></p>
           <small>仅附在本页复制的交班摘要里。刷新后清空，CSV 保持原表格式。</small>
@@ -1229,6 +1229,11 @@ SOFTWARE.
     renderArea();
   }
   captureAreas.onclick=()=>{if(currentComparison)setCapture(currentComparison);};
+  let visitCaptured=false;
+  byId('inspect-areas').onclick=()=>{
+    visitCaptured=true;
+    location.hash='handover';
+  };
   byId('copy-areas').onclick=()=>byId('copy-handover').click();
   byId('forget-areas').onclick=()=>{
     setCapture('');
@@ -1764,6 +1769,7 @@ SOFTWARE.
         fallback.value=text;
         fallback.hidden=false;
         fallback.select();
+        fallback.scrollIntoView({block:'center'});
       }
     };
     byId('save-progress').disabled=!corrections.length;
@@ -1833,6 +1839,14 @@ SOFTWARE.
     document.querySelector('.hero').hidden=!overview;
     for(const panel of document.querySelectorAll('[data-showcase]'))panel.hidden=panel.dataset.showcase!==key;
     for(const link of document.querySelectorAll('.view-navigation a')){if(link.hash==='#'+key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
+    if(visitCaptured && key==='handover' && captured){
+      const note=byId('captured-areas');
+      note.focus({preventScroll:true});
+      note.scrollIntoView({block:'center'});
+      visitCaptured=false;
+      return;
+    }
+    visitCaptured=false;
     if(focus){const heading=overview?document.querySelector('.station h1'):byId(key).querySelector('h2')||byId(key);heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0);}
   }
   addEventListener('hashchange',()=>showWorkspace(true));showWorkspace();

@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 
 export async function exercise(page,{capture}) {
+  await page.locator('[data-layout="sea"]').click();
+  await page.locator('#pin-area').click();
+  await page.locator('[data-area="B"]').click();
+  await page.locator('#capture-areas').click();
+  const expected=await page.locator('#area-compare').textContent();
+  await page.locator('#species').selectOption('1');
+  await page.locator('#inspect-areas').click();
+  await page.locator('#captured-areas').waitFor();
+  assert.ok((await page.locator('#captured-text').innerText()).includes(expected.trim()));
+  await page.locator('#forget-areas').click();
+  assert.ok(await page.locator('#captured-areas').isHidden());
+  await page.locator('a[href="#overview"]').click();
   await page.locator('a[href="#handover"]').click();
   const status=page.locator('#sheet-status');
   await status.waitFor({state:"visible"});
