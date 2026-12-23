@@ -1,6 +1,6 @@
 # 公开体验与下载
 
-[浏览全部项目](https://chumaniac.github.io/Chumaniac/) · [按系统下载](https://github.com/Chumaniac/Chumaniac#桌面版下载) · [阅读博客](https://chumaniac.github.io/Chumaniac/chumanic-blog/)
+[浏览全部项目](https://chumaniac.github.io/Chumaniac/) · [按系统下载](downloads.md) · [阅读博客](https://chumaniac.github.io/Chumaniac/chumanic-blog/)
 
 这里维护四款工具的公开体验版和桌面发布流程。点击项目名查看使用说明、源码和许可，点击「桌面版」下载应用和校验文件。
 
