@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "308cb8d53a12c4c70b31814c78163c2ee16e7b42",
+  "sourceCommit": "c887542a16d88252d36b483352c9cb50bdb7d882",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "af4c68d9f9ec2d8a2229a9c1e4b580641bd232e38d28660f39da095d8f497c09",
+  "sourceTreeSha256": "8ee0a24190b569cfb9c8e6484e64338aa7f5d530864d6d1d220d3a6df55db775",
   "files": [
     {
       "path": ".gitignore",
@@ -60,13 +60,13 @@
     },
     {
       "path": "desktop/build_app.py",
-      "bytes": 5261,
-      "sha256": "a8dbb931ce898e059d48cc5ba4e462556e173519dc6075d6e67d5aac06f64429"
+      "bytes": 5365,
+      "sha256": "3263429b9f4f6fcbe5fc90cb0c1284c137dd5b5211e0b7e69bba3962bef456d9"
     },
     {
       "path": "desktop/main.swift",
-      "bytes": 18033,
-      "sha256": "6ab32e7ea47637180c836f3f47431460966d807d0f5c06f2a4c8ad030c3e33e1"
+      "bytes": 20676,
+      "sha256": "b115de059ef5d780cde1b640c324fd5350464f91e716b43020448874a6ceaa7b"
     },
     {
       "path": "desktop/tests/BackendTests.swift",
@@ -125,8 +125,8 @@
     },
     {
       "path": "guide/calendar.js",
-      "bytes": 27572,
-      "sha256": "daab41f25a0d5bf23af2c44223fc62efdaa481cb00e176993233aa8e38caadf0"
+      "bytes": 29829,
+      "sha256": "dc81f96707d144035d76e1dd752ff154fdc9d52fbeb37bbf550014dd33452c4f"
     },
     {
       "path": "guide/compass.webp",
@@ -135,8 +135,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 18888,
-      "sha256": "10428ac51f2bddecbf31ca77c1c705a6129a9f844b640207e2a1fbb7eb4f83b9"
+      "bytes": 19488,
+      "sha256": "f65bc7df4c1046089b9041c8aa2265e4263ded9c774ba9cd01932f4cd3746276"
     },
     {
       "path": "guide/ordarc.svg",
@@ -150,13 +150,13 @@
     },
     {
       "path": "guide/workbench.css",
-      "bytes": 25122,
-      "sha256": "4de522967ca0e355d4c501596ac26cfd298892b2f88a804e237997f739fc266d"
+      "bytes": 26713,
+      "sha256": "84b186580cbfececb3cc83a6ba3f1ed8c414e5ba2ba32759140d8b25320328c0"
     },
     {
       "path": "guide/workbench.js",
-      "bytes": 5534,
-      "sha256": "9a28e2369fcc71fc0fc8e8df7dc87157df513237ceb4c236c60320e1c208a02e"
+      "bytes": 5709,
+      "sha256": "6e6154de124657da638a2eb53e0de83b546f4f24ba3f082f41ce1eb944ab4a95"
     },
     {
       "path": "guide/ziwei.webp",
