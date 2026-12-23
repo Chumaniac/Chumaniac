@@ -775,3 +775,37 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
     background:color-mix(in srgb,var(--brand) 8%,var(--surface-card));color:var(--brand);border:0;border-radius:8px }
   #work-view #next-margin:enabled:hover { background:color-mix(in srgb,var(--brand) 15%,var(--surface-card)) }
 }
+
+/* Keep all four review stages in one place, matching the desktop task sequence. */
+@media screen {
+  #work-view .review-stage-nav {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:4px;
+    margin-bottom:14px;
+    padding:4px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--surface-app);
+  }
+  #work-view .review-stage-nav :is(button,a) {
+    display:grid;
+    place-items:center;
+    min-height:44px;
+    padding:4px 5px;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:var(--brand);
+    font:inherit;
+    font-size:clamp(12px,2vw,14px);
+    text-align:center;
+    text-decoration:none;
+    overflow-wrap:anywhere;
+  }
+  #work-view .review-stage-nav :is(button,a):hover,
+  #work-view .review-stage-nav button[aria-pressed=true] {
+    background:var(--surface-card);
+  }
+  #work-view :is(#essay-heading,#report-heading,#saved) { scroll-margin-top:68px }
+}

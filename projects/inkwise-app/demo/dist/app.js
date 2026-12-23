@@ -653,7 +653,12 @@ function resetRevision(){
   clearChanges();
 }
 $('compare-revision').onclick=()=>{
-  if(!$('essay').value.trim()){toast('请先填入作文原文。');$('essay').focus();return;}
+  if(!$('essay').value.trim()){
+    setReviewPane('paper');
+    toast('请先填入作文原文。');
+    $('essay').focus();
+    return;
+  }
   $('revision-example').hidden=$('essay').value!==samples.zh.text;
   revision.showModal();
   if(!secondDraft.value)secondDraft.focus();
