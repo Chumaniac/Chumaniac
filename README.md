@@ -1,18 +1,18 @@
 # 项目与在线试用
 
-**[按用途找工具](https://chumaniac.github.io/Chumaniac/)** · [读开发笔记](https://chumaniac.github.io/Chumaniac/chumanic-blog/) · [Ordarc 正式站](https://chumanic.com/)
+**[按用途找工具](https://chumaniac.github.io/Chumaniac/)** · **[作品手记](https://chumaniac.github.io/Chumaniac/fieldnotes/)** · [读开发笔记](https://chumaniac.github.io/Chumaniac/chumanic-blog/) · [Ordarc 正式站](https://chumanic.com/)
 
-点击项目名查看说明和源码，点击右侧链接直接试用。
+点项目名看源码，点右侧链接直接试用。想跟着示例操作，可以从作品手记里的七个场景开始。
 
 | 用途 | 项目 | 可以做什么 | 在线试用 |
 | --- | --- | --- | --- |
-| 阅读与写作 | [拾页笔记](https://github.com/Chumaniac/shiye-notes) | 摘录原文，整理阅读提纲。可以对比旧稿，也可以另存副本继续写。 | [写笔记](https://chumaniac.github.io/shiye-notes/) |
-| 阅读与写作 | [墨评](https://github.com/Chumaniac/Chumaniac/tree/main/projects/inkwise-app) | 逐句批改作文，导出评分报告。对照两稿时可单独下载未看过的改动。 | [手动批改](https://chumaniac.github.io/Chumaniac/inkwise-app/) |
-| 开发与测试 | [SkillSync](https://github.com/Chumaniac/skillsync) | 检查 AI 技能说明的格式，备份未完成的修改。桌面版还能检查文件夹和所需权限。 | [检查说明](https://chumaniac.github.io/skillsync/) |
-| 开发与测试 | [SkillTape](https://github.com/Chumaniac/skilltape) | 打开两份本地日志，定位有变化的行。本机版还可以录制命令。 | [对比日志](https://chumaniac.github.io/skilltape/#compare) · [核对数量](https://chumaniac.github.io/skilltape/#inventory) |
-| 开发与测试 | [Haptic Bridge](https://github.com/Chumaniac/Chumaniac/tree/main/projects/haptic-bridge-app) | 调整振动强度、时长和停顿，预览波形，导出 Android 和 Apple 触感文件。 | [编辑节奏](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/) |
-| 渔业记录 | [澜知海洋](https://github.com/Chumaniac/Chumaniac/tree/main/projects/marine-fisheries-app) | 在示例渔获表里查重、补漏，复制含原表行号的交班摘要。 | [核对交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover) |
-| 排盘与日历 | [Ordarc](https://github.com/Chumaniac/Chumaniac/tree/main/projects/ordarc-experience-shell) | 点读八字示例，查看四柱和五行分布。查农历、算日期间隔并导出日程。 | [看示例](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) · [查日期](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar) |
+| 阅读与写作 | [拾页笔记](https://github.com/Chumaniac/shiye-notes) | 从摘录、观察和待办生成提纲。点提纲回到原句，或导出 Markdown 清单。 | [写笔记](https://chumaniac.github.io/shiye-notes/) |
+| 阅读与写作 | [墨评](https://github.com/Chumaniac/Chumaniac/tree/main/projects/inkwise-app) | 逐句批改作文，导出评分报告。对照两稿，挑出还要改的句子，生成返修单。 | [手动批改](https://chumaniac.github.io/Chumaniac/inkwise-app/) |
+| 开发与测试 | [SkillSync](https://github.com/Chumaniac/skillsync) | 批量检查 SKILL.md，按提示修正名称、补全用途，下载修改后的副本。 | [检查说明](https://chumaniac.github.io/skillsync/) |
+| 开发与测试 | [SkillTape](https://github.com/Chumaniac/skilltape) | 拖入两份日志，逐行对比差异。核对库存时，可遮住原数量重新点数。 | [对比日志](https://chumaniac.github.io/skilltape/#compare) · [核对数量](https://chumaniac.github.io/skilltape/#inventory) |
+| 开发与测试 | [Haptic Bridge](https://github.com/Chumaniac/Chumaniac/tree/main/projects/haptic-bridge-app) | 从双击等预设开始，调整振动强度和间隔，预览波形并导出 Android 和 Apple 触感文件。 | [编辑节奏](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/) |
+| 渔业记录 | [澜知海洋](https://github.com/Chumaniac/Chumaniac/tree/main/projects/marine-fisheries-app) | 对比两个海区的模拟渔获，把对比结果和待核对的记录一起写进交班摘要。 | [核对交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover) |
+| 排盘与日历 | [Ordarc](https://github.com/Chumaniac/Chumaniac/tree/main/projects/ordarc-experience-shell) | 点读四柱和五行示例，查农历。设置每周重复次数，预览日期并导出日程。 | [看示例](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) · [查日期](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar) |
 
 <details>
 <summary>网页版快捷键与误操作恢复</summary>
