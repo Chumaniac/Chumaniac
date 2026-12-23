@@ -6,6 +6,15 @@ export async function exercise(page, { edition, capture }) {
   const unit=studio?1000:1;
   const times=()=>fields.evaluateAll((inputs,unit)=>inputs.filter((_,i)=>i%2===1).map(f=>Math.round(f.valueAsNumber*unit)),unit);
   if(studio) await page.locator('#pattern-name').fill('模拟节奏');
+  else {
+    const prior=await times();
+    const duration=page.locator('[data-ms="250"]');
+    await duration.click();
+    assert.equal((await times())[0],250);
+    assert.equal(await duration.getAttribute('aria-pressed'),'true');
+    await page.locator('#undo-edit').click();
+    assert.deepEqual(await times(),prior);
+  }
   await fields.first().fill('37');
   const time=fields.nth(1);
   await time.fill(String(199/unit));

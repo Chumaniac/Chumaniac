@@ -70,7 +70,7 @@ input:hover,select:hover{border-color:var(--muted)}
 #steps fieldset button{border-radius:8px}
 @media(min-width:961px){
   #steps fieldset{position:relative;padding:12px 12px 12px 78px;border-radius:8px;background:var(--surface-2)}
-  #steps legend{position:absolute;left:10px;top:50%;transform:translateY(-50%);padding:0 4px}
+  #steps legend{padding:0 4px}
   #steps label{font-size:12px}
   #steps input{font-size:15px;margin-top:4px}
   .scope-panel,#wave-form{border-radius:12px}
@@ -625,3 +625,65 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 }
 .editor-navigation a:is(:hover,:focus-visible) { background:var(--hover) }
 :is(#wave-form,#wave-preview,#wave-exports,#wave-library) { scroll-margin-top:16px }
+
+/* Timeline, step inspector and transport share one editing workspace. */
+#main .page-heading {gap:12px;margin:0 0 14px}
+#main .page-heading h1 {font-size:clamp(22px,2vw,29px)}
+#main .page-heading .file-commands {flex:0 1 auto;justify-content:flex-end}
+.file-commands,.duration-presets {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.file-commands button {flex:none;min-height:44px;padding:6px 13px}
+#main .file-commands #export-library span {display:none}
+#main .duration-presets {border-block:1px solid var(--scope-grid);padding-block:8px;margin-bottom:12px;color:var(--scope-muted);font-size:13px}
+#main .duration-presets span {margin-right:auto}
+#main .duration-presets button {background:var(--arrow-key);color:var(--scope-ink);min-height:38px;font:13px var(--mono);border:1px solid transparent;padding:6px 13px}
+#main .duration-presets button[aria-pressed=true] {background:var(--scope-readout);color:var(--scope-bg)}
+#main .duration-presets button:enabled:hover {border-color:var(--scope-readout)}
+#main .timing-settings summary {padding:12px 0;line-height:24px;font-size:14px;font-weight:600;cursor:pointer}
+#main .timing-settings {border-top:1px solid var(--line)}
+#main #steps fieldset[data-selected] {box-shadow:inset 3px 0 var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+#main #steps fieldset[data-selected] legend {color:var(--accent)}
+#main #steps fieldset {min-width:0}
+#main #steps fieldset input {min-width:0}
+#main .wave-tools {float:none;margin:0 0 10px}
+#main .editor-navigation {border:0;background:transparent;padding:0 0 4px;border-radius:0;border-bottom:1px solid var(--line);gap:0}
+#main .editor-navigation a:is(:hover,:focus-visible) {background:var(--surface)}
+@media(min-width:1000px) {
+  #main {max-width:1432px;padding-block:20px}
+  #main .editor-navigation {display:flex;gap:18px;margin-bottom:14px}
+  #main .editor-navigation a {padding:0 12px;min-height:36px}
+  #main .editor-workspace {grid-template-columns:minmax(0,1fr) clamp(352px,30vw,420px);gap:16px}
+  #main .editor-workspace .scope-panel {grid-area:1/1;padding:18px 22px;min-width:0}
+  #main #wave-form {grid-area:1/2/3/3;padding:18px;align-self:start}
+  #main #wave-library {grid-area:2/1;padding:16px}
+  #main #scope {height:clamp(135px,19vh,200px)}
+  #main #wave-form .heading,#main #wave-form .pattern-label {margin-bottom:10px}
+  #main #wave-form .pattern-actions {display:flex;gap:6px;flex-wrap:wrap}
+  #main #wave-form .pattern-actions button {flex:auto;font-size:13px;padding-inline:7px}
+  #main #wave-form .heading input {width:64px}
+  #main #wave-form .step-tools {margin-top:10px}
+  #main #steps fieldset {padding:8px 12px 11px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+  #main #steps fieldset label {font-size:12px;min-width:0}
+  #main #steps fieldset legend {font-size:13px}
+  #main #steps {max-height:clamp(380px,55vh,660px);overflow:auto;padding:4px}
+  #main .fit-cycle {display:flex;flex-wrap:wrap}
+  #main .fit-cycle input {flex:1;min-width:90px}
+  #main .fit-cycle label {flex:0 0 100%}
+  #main .scope-panel .fine-tune {grid-template-columns:minmax(114px,auto) 1fr 1fr}
+  #main .scope-panel .fine-tune label span {font-size:12px}
+}
+@media(max-width:999px) {
+  #main .editor-workspace {grid-template-columns:minmax(0,1fr)}
+  #main .page-heading p {font-size:12px;margin-top:4px}
+  #main .page-heading {display:flex;flex-wrap:wrap;gap:8px}
+  #main .page-heading>div {display:block;flex:1 0 100%}
+  #main .page-heading .file-commands {display:flex;flex:1 0 100%}
+  #main .file-commands button {flex:1;font-size:13px;white-space:nowrap;padding-inline:6px}
+  #main .scope-panel {overflow:clip}
+  #main .scope-panel .transport {position:sticky;top:0;z-index:4;background:var(--scope-bg);padding:8px;margin-top:-6px;border-radius:8px}
+  #main .duration-presets {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  #main .duration-presets span {display:none}
+  #main .duration-presets button {min-height:44px;padding-inline:2px;font-size:12px}
+  #main .editor-navigation {margin-bottom:10px}
+  #main #scope {height:112px}
+  #main .scope-panel #wave-exports {scroll-margin-top:115px}
+}

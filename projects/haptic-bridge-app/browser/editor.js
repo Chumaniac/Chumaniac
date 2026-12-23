@@ -147,6 +147,15 @@ waveEdge.addEventListener('input', () => {
 });
 for (const type of ['change','blur','pointercancel']) waveEdge.addEventListener(type, () => { resizing = false; });
 const duration = document.querySelector('#time-slider');
+const times = document.querySelectorAll('.duration-presets button');
+for (const button of times) {
+  button.onclick = () => {
+    if (duration.disabled || duration.value === button.dataset.ms) return;
+    duration.value = button.dataset.ms;
+    duration.dispatchEvent(new Event('input'));
+    duration.dispatchEvent(new Event('change'));
+  };
+}
 let selected = 0;
 function highlightStep(target) {
   const index = steps.findIndex(item => item.row.contains(target));
@@ -155,6 +164,15 @@ function highlightStep(target) {
   const active = steps[selected];
   jumpSteps.querySelector('[aria-current]')?.removeAttribute('aria-current');
   active.jump.setAttribute('aria-current','step');
+  if (!active.row.hasAttribute('data-selected')) {
+    list.querySelector('[data-selected]')?.removeAttribute('data-selected');
+    active.row.setAttribute('data-selected', '');
+    if (list.scrollHeight > list.clientHeight && list.clientHeight) {
+      const box = list.getBoundingClientRect(), row = active.row.getBoundingClientRect();
+      if (row.top < box.top) list.scrollTop += row.top - box.top;
+      else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom;
+    }
+  }
   moveLeft.disabled = mergeButton.disabled = previous.disabled = selected === 0;
   document.querySelector('#rotate-steps').disabled = selected === 0;
   document.querySelector('#reverse-steps').disabled = steps.length < 2;
@@ -178,6 +196,10 @@ function highlightStep(target) {
     waveLevel.setAttribute('aria-valuetext', '第 ' + (selected + 1) + ' 步，强度 ' + active.level.value + '%');
   }
   intensity.disabled = duration.disabled = !active.level.validity.valid || !active.time.validity.valid;
+  for (const button of times) {
+    button.disabled = duration.disabled;
+    button.setAttribute('aria-pressed', String(active.time.value === button.dataset.ms));
+  }
   if (shapeChanged) {
     segmentInfo.textContent = '请先核对步骤数值';
     if (intensity.disabled) {
@@ -245,6 +267,11 @@ function addRow(step) {
   const jump = document.createElement('button');
   jump.type = 'button';
   jump.addEventListener('click', () => {
+    if (matchMedia('(max-width:999px)').matches) {
+      // Keep the selected waveform and sliders together on a single-column screen.
+      selectStep(steps.findIndex(step => step.row === row));
+      return;
+    }
     level.focus();
     level.select();
   });
