@@ -646,6 +646,64 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
       header .view-navigation a{flex-direction:column;justify-content:center;gap:3px;line-height:1.25}
       .simulation{margin-left:0}
     }
+    /* The same observations and selected point feed the split and focused views. */
+    @media screen {
+      body #main {padding-top:clamp(12px,2vh,24px)}
+      #main .hero {margin:0;padding:0}
+      #main .hero h1 {font-size:clamp(23px,2vw,30px)}
+      #main .toolbar {margin:0 0 8px;gap:8px}
+      #main .toolbar .controls {width:auto}
+      #main #overview .metrics {margin:0 0 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+      #main #overview .metric {border:0;border-radius:0;background:none;padding:14px 22px;min-width:0}
+      #main #overview .metric+.metric {border-left:1px solid var(--line)}
+      #main .metrics .label {display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+      #main .metrics .label svg {margin-left:auto;width:18px;height:18px;color:var(--accent)}
+      #main .metrics .value {font-size:24px;line-height:1.4;font-weight:620;margin:4px 0;font-variant-numeric:tabular-nums}
+      #main .metrics .caption {font-size:12px;line-height:1.5}
+      #main .view-tools {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0 0 12px}
+      #main .observation-summary {margin:0;font-size:13px;color:var(--muted)}
+      .observation-views {display:flex;justify-content:space-between;gap:3px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+      #main .observation-views button {border:0;background:transparent;min-height:38px;padding:6px 14px;border-radius:7px;font-size:13px;font-weight:550;color:var(--muted)}
+      #main .observation-views button:hover {background:var(--surface-2);color:var(--accent)}
+      #main .observation-views button[aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
+      #main #overview .grid:not([data-view=split]) {grid-template-columns:minmax(0,1fr)}
+      #main #overview .grid[data-view=plot] #plot-view {width:100%;max-width:1000px;justify-self:center}
+      #main #overview .grid[data-view=sea] #sea-view {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:0 22px;align-items:start}
+      #main .grid[data-view=sea] #sea-view .panel-head {grid-column:1/-1}
+      #main .grid[data-view=sea] #sea-view .sea-map {grid-area:2/1/4/2}
+      #main #overview .grid {gap:16px}
+      #main #overview .panel {padding:18px;border-radius:14px}
+      #main #overview .reading-figure {padding:2px 0 12px}
+      #main #overview .reading-figure strong {font-size:clamp(40px,4vw,60px)}
+      .workspace-tools .trial-note {border:1px solid var(--line);color:var(--accent)}
+    }
+    @media screen and (max-width:900px) {
+      #main #overview .metrics {grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 10px}
+      #main #overview .metric {padding:10px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;justify-content:space-between}
+      #main #overview .metric:nth-child(3) {border-left:0}
+      #main #overview .metric:nth-child(n+3) {border-top:1px solid var(--line)}
+      #main .metrics .label {font-size:12px;gap:4px}
+      #main .metrics .value {font-size:17px;margin:0;white-space:nowrap}
+      #main .metrics .unit {font-size:11px}
+      #main .metrics .label svg {display:none}
+      #main .metrics .caption {font-size:11px;width:100%}
+      #main .observation-views {width:100%}
+      #main .observation-views button {flex:1;min-height:42px}
+      #main .toolbar {padding:6px 0}
+      #main .toolbar .simulation {margin-left:auto}
+      #main .toolbar .controls {flex:0 1 auto}
+      #main .toolbar select {width:auto;min-width:0}
+      #main #overview .grid[data-view=sea] #sea-view {display:block}
+      #main #overview .panel {padding:12px}
+      #main .observation-summary {font-size:12px}
+    }
+    @media screen and (max-width:540px) {
+      #main .toolbar .control-label {display:none}
+      #main #overview .metric {display:block;padding:8px 12px}
+      #main .metrics .caption {display:none}
+      #main .metrics .value {margin-top:2px}
+      #main .metrics .unit {font-weight:400}
+    }
   </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
@@ -728,9 +786,22 @@ SOFTWARE.
   </div>
   <div id="network-status" class="status" role="status"><strong>正常：</strong>显示最新数据。</div>
   <div id="overview" data-showcase="overview">
-    <p id="observation-summary" class="observation-summary" role="status"></p>
-    <div class="grid">
-      <section class="panel">
+    <section class="metrics" aria-label="观测概况">
+      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12 2 18 12Q12 22 2 12ZM18 12L22 8V16ZM7 11v1"/></svg></div><div class="value" id="observations">128 <span class="unit">条</span></div><div class="caption">近 30 分钟内记录的轨迹</div></div>
+      <div class="metric"><div class="label">1 小时后预计渔获<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17L9 11L13 15L21 6M14 6H21V13"/></svg></div><div class="value" id="point">12.4 <span class="unit">公斤 / 小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
+      <div class="metric"><div class="label">水体浊度<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2ZM9 15Q9 18 12 18"/></svg></div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
+      <div class="metric"><div class="label">数据状态<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V16M9 19V12M14 19V8M19 19V4"/></svg></div><div class="value" id="freshness">在线</div><div class="caption" id="freshness-detail">数据时间：2026-10-09 10:00</div></div>
+    </section>
+    <div class="view-tools">
+      <p id="observation-summary" class="observation-summary" role="status"></p>
+      <div class="observation-views" role="group" aria-label="观测视图">
+        <button type="button" data-layout="split" aria-pressed="true" aria-controls="plot-view sea-view">并排查看</button>
+        <button type="button" data-layout="plot" aria-pressed="false" aria-controls="plot-view">渔获曲线</button>
+        <button type="button" data-layout="sea" aria-pressed="false" aria-controls="sea-view">海区地图</button>
+      </div>
+    </div>
+    <div class="grid" id="observations-grid">
+      <section class="panel" id="plot-view">
         <div class="panel-head"><div><h2>每小时渔获量</h2><div class="caption">选择曲线上的时间，查看每小时渔获量（公斤）。</div></div><output id="inspect-readout" for="inspect" role="status"></output></div>
         <div class="reading-figure"><strong id="reading-kg"></strong><span>公斤 / 小时</span></div>
         <div class="compare-shoals" role="group" aria-label="对比同一时间的每小时渔获量，选择鱼种查看曲线">
@@ -756,7 +827,7 @@ SOFTWARE.
           <details><summary>查看趋势数据表</summary><div class="table-scroll"><table><caption class="sr-only">曲线对应的数值</caption><thead><tr><th>相对时间</th><th>公斤 / 小时</th><th>类型</th><th>范围下限</th><th>范围上限</th></tr></thead><tbody id="chart-data"></tbody></table></div></details>
         </div>
       </section>
-      <section class="panel">
+      <section class="panel" id="sea-view">
         <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div>
           <button type="button" id="pin-area" aria-pressed="false" aria-controls="area-detail area-compare">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v7l4 4H5l4-4ZM7 4h10M12 15v6"/></svg>
@@ -780,12 +851,7 @@ SOFTWARE.
 
       </section>
     </div>
-    <section class="metrics" aria-label="观测概况">
-      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12 2 18 12Q12 22 2 12ZM18 12L22 8V16ZM7 11v1"/></svg></div><div class="value" id="observations">128 <span class="unit">条</span></div><div class="caption">近 30 分钟内记录的轨迹</div></div>
-      <div class="metric"><div class="label">1 小时后预计渔获<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17L9 11L13 15L21 6M14 6H21V13"/></svg></div><div class="value" id="point">12.4 <span class="unit">公斤 / 小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
-      <div class="metric"><div class="label">水体浊度<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2ZM9 15Q9 18 12 18"/></svg></div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
-      <div class="metric"><div class="label">数据状态<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V16M9 19V12M14 19V8M19 19V4"/></svg></div><div class="value" id="freshness">在线</div><div class="caption" id="freshness-detail">数据时间：2026-10-09 10:00</div></div>
-    </section>
+
   </div>
   <div class="two">
     <section id="review" data-showcase="review" class="panel" hidden>
@@ -1688,6 +1754,26 @@ SOFTWARE.
   byId('undo-sheet').onclick=()=>moveCorrection(false);
   byId('redo-sheet').onclick=()=>moveCorrection(true);
 
+  const compactView=matchMedia('(max-width:900px)');
+  const layoutButtons=[...document.querySelectorAll('[data-layout]')];
+  let layout='split';
+  function arrangeObservations() {
+    const current=compactView.matches&&layout==='split'?'plot':layout;
+    byId('observations-grid').dataset.view=current;
+    byId('plot-view').hidden=current==='sea';
+    byId('sea-view').hidden=current==='plot';
+    for(const button of layoutButtons) {
+      button.hidden=compactView.matches&&button.dataset.layout==='split';
+      button.setAttribute('aria-pressed',String(button.dataset.layout===current));
+    }
+  }
+  for(const button of layoutButtons)button.addEventListener('click',()=>{
+    layout=button.dataset.layout;
+    arrangeObservations();
+  });
+  compactView.addEventListener('change',arrangeObservations);
+  arrangeObservations();
+
   const workspaces=['overview','review','trace','handover'];
   function showWorkspace(focus=false){
     const key=workspaces.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
@@ -1700,7 +1786,7 @@ SOFTWARE.
     document.querySelector('.hero').hidden=!overview;
     for(const panel of document.querySelectorAll('[data-showcase]'))panel.hidden=panel.dataset.showcase!==key;
     for(const link of document.querySelectorAll('.view-navigation a')){if(link.hash==='#'+key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
-    if(focus){const heading=byId(key).querySelector('h2')||byId(key);heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0);}
+    if(focus){const heading=overview?document.querySelector('.station h1'):byId(key).querySelector('h2')||byId(key);heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0);}
   }
   addEventListener('hashchange',()=>showWorkspace(true));showWorkspace();
   // Keep the first three keyboard shortcuts stable when adding workspaces.
