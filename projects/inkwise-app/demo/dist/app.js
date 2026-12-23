@@ -61,7 +61,14 @@ function syncMarginProgress() {
   const label=empty?'待写 '+empty+' →':'已写完';
   if(nextMargin.textContent!==label)nextMargin.textContent=label;
   nextMargin.disabled=!empty;
+  $('write-margin').textContent=empty?'写旁批 · '+empty:'查看旁批';
+  $('write-margin').title=empty?'定位下一条还没写的旁批':'查看已有旁批';
 }
+$('write-margin').onclick=()=>{
+  if (!nextMargin.disabled) return nextMargin.click();
+  if (markIndex<0) openMark(0);
+  marginDock.querySelector('.margin-comment:not([hidden]) textarea')?.focus();
+};
 nextMargin.onclick=()=>{
   const buttons=$('mark-index').children;
   for(let step=1;step<=buttons.length;step++) {
@@ -291,6 +298,7 @@ function invalidate(){
   $('annotate').hidden=true;
   $('stash-review').disabled=true;
   $('edit-review').hidden=true;
+  $('score-brief').textContent='待评阅';
   $('save-demo-report').hidden=true;
   $('grade-label').textContent='开始评阅';
   $('sample').value='';
@@ -343,15 +351,18 @@ function renderReport(initialScores=report.scores){
   const summary=el('div');
   summary.append(el('h3',report.summary),el('p',example?'示例分数，以教师确认为准':`${report.stats.length} 字符 · ${report.stats.paragraphs} 段 · 教师评分`));
   hero.append(circle,summary);root.append(hero);
-  const breakdown=el('details',undefined,'breakdown');
-  breakdown.append(el('summary','各项得分'));
+  const breakdown=el('div',undefined,'breakdown');
+  breakdown.setAttribute('role','group');
+  breakdown.setAttribute('aria-label','点击分项调整得分');
+  const captions=['内容','结构','表达','词汇','语法'];
   root.append(breakdown);
   dimensions.forEach((name,i)=>{const row=el('button',undefined,'dimension'),bar=el('div',undefined,'bar');
     row.type='button';
     row.addEventListener('click',()=>editField('score-'+i));
     // A native progress element avoids dynamic CSS and honors the strict CSP.
     const meter=document.createElement('progress');meter.max=report.weights[i];meter.setAttribute('aria-label',name);bar.replaceChildren(meter);
-    row.append(el('span',name),bar,el('b'));breakdown.append(row);
+    row.title='调整'+name+'得分';
+    row.append(el('span',captions[i]),bar,el('b'));breakdown.append(row);
   });
   const tabs=el('div',undefined,'report-tabs'),body=el('div');
   ['作文点评','评分标准','确认记录'].forEach((name,i)=>{const b=el('button',name,`report-tab${i===0?' active':''}`);b.setAttribute('aria-pressed',String(i===0));b.addEventListener('click',()=>{for(const child of tabs.children){child.classList.remove('active');child.setAttribute('aria-pressed','false');}b.classList.add('active');b.setAttribute('aria-pressed','true');renderDetail(i,body);});tabs.append(b);});root.append(tabs,body);renderDetail(0,body);
@@ -477,9 +488,12 @@ function refreshRubric(){
   }
   const circle=$('report').querySelector('.scorecircle');
   const total=count===scores.length?scores.reduce((a,b)=>a+b,0):null;
+  const unchangedExample=report.mode==='synthetic-example' && samples[current].scores?.every((v,i)=>v===scores[i]);
+  const label=confirmed?'确认':unchangedExample?'示例':'暂计';
+  $('score-brief').textContent=total===null?'待填 '+(scores.length-count)+' 项':label+' '+total+' 分';
   circle.querySelector('strong').textContent=total??'—';
   circle.querySelector('circle').setAttribute('stroke-dasharray',`${total??0} 100`);
-  circle.querySelector('small').textContent=confirmed?'确认 / 100':count!==5?'待评定':report.mode==='synthetic-example'&&samples[current].scores?.every((v,i)=>v===scores[i])?'示例 / 100':'暂计 / 100';
+  circle.querySelector('small').textContent=total===null?'待评定':label+' / 100';
   $('report').querySelectorAll('.dimension').forEach((row,i)=>{
     row.setAttribute('aria-label',`编辑${dimensions[i]}，${scores[i]===null?'待评':scores[i]+' 分'}，满分 ${report.weights[i]} 分`);
     row.querySelector('progress').value=scores[i]??0;

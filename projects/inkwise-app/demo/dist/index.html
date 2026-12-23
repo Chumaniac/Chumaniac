@@ -133,7 +133,7 @@ SOFTWARE.
         </aside>
         <nav class="review-stage-nav" aria-label="评阅工作区">
           <button type="button" id="pane-paper" aria-pressed="true" aria-controls="paper-panel">核对原文</button>
-          <button type="button" id="pane-review" aria-pressed="false" aria-controls="review-panel">评分与评语</button>
+          <button type="button" id="pane-review" aria-pressed="false" aria-controls="review-panel">评分与评语<small id="score-brief"></small></button>
           <button type="button" id="compare-revision" aria-haspopup="dialog" aria-controls="revision">对照两稿</button>
           <a href="#saved">示例记录</a>
         </nav>
@@ -146,6 +146,7 @@ SOFTWARE.
             <div id="mark-tools" role="group" aria-label="浏览原文批注" hidden>
               <span id="mark-place" role="status"></span>
               <div id="mark-index" aria-label="按原文顺序定位批注" role="group"></div>
+              <button id="write-margin" type="button" aria-controls="margin-dock">写旁批</button>
               <button id="mark-prev" class="button secondary" type="button" aria-keyshortcuts="Shift+F8" title="Shift + F8">上一条</button>
               <button id="mark-next" class="button secondary" type="button" aria-keyshortcuts="F8" title="F8">下一条</button>
             </div>

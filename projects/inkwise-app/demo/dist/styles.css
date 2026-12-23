@@ -809,3 +809,44 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   }
   #work-view :is(#essay-heading,#report-heading,#saved) { scroll-margin-top:68px }
 }
+
+/* A live marking scale. Empty fields and valid zeroes have distinct labels. */
+@media screen {
+  #work-view .review-stage-nav {border:0;background:var(--surface-card);padding:3px;box-shadow:inset 0 0 0 1px var(--border)}
+  #work-view .review-stage-nav :is(button,a) {display:flex;justify-content:center;align-items:center;gap:8px}
+  #work-view .review-stage-nav button[aria-pressed=true] {background:var(--brand);color:var(--brand-foreground)}
+  #score-brief {font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #work-view #report .scorecircle {position:relative;width:84px;height:84px}
+  #work-view #report .scorecircle svg,#work-view #report .scorecircle::before {display:block}
+  #work-view #report .scorecircle strong {font:italic 32px/1 Georgia,serif}
+  #work-view #report .scorecircle small {font-size:11px}
+  #work-view #report .scorehero {margin:6px 0;padding:14px 0;border-bottom:0;align-items:center}
+  #report .breakdown {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 12px}
+  #report .breakdown button.dimension {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;justify-items:center;background:var(--surface-muted);padding:10px 3px;line-height:1.25;min-height:78px;color:var(--text-primary)}
+  #report .breakdown button.dimension:is(:hover,:focus-visible) {border-color:var(--brand);background:var(--surface-card)}
+  #report .breakdown button.dimension .bar {width:78%;max-width:74px;height:4px}
+  #report .breakdown button.dimension b {font-size:13px;white-space:nowrap}
+  #paper-panel #mark-tools #write-margin {border-radius:7px;color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--surface-card));font:600 13px var(--font-sans)}
+  #paper-panel #mark-tools #write-margin:hover {background:var(--brand);color:var(--brand-foreground)}
+  #work-view #review-panel {background:var(--surface-card);border:1px solid var(--border);border-radius:15px;padding:clamp(14px,1.5vw,22px)}
+  #work-view #review-panel .checkpoint {margin-block:8px}
+  @media(max-width:850px) {
+    #work-view .review-stage-nav :is(button,a) {flex-direction:column;gap:0}
+    #work-view #review-panel {padding:12px}
+    #score-brief {font-size:11px}
+    #paper-panel #mark-tools #mark-index {flex:1 0 100%}
+    #paper-panel #mark-tools :is(#mark-prev,#mark-next) {padding-inline:5px;font-size:12px}
+    #paper-panel #mark-tools #write-margin {padding-inline:6px}
+    #paper-panel #mark-place {font-size:12px}
+  }
+}
+
+@media screen and (max-width:370px) {
+  #work-view .review-stage-nav :is(button,a) {padding-inline:1px;font-size:11px;white-space:nowrap}
+  #paper-panel #mark-tools:not([hidden]) {display:grid;grid-template-columns:1fr auto auto;gap:3px}
+  #paper-panel #mark-tools #mark-index {grid-column:1/3;grid-row:2;justify-content:start}
+  #paper-panel #mark-tools #write-margin {grid-column:3;grid-row:2}
+  #paper-panel #mark-tools #mark-prev {grid-column:2;grid-row:1}
+  #paper-panel #mark-tools #mark-next {grid-column:3;grid-row:1}
+  #paper-panel #mark-tools #mark-index button {min-width:38px}
+}
