@@ -31,6 +31,7 @@ def add_assistant(site, task):
 def stage(output):
     sites = {name: spec[2] for name, spec in SPECS.items() if spec[1] == 'workspace'}
     sites['chumanic-blog'] = 'site'
+    sites['fieldnotes'] = '.'
     output.mkdir(parents=True)
     shutil.copyfile(HERE / 'index.html', output / 'index.html')
     downloads = subprocess.check_output(['node', HERE / 'downloads.mjs'])

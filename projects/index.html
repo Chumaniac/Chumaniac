@@ -142,11 +142,33 @@
       @keyframes show-downloads {from {opacity:0;transform:translateY(8px)}}
     }
     @media(max-width:460px){#downloads{padding:16px}#platforms h3{flex-basis:100%}#platforms a{flex-grow:1}}
+    .journal-link {position:relative;display:flex;align-items:center;gap:12px;overflow:hidden;background:#f3f2e5 url("fieldnotes/coast.svg") right 53% / auto 139% no-repeat;color:#1c463d;border-radius:14px;margin-top:20px;padding:22px 26px;border:1px solid #3154481a}
+    .journal-link b {display:block;font-size:21px;line-height:1.35;letter-spacing:.03em}
+    .journal-link span span {font-size:14px;display:block;margin-top:4px}
+    .journal-link i {font:22px/1 system-ui;position:absolute;top:21px;left:126px}
+    .journal-link:hover b,.story:hover {text-decoration:underline;text-underline-offset:4px}
+    .story {z-index:2;position:relative;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);min-height:42px;font-size:14px;white-space:nowrap}
+    @media(max-width:780px){
+      .journal-link {padding:16px 18px;background-size:auto 100%;min-height:94px;margin-top:12px}
+      .journal-link>span {width:53%}
+      .journal-link span span {font-size:12px;line-height:1.6}
+      .journal-link b {font-size:18px}
+      .journal-link i {top:13px;left:102px}
+      .story {font-size:13px}
+      li:not(.contribution-project) {column-gap:12px}
+    }
+    @media(max-width:480px) {
+      .journal-link {background-image:linear-gradient(90deg,#f3f2e5 0%,#f3f2e5e8 40%,#f3f2e500 72%),url("fieldnotes/coast.svg");background-size:cover,auto 100%}
+    }
+    @media(max-width:395px) {li:not(.contribution-project) {--action:90px;column-gap:9px} .try {padding:0 8px}.try:after {margin-left:6px}}
   </style>
 </head>
 <body>
   <main>
     <header><div class="catalog-heading"><svg class="mark" aria-hidden="true" viewBox="0 0 40 40"><path d="M20 1 38 11 20 21 2 11Z M2 17l18 10 18-10v6L20 33 2 23Z M2 28l18 10 18-10v3L20 41 2 31Z"/></svg><h1>项目体验</h1></div><a href="https://github.com/Chumaniac">Chumaniac ↗</a></header>
+    <a class="journal-link" href="fieldnotes/">
+      <span><b>作品手记</b><span>看看七个工具怎样解决手头的问题。</span></span><i aria-hidden="true">→</i>
+    </a>
     <div id="filters" hidden>
       <label class="search">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
@@ -171,6 +193,7 @@
         </a>
         <a class="source" href="https://github.com/Chumaniac/shiye-notes" aria-label="查看拾页笔记源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.23" aria-label="下载拾页笔记">下载</a>
+        <a class="story" href="fieldnotes/#outline" aria-label="阅读拾页笔记的作品手记">手记</a>
       </li>
       <li style="--tone:#893e50;--wash:#f7e8ea;--bright:#edabb9" data-category="阅读写作" data-keywords="inkwise 写作 评分 评语 教师">
         <a class="open" href="inkwise-app/">
@@ -180,6 +203,7 @@
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/inkwise-app" aria-label="查看 墨评 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.23" data-project="inkwise-app" aria-label="下载 墨评">下载</a>
+        <a class="story" href="fieldnotes/#revision" aria-label="阅读墨评的作品手记">手记</a>
       </li>
       <li style="--tone:#305889;--wash:#e5eefa;--bright:#a5c6ef" data-category="开发测试" data-keywords="skill.md AI 权限 文档 文件夹">
         <a class="open" href="https://chumaniac.github.io/skillsync/">
@@ -189,6 +213,7 @@
         </a>
         <a class="source" href="https://github.com/Chumaniac/skillsync" aria-label="查看 SkillSync 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.23" aria-label="下载 SkillSync">下载</a>
+        <a class="story" href="fieldnotes/#batch" aria-label="阅读SkillSync的作品手记">手记</a>
       </li>
       <li style="--tone:#534589;--wash:#eeebfb;--bright:#c9bdf9" data-category="开发测试" data-keywords="录制 重放 命令行 库存 数量 核对 技能">
         <a class="open" href="https://chumaniac.github.io/skilltape/">
@@ -198,6 +223,7 @@
         </a>
         <a class="source" href="https://github.com/Chumaniac/skilltape" aria-label="查看 SkillTape 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/skilltape/releases/tag/v0.5.16" aria-label="下载 SkillTape">下载</a>
+        <a class="story" href="fieldnotes/#recount" aria-label="阅读SkillTape的作品手记">手记</a>
       </li>
       <li style="--tone:#4a517a;--wash:#eaeefa;--bright:#b5bfee" class="contribution-project" data-category="开发测试" data-keywords="loox AI agent 智能体 CLI 安装 更新">
         <a class="open" href="https://loopx-project.github.io/loopx/#showcases">
@@ -217,6 +243,7 @@
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/haptic-bridge-app" aria-label="查看 Haptic Bridge 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.23" data-project="haptic-bridge-app" aria-label="下载 Haptic Bridge">下载</a>
+        <a class="story" href="fieldnotes/#double" aria-label="阅读Haptic Bridge的作品手记">手记</a>
       </li>
       <li style="--tone:#136574;--wash:#dff1f2;--bright:#85d9de" data-category="渔业" data-keywords="marine fisheries 交班 查重 捕捞 海洋">
         <a class="open" href="marine-fisheries-app/">
@@ -226,6 +253,7 @@
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/marine-fisheries-app" aria-label="查看 澜知海洋 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.23" data-project="marine-fisheries-app" aria-label="下载 澜知海洋">下载</a>
+        <a class="story" href="fieldnotes/#areas" aria-label="阅读澜知海洋的作品手记">手记</a>
       </li>
       <li style="--tone:#6f5634;--wash:#f5efdf;--bright:#e7c99c" data-category="排盘日历" data-keywords="八字 命盘 万年历 日期 日历">
         <a class="open" href="ordarc-experience-shell/">
@@ -235,6 +263,7 @@
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/ordarc-experience-shell" aria-label="查看 Ordarc 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.23" data-project="ordarc-experience-shell" aria-label="下载 Ordarc">下载</a>
+        <a class="story" href="fieldnotes/#weekly" aria-label="阅读Ordarc的作品手记">手记</a>
       </li>
     </ul>
     <p id="project-keys">↑ ↓ 切换项目　← → 选择项目链接　按 / 搜索，只有一项时按回车打开</p>
