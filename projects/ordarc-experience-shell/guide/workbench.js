@@ -75,6 +75,10 @@ for (const mode of modes) mode.addEventListener('click', () => {
   }
 });
 
+if ('__NATIVE_WORKSPACE__' in window) {
+  document.getElementById('edition-label').textContent = '离线日历';
+  document.title = 'Ordarc · 示例命盘与离线日历';
+}
 // Switch workspaces without remounting the calendar, chart, or checklist.
 const links = Array.from(document.querySelectorAll('.rail a[href^="#"]:not(.brand)'));
 const workspaces = new Map(links.map(link => [

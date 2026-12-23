@@ -398,3 +398,13 @@ button[aria-busy=true]::before {content:"";display:inline-block;vertical-align:m
 .reading-progress button:disabled {opacity:.5;cursor:default}
 .reading-progress button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
 @media(max-width:560px){.reading-progress span {flex-basis:100%}.reading-progress button {flex:1}}
+
+.batch-keys{font-size:12px;color:var(--text-secondary);line-height:1.75}
+@media(min-width:960px) and (min-height:690px){
+ #workspace .job-stage-nav{position:sticky;top:72px;z-index:3;background:var(--surface-card);border:1px solid var(--border);box-shadow:0 5px 14px rgb(30 24 16 / .06)}
+ #workspace .job-stage-nav button[aria-pressed=true]{color:var(--brand-foreground);background:var(--brand)}
+ #workspace .job-stage-content :is(input,textarea,button,[tabindex],h2){scroll-margin-top:190px}
+ #workspace #stage-context{padding:2px 10px}
+ #workspace .batch-continuation{border-inline-start:3px solid var(--brand)}
+}
+@media(max-width:720px){.batch-keys{display:none}}

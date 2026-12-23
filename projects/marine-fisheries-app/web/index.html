@@ -8,7 +8,7 @@
     </title>
     <meta name="theme-color" content="#101e2b">
     <link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=43">
+    <link rel="stylesheet" href="/style.css?v=44">
   <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -105,6 +105,20 @@ SOFTWARE.
           </div>
         </div>
       </div>
+      <section class="shift" data-workspace="overview" aria-label="本班工作">
+        <header>
+          <div><h2>本班工作</h2><span id="shift-owner">选择机构后连接本地会话</span></div>
+          <svg viewBox="0 0 155 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M0 26q12-6 24 0t24 0 24 0 24 0 24 0 24 0M6 35q12-6 24 0t24 0 24 0 24 0 24 0 24 0M13 43q12-6 24 0t24 0 24 0 24 0 24 0"/>
+            <path d="M62 23a19 19 0 0 1 38 0m-29-5 9-4 9 4M29 11l5-2 5 2M112 14l6-3 6 3"/>
+          </svg>
+        </header>
+        <div class="shift-links">
+          <a href="#collection-title"><strong id="shift-order">采集工单</strong><span id="shift-place">选择站点和设备，建立工单</span></a>
+          <a href="#queue-summary" id="shift-queue"><strong>同步队列</strong><span id="shift-pending">连接后查看本机待办</span></a>
+          <a href="#acceptance-workspace-title"><strong>验收与复核</strong><span>核对来源，查看交接凭证</span></a>
+        </div>
+      </section>
       <details class="workspace-guide"><summary>第一次使用，怎样登记和交接？</summary><p>按站点登记观测，再记录每个批次的来源、交接和验收结果。先准备已启动的本机服务、授权组织以及站点/设备资料。</p><ol><li><strong>连接并看清范围</strong><p>先选择组织，点击“连接本地会话”。观测概览显示当前范围和数据状态，不把空数据当成零结果。</p><a href="#observation-overview">查看当前观测范围</a></li><li><strong>完成一份采集工单</strong><p>进入采集与录入，选择站点、设备和时段，再关联来源及观测/环境/渔获/批次记录。核对后结束工单。</p><a href="#collection-title">前往采集与录入</a></li><li><strong>复查回执再处置</strong><p>到验收与复核检查来源和收件。固定证据、提交存证、机构交接和同步重试分别确认，不由这份引导自动执行。</p><a href="#acceptance-workspace-title">前往验收与复核</a></li></ol></details>
     <section class="card" data-workspace="collection" hidden aria-labelledby="collection-title">
         <h2 id="collection-title">采集工单</h2>
@@ -945,7 +959,7 @@ SOFTWARE.
         </p>
       </details>
     </main>
-    <script src="/app.js?v=45" defer>
+    <script src="/app.js?v=46" defer>
     </script>
   </body>
 </html>

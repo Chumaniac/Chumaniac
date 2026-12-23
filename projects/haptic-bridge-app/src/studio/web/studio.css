@@ -306,3 +306,31 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 .fit-cycle button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
 .fit-cycle small{flex:1 0 100%;line-height:1.5}
 @media(max-width:550px){.fit-cycle label{flex-basis:100%}}
+
+.play-path,.play-path>div,.play-stages button{display:flex;align-items:center;gap:10px}
+#main .play-path{padding:10px 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-bottom:16px;justify-content:space-between;flex-wrap:wrap}
+#ready-count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+#main .play-path button{font-size:13px;min-height:34px;padding:5px 10px;border:0;background:transparent;box-shadow:none}
+#main .play-path .play-stages{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;counter-reset:step}
+#main .play-stages button{counter-increment:step;gap:7px;color:var(--muted)}
+.play-stages button:before{content:counter(step);font:600 12px/20px system-ui;min-width:20px;border-radius:50%;background:var(--soft)}
+#main .play-stages [data-status=next]{color:var(--ink);background:var(--soft)}
+#main .play-stages [data-status=next]:before{background:#774321;color:#fff}
+#main .play-stages [data-status=done]:before{content:"✓";background:#d9f1e1;color:#145336}
+#main .play-path #locate-step{font-weight:650;color:var(--ink);background:var(--soft)}
+#main [data-device]:focus{outline:3px solid #bd8649;outline-offset:3px}
+#main .play-path button:hover{box-shadow:inset 0 0 0 1px var(--muted)}
+#main :is(.device-rack,.studio-play-panel,.control-bar) button:focus{outline:3px solid #bd8649;outline-offset:3px}
+@media(min-width:980px){
+ #main .intro{padding:0;margin:0 0 4px}
+ #main #studio-guide{margin:0 0 10px}
+ #main #control-heading{padding:12px 18px;margin:0 0 10px}
+ #main .work-grid{gap:18px;align-items:start}
+ #main .studio-play-panel{position:sticky;top:94px}
+ #main #editor .library-picker{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px}
+ #main #editor .library-picker label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #main #editor .library-picker select{flex:1 1 130px;min-width:105px}
+ #main #editor .library-picker button{min-height:36px;padding:5px 10px}
+}
+@media(max-height:805px){#main .studio-play-panel{position:static}}
+@media(max-width:930px){#main .play-path .play-stages{order:3;flex:1 1 100%;grid-template-columns:repeat(2,minmax(0,1fr))}#main .play-stages button{justify-content:flex-start;white-space:normal;padding:5px}}

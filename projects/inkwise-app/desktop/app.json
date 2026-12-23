@@ -30,7 +30,8 @@
       "--data-dir",
       "{{SMOKE_DIR}}/workspace",
       "--port",
-      "19014"
+      "19014",
+      "--show-setup"
     ],
     "smokeManagedStateFile": "{{SMOKE_DIR}}/workspace/running.json",
     "smokeManagedScript": "{{REPO}}/scripts/start_local.py"

@@ -146,6 +146,28 @@ function focusJobTarget(id){
 }
 for(const stage of ['source','report','records'])$('stage-'+stage).addEventListener('click',()=>setJobStage(stage));
 $('stage-revisions').addEventListener('click',e=>busy(e.target,openRevisionWorkspace));
+// Move focus first. Opening a different job always stays behind the existing draft guard.
+const stageBar = $('job-stages');
+stageBar.addEventListener('keydown', event=>{
+  if(event.isComposing || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const options = Array.from(stageBar.querySelectorAll('button:enabled:not([hidden])'));
+  const index = options.indexOf(event.target);
+  if(index < 0) return;
+  const key = event.key;
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(key)) return;
+  event.preventDefault();
+  const target=key==='Home'?0:key==='End'?options.length-1:(index+(key==='ArrowLeft'?-1:1)+options.length)%options.length;
+  options[target].focus();
+});
+window.addEventListener('keydown', event=>{
+  if(event.key!=='F6'||event.ctrlKey||event.metaKey||event.altKey||event.isComposing||event.repeat||event.defaultPrevented||
+     !job||$('workspace').hidden||$('job-panel').hidden||$('job-panel').inert||document.querySelector('dialog[open]'))return;
+  const target=event.shiftKey?$('next-pending-task'):stageBar.querySelector('[aria-pressed="true"]');
+  if(!target||target.disabled||!target.getClientRects().length)return;
+  event.preventDefault();
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center'});
+});
 function renderNextAction(){
   const next=nextJobStep(job,me?.role),root=$('job-next');root.hidden=!next;
   for(const [id,text] of [['job-next-title',next?.title||''],['job-next-detail',next?.detail||''],['job-next-action',next?.label||'']])if($(id).textContent!==text)$(id).textContent=text;

@@ -71,7 +71,7 @@ SOFTWARE.
   <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/ordarc-experience-shell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>GitHub</a>
 </nav>
 <header>
-  <span class="crumb"><img src="./ordarc.svg" width="30" height="30" alt="">Ordarc <span> / </span> 公开体验</span>
+  <span class="crumb"><img src="./ordarc.svg" width="30" height="30" alt="">Ordarc <span> / </span> <span id="edition-label">公开体验</span></span>
   <a href="#calendar">查农历</a>
   <a class="official" href="https://chumanic.com/">打开正式站 <span aria-hidden="true">↗</span></a>
 </header>
@@ -130,6 +130,11 @@ SOFTWARE.
         </div>
       </div>
       <div id="quick-days" role="group" aria-label="一周日期"></div>
+      <div class="date-shelf">
+        <button type="button" class="day-save">＋ 暂存日期</button>
+        <div class="date-slots" role="group" aria-label="本次窗口暂存的日期"></div>
+        <small role="status">仅在本窗口保留，最多 6 天</small>
+      </div>
     </section>
   </section>
 
@@ -138,6 +143,11 @@ SOFTWARE.
       <h2 id="calendar-title">公历与农历</h2>
       <a href="https://chumanic.com/workspace/calendar">正式站黄历 <span aria-hidden="true">↗</span></a>
     </div>
+      <div class="date-shelf">
+        <button type="button" class="day-save">＋ 暂存日期</button>
+        <div class="date-slots" role="group" aria-label="本次窗口暂存的日期"></div>
+        <small role="status">仅在本窗口保留，最多 6 天</small>
+      </div>
     <div class="spread panel">
       <div class="poster">
         <span>所选日期</span>

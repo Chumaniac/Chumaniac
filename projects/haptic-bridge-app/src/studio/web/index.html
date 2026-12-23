@@ -73,6 +73,16 @@ SOFTWARE.
       <div class="actions"><button id="reconnect" hidden>重新连接本地服务</button><button id="claim" class="primary" disabled>获取本地控制权</button><button id="release" disabled>释放控制权</button></div>
     </section>
 
+    <section class="play-path" aria-label="虚拟播放准备">
+      <div><strong>播放准备</strong><span id="ready-count">0 / 4</span></div>
+      <div class="play-stages">
+        <button type="button" data-stage="pattern">保存模式</button>
+        <button type="button" data-stage="claim">获取控制</button>
+        <button type="button" data-stage="connect">连接设备</button>
+        <button type="button" data-stage="arm">启用通道</button>
+      </div>
+      <button type="button" id="locate-step" disabled>定位下一步</button>
+    </section>
     <div class="work-grid">
       <section id="editor" tabindex="-1" class="panel studio-editor" aria-labelledby="editor-heading">
         <div class="section-heading"><div><h2 id="editor-heading">模式编辑器</h2></div><span id="draft-state" role="status" class="badge">新模式</span></div><p class="hint">保存后可找回上一个版本。<a href="https://github.com/Chumaniac/Chumaniac/blob/main/projects/haptic-bridge-app/docs/studio-recovery.md" target="_blank" rel="noopener noreferrer">备份与恢复说明</a></p>

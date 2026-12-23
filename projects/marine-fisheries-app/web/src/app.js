@@ -107,7 +107,28 @@ function renderBatchDisposition(){
 }
 
 function clearVisible(resetForms=false){clearForecast();dashboardController?.abort();dashboardController=null;operationsView?.clear();lineageView?.clear(true);inputReviewEpoch++;inputReviewBusy=false;lockCollectionInputs(false);collectionInputs.clear();qualityCheck.reset();dataRequest++;classificationRequest++;collectionEpoch++;resetCollectionPages();collectionPage=[];legacyCollectionState=null;collectionMembersAvailable=false;collectionState={schema:1,items:[],activeId:null};registeredDevices=[];registeredSites=[];renderLegacyCollections();$('collection-members').replaceChildren();renderCollection();batchAfter='';batchBefore='';batchPageBusy=false;batchPageCached=false;traceContext=null;traceCursors={};traceRequest++;outboxCursor=0;$('outbox-list').replaceChildren();updateOutboxActions();for(const feedback of document.querySelectorAll('.form-feedback')){feedback.hidden=true;feedback.textContent='';}if(resetForms)for(const id of ['collection-form','batch-form','review-form','classify-form','evidence-form','transition-form','transfer-form','accept-form','transform-form','cold-form','site-form','device-form','environment-form','catch-form','data-import-form','resolve-cold-form'])$(id).reset();lastOverview=null;renderOverviewScope(null);charts?.clear();renderOverviewEmpty();for(const id of ['rows','heat-rows','geo-rows'])$(id).replaceChildren();$('count').textContent='—';$('prediction').textContent='未连接';$('age').textContent='—';$('pending').textContent='需登录';$('batch-list').replaceChildren();$('transform-parents').replaceChildren();$('classification').textContent='选择单鱼图片后开始识别';$('trace-result').textContent='选择批次后查询记录';$('review-list').replaceChildren();$('review-image').hidden=true;$('review-image').removeAttribute('src');currentEvidence=undefined;evidenceSelection=null;lastClassification=null;currentTrace=null;serverDashboard=null;pendingProjection=[];$('queue-filter').value='';renderQueue();visibleBatches=[];sourceEvents=[];sourceExportBinding=null;transferRecords=[];$('evidence-list').replaceChildren();$('queue-list').replaceChildren();$('monitor-result').textContent='尚未查询';$('incident-list').replaceChildren();$('ledger-job-list').replaceChildren();$('incident-note').value='';$('operations-state').textContent='尚未检查';for(const id of ['device-site','reading-device','catch-sources','cold-sources','cold-forecast','cold-issue-list','transfer-list','source-image-list'])$(id).replaceChildren();$('forecast-detail').textContent='尚未查询';$('transfer-state').textContent='暂无交接信息';$('data-result').textContent='尚未录入';dataEntryLoaded=false;dataEntryRefreshFailed=false;for(const id of ['device-site','reading-device'])delete $(id).dataset.requestedSelection;renderDataEntryGuidance();resetCatchSourceFilters();renderSourceImageDownload();renderBatchPage();}
+let sessionOffline=false;
+function renderShift(){
+ const connected=validQueueActor(actor);
+ const order=connected?currentCollection():null;
+ const organization=connected&&actor.mode==='local'
+  ? ({Org1MSP:'捕捞机构',Org2MSP:'加工机构'}[actor.organization]||actor.organization)
+  : actor?.organization;
+ $('shift-owner').textContent=connected
+  ? [sessionOffline||mode==='offline'?'离线缓存':actor.mode==='local'?'本地演示':'机构会话',organization].filter(Boolean).join(' · ')
+  : '选择机构后连接本地会话';
+ $('shift-order').textContent=!order?'采集工单':order.state==='open'&&!order.readOnly?'继续当前工单':'查看当前工单';
+ $('shift-place').textContent=order?[order.siteId,order.deviceId].join(' · '):'打开已有工单，或选择站点和设备';
+ if(!connected)renderShiftQueue(null);
+}
+function renderShiftQueue(counts){
+ $('shift-queue').classList.toggle('needs-review',Boolean(counts?.manual));
+ $('shift-pending').textContent=!counts?(validQueueActor(actor)?'正在读取本机待办':'连接后查看本机待办'):
+   counts.all?'共 '+counts.all+' 条 · '+counts.manual+' 条需处理':'没有待同步记录';
+}
 function renderSession(offline=false){
+ sessionOffline=offline;
+ renderShift();
  const available=validQueueActor(actor);
  $('session-state').textContent=!available?'请先连接会话':offline?'正在使用本机记录':'已连接会话';
  for(const id of ['refresh','logout']){
@@ -117,7 +138,7 @@ function renderSession(offline=false){
  }
 }
 async function dropActor(){const previousScope=actor?.scopeHash;actor=null;renderSession();clearTimeout(timer);clearVisible(true);await transact('identity',s=>s.delete('current'));const keys=await transact('snapshots',s=>s.getAllKeys());for(const key of keys.filter(k=>k.startsWith(previousScope+':')))await transact('snapshots',s=>s.delete(key));}
-async function acceptActor(value){if(!validQueueActor(value))throw new Error('无效会话身份');if(actor&&actor.scopeHash!==value.scopeHash){clearVisible(true);$('filter-site').value=value.mode==='local'?'synthetic-area-A':'';$('filter-species').value='saithe';}actor=value;renderSession();await loadCollection();$('organization').value=value.organization||'Org1MSP';$('organization').disabled=value.mode!=='local';$('organization').closest('label').hidden=value.mode!=='local';$('connect').textContent=value.mode==='local'?'连接本地会话':'机构账号登录';evidenceSelection=await transact('identity',s=>s.get('evidence:'+actor.scopeHash));if(typeof evidenceSelection!=='object')evidenceSelection=null;currentEvidence=undefined;await transact('identity',s=>s.put(value,'current'));}
+async function acceptActor(value){if(!validQueueActor(value))throw new Error('无效会话身份');if(actor&&actor.scopeHash!==value.scopeHash){clearVisible(true);$('filter-site').value=value.mode==='local'?'synthetic-area-A':'';$('filter-species').value='saithe';}actor=value;renderSession();renderShiftQueue(null);await loadCollection();$('organization').value=value.organization||'Org1MSP';$('organization').disabled=value.mode!=='local';$('organization').closest('label').hidden=value.mode!=='local';$('connect').textContent=value.mode==='local'?'连接本地会话':'机构账号登录';evidenceSelection=await transact('identity',s=>s.get('evidence:'+actor.scopeHash));if(typeof evidenceSelection!=='object')evidenceSelection=null;currentEvidence=undefined;await transact('identity',s=>s.put(value,'current'));}
 async function api(path,options={}){
  const {scopeHash:requestedScope,timeoutMs=8000,signal,...fetchOptions}=options;
  const identityRoute=path.startsWith('/v1/session')||path.startsWith('/v1/auth/')||path==='/v1/me';
@@ -175,7 +196,7 @@ function clearForecast(){
  $('forecast-note').textContent='连接并刷新观测后查看预测。';
 }
 function markOffline(){
- mode='offline';forecastStale=true;
+ mode='offline';forecastStale=true;renderSession(true);
  if(lastOverview)renderForecast(lastOverview);
 }
 function renderForecast(data){
@@ -286,6 +307,7 @@ action('batch-next',()=>pageBatches('next'));
 
 function renderQueue(){
  const overview=queueOverview(pendingProjection,actor),previous=$('queue-list').value,filter=$('queue-filter').value;
+ renderShiftQueue(validQueueActor(actor)?overview.counts:null);
  const labels={manual:'需处理',waiting:'等待同步',ready:'准备同步'};
  $('queue-summary').textContent=`当前账户共 ${overview.counts.all} 条 · 需处理 ${overview.counts.manual} · 等待 ${overview.counts.waiting} · 准备 ${overview.counts.ready}`;
  const visible=overview.rows.filter(row=>!filter||row.state===filter);
@@ -843,6 +865,7 @@ $('collection-next-step').addEventListener('click',()=>{
  $('queue-filter').value='';renderQueue();$('queue-list').value=requestId;renderQueue();
 });
 function renderCollection(){
+ renderShift();
  renderClassificationRegistration();
  renderCollectionInputGuard();renderCollectionJourney();
  receiptReuse.contextChanged();renderReceiptReuse(reuseView);acceptanceReview.contextChanged();

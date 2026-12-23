@@ -22,7 +22,8 @@ def main():
         raise SystemExit('MACOS_BUILD_REQUIRED')
     config = json.loads((ROOT / 'desktop/app.json').read_text())
     if args.calendar:
-        config.update(name='Ordarc', identifier='com.chumaniac.ordarc.calendar', assets='guide', port=19216)
+        config.update(name='Ordarc', identifier='com.chumaniac.ordarc.calendar', assets='guide', port=19216,
+                      saveSelector='.intro:not([hidden]) .day-save, #calendar:not([hidden]) .day-save')
     dirty = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
     if dirty and not args.preview:
         raise SystemExit('CLEAN_SOURCE_REQUIRED; use --preview only for local review')

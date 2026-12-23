@@ -170,6 +170,32 @@ el<HTMLFormElement>('split-form').onsubmit = event => {
   insertStep(true, splitPoint.valueAsNumber);
 };
 
+// Navigation only: the existing controls retain confirmation, lease and safety checks.
+const stages = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stage]'));
+function locateControl(control?: HTMLElement | null) {
+  if (!control || control.hidden) return;
+  control.scrollIntoView({block: 'center', behavior: 'instant'});
+  if (control.matches(':disabled')) {
+    const context = control.closest<HTMLElement>('[data-device], .control-bar');
+    if (context) { context.tabIndex = -1; context.focus({preventScroll: true}); }
+  } else control.focus({preventScroll: true});
+}
+function stageControl(stage: string): HTMLElement | null {
+  const id = select('play-target').value.split(':')[0]!;
+  const card = deviceViews.get(id);
+  switch (stage) {
+    case 'pattern': return select('play-pattern').value ? select('play-pattern') : button('save-pattern');
+    case 'claim': return state?.control.mine ? el('control-heading') : button('claim');
+    case 'connect': case 'arm': return card?.querySelector<HTMLButtonElement>('[data-action="' + stage + '"]') ?? null;
+    case 'play': return button('play');
+    case 'monitor': return el('play-heading');
+    default: return button('reconnect');
+  }
+}
+for (const item of stages) item.onclick = () => locateControl(stageControl(item.dataset.stage!));
+const locateStep = button('locate-step');
+locateStep.onclick = () => locateControl(stageControl(locateStep.dataset.next!));
+
 function renderState(): void {
   const mine = online && state?.control.mine === true;
   button('claim').disabled = !online || busy || !!state?.control.busy;
@@ -198,6 +224,26 @@ function renderState(): void {
   button('play').disabled = !mine || busy || !!playback || !target?.armed || !select('play-pattern').value;
   const requirement = !online ? '先重新连接本地服务。' : !mine ? '先获取本地控制权。' : busy ? '等待当前操作结束。' : playback ? '当前模式播放中，可暂停或取消。' : !select('play-pattern').value ? '先在编辑器保存一个模式。' : !target?.connected ? '先连接所选虚拟设备。' : !target.armed ? '先启用所选虚拟设备的控制。' : '条件已就绪，可播放所选的已保存模式。';
   updateText(el('play-requirement'), requirement);
+  const saved = !!select('play-pattern').value;
+  const completed = [saved, mine, online && !!target?.connected, online && !!target?.armed];
+  const next = !online ? 'reconnect' : playback ? 'monitor' : !mine ? 'claim' :
+    !saved ? 'pattern' : !target?.connected ? 'connect' : !target.armed ? 'arm' : 'play';
+  const labels = {reconnect:'重新连接', monitor:'查看播放', claim:'获取控制', pattern:'保存模式',
+    connect:'连接设备', arm:'启用通道', play:'播放面板'};
+  for (const [i, item] of stages.entries()) {
+    const status = completed[i] ? 'done' : item.dataset.stage === next ? 'next' : 'waiting';
+    if (item.dataset.status !== status) {
+      item.dataset.status = status;
+      item.setAttribute('aria-label', '定位到' + item.textContent + (status === 'done' ? '，已就绪' : status === 'next' ? '，下一步' : '，待准备'));
+    }
+    item.disabled = busy || (!online && i > 0);
+  }
+  updateText(el('ready-count'), completed.filter(Boolean).length + ' / 4');
+  if (locateStep.dataset.next !== next) {
+    locateStep.dataset.next = next;
+    updateText(locateStep, '定位到' + labels[next] + ' ↓');
+  }
+  locateStep.disabled = busy;
 
   button('pause').disabled = !mine || busy || !playback; updateText(button('pause'), playback?.status === 'paused' ? '继续播放' : '暂停');
   button('cancel-play').disabled = !mine || busy || !playback;

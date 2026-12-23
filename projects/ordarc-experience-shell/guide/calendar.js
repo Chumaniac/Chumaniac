@@ -418,7 +418,53 @@ const civil=document.getElementById('civil');
     });
   }
   let version=0;
+  // Temporary bookmarks belong to this window, separate from the saved date range.
+  const shelves = Array.from(document.querySelectorAll('.date-shelf'));
+  const bookmarks = [];
+  function renderBookmarks(changed = false) {
+    for (const shelf of shelves) {
+      const add = shelf.querySelector('.day-save');
+      const slots = shelf.querySelector('.date-slots');
+      const saved = bookmarks.includes(civil.value);
+      add.disabled = saved || !validDay(civil.value) || bookmarks.length >= 6;
+      add.textContent = saved ? '✓ 已暂存' : '＋ 暂存日期';
+      shelf.querySelector('small').textContent = bookmarks.length === 6 ? '已满，移除一项后可再添加' :
+        bookmarks.length ? '本窗口 · ' + bookmarks.length + ' / 6' : '仅在本窗口保留，最多 6 个日期';
+      if (changed) {
+        slots.replaceChildren(...bookmarks.map((date, index) => {
+          const item = document.createElement('span');
+          const go = document.createElement('button'), remove = document.createElement('button');
+          go.type = remove.type = 'button';
+          go.textContent = date;
+          go.setAttribute('aria-label', '查看暂存日期 ' + date);
+          go.onclick = () => { civil.value = date; updateCalendar(); };
+          remove.textContent = '×';
+          remove.setAttribute('aria-label', '移除暂存日期 ' + date);
+          remove.onclick = () => {
+            bookmarks.splice(index,1);
+            renderBookmarks(true);
+            (slots.children[Math.min(index, bookmarks.length-1)]?.firstElementChild || add).focus();
+          };
+          item.append(go, remove);
+          return item;
+        }));
+      }
+      for (const item of slots.children) {
+        const go = item.firstElementChild;
+        go.setAttribute('aria-pressed', String(go.textContent === civil.value));
+      }
+    }
+  }
+  for (const shelf of shelves) {
+    shelf.querySelector('.day-save').onclick = () => {
+      if (!validDay(civil.value) || bookmarks.includes(civil.value) || bookmarks.length >= 6) return;
+      bookmarks.push(civil.value);
+      renderBookmarks(true);
+      shelf.querySelector('.date-slots').lastElementChild.firstElementChild.focus({preventScroll:true});
+    };
+  }
   function updateCalendar(paging = false){
+    renderBookmarks();
     if (!paging) desiredDay = undefined;
     if (startDay) saveRange();
     version++;

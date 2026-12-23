@@ -34,6 +34,8 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
   var smokeSucceeded = false
   var loading: NSStackView!
   var loadingLabel: NSTextField!
+  private let spinner = NSProgressIndicator()
+  private var zoomPercent = 100
   var retryButton: NSButton!
   var terminationSignal: DispatchSourceSignal?
   var lastSmokePage: [String: Any] = [:]
@@ -76,6 +78,11 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
     web.navigationDelegate = self
     web.uiDelegate = self
     var width = 1180
+    var height = 790
+    if smokeOutput == nil, let visible = NSScreen.main?.visibleFrame {
+      width = min(1440, max(760, Int(visible.width * 0.9)))
+      height = min(960, max(520, Int(visible.height) - 86))
+    }
     if smokeOutput != nil, let index = CommandLine.arguments.firstIndex(of: "--width"),
       index + 1 < CommandLine.arguments.count, let value = Int(CommandLine.arguments[index + 1]),
       (320...1800).contains(value)
@@ -83,14 +90,14 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
       width = value
     }
     window = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: width, height: 790),
+      contentRect: NSRect(x: 0, y: 0, width: width, height: height),
       styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false
     )
     window.title = configuration.name
     window.titlebarAppearsTransparent = true
     window.minSize = NSSize(width: smokeOutput == nil ? 760 : min(760, width), height: 540)
     window.delegate = self
-    let container = NSView(frame: NSRect(x: 0, y: 0, width: width, height: 790))
+    let container = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
     web.frame = container.bounds
     web.autoresizingMask = [.width, .height]
     web.isHidden = true
@@ -100,7 +107,10 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
     loadingLabel.font = .systemFont(ofSize: 14)
     retryButton = NSButton(title: "重试", target: self, action: #selector(beginLoading))
     retryButton.isHidden = true
-    loading = NSStackView(views: [loadingLabel, retryButton])
+    spinner.style = .spinning
+    spinner.controlSize = .regular
+    spinner.isDisplayedWhenStopped = false
+    loading = NSStackView(views: [spinner, loadingLabel, retryButton])
     loading.orientation = .vertical
     loading.spacing = 14
     loading.translatesAutoresizingMaskIntoConstraints = false
@@ -112,6 +122,13 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
     window.contentView = container
     window.center()
     if smokeOutput == nil {
+      // Let AppKit restore the user's frame, independently of test window sizes.
+      window.setFrameAutosaveName("Workspace." + configuration.name)
+      let stored = UserDefaults.standard.integer(forKey: "WorkspaceZoom")
+      if (80...160).contains(stored) {
+        zoomPercent = stored
+        web.pageZoom = CGFloat(stored) / 100
+      }
       window.makeKeyAndOrderFront(nil)
       NSApp.activate(ignoringOtherApps: true)
     } else {
@@ -125,6 +142,7 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
     }
   }
   @objc func beginLoading() {
+    spinner.startAnimation(nil)
     web.isHidden = true
     loading.isHidden = false
     loadingLabel.stringValue = "正在打开 " + configuration.name
@@ -201,13 +219,29 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
       ("撤销", "undo:", "z"), ("剪切", "cut:", "x"), ("复制", "copy:", "c"), ("粘贴", "paste:", "v"),
       ("全选", "selectAll:", "a"),
     ] { edit.addItem(withTitle: title, action: Selector(action), keyEquivalent: key) }
+    let redo = NSMenuItem(title: "重做", action: Selector(("redo:")), keyEquivalent: "z")
+    redo.keyEquivalentModifierMask = [.command, .shift]
+    edit.insertItem(redo, at: 1)
     let viewItem = NSMenuItem(title: "显示", action: nil, keyEquivalent: "")
     let view = NSMenu()
     viewItem.submenu = view
     menu.addItem(viewItem)
     let reload = NSMenuItem(title: "重新载入", action: #selector(reloadPage), keyEquivalent: "r")
     reload.target = self
+    for (label, key, delta) in [("放大", "=", 10), ("缩小", "-", -10), ("实际大小", "0", 0)] {
+      let item = view.addItem(withTitle: label, action: #selector(changeZoom(_:)), keyEquivalent: key)
+      item.target = self
+      item.tag = delta
+    }
+    view.addItem(.separator())
     view.addItem(reload)
+    let windowMenu = NSMenu(title: "窗口")
+    let windowItem = menu.addItem(withTitle: "窗口", action: nil, keyEquivalent: "")
+    windowItem.submenu = windowMenu
+    windowMenu.addItem(withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+    windowMenu.addItem(withTitle: "缩放窗口", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+    windowMenu.addItem(withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+    NSApp.windowsMenu = windowMenu
     let helpItem = NSMenuItem(title: "帮助", action: nil, keyEquivalent: "")
     let help = NSMenu()
     helpItem.submenu = help
@@ -250,6 +284,12 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
         self.beginLoading()
       }
     }
+  }
+  @objc func changeZoom(_ sender: NSMenuItem) {
+    guard window.isKeyWindow, !web.isHidden else { return }
+    zoomPercent = sender.tag == 0 ? 100 : min(160, max(80, zoomPercent + sender.tag))
+    web.pageZoom = CGFloat(zoomPercent) / 100
+    if smokeOutput == nil { UserDefaults.standard.set(zoomPercent, forKey: "WorkspaceZoom") }
   }
   @objc func saveContent() {
     guard let selector = configuration.saveSelector else { return }
@@ -318,7 +358,9 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
     web.isHidden = true
     loading.isHidden = false
     loadingLabel.stringValue = "工作区暂时无法打开。请检查本机运行环境，再重试。"
+    spinner.stopAnimation(nil)
     retryButton.isHidden = false
+    window.makeFirstResponder(retryButton)
   }
   func webView(
     _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
@@ -356,6 +398,8 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
     web.isHidden = false
     loading.isHidden = true
+    spinner.stopAnimation(nil)
+    if smokeOutput == nil { window.makeFirstResponder(web) }
     guard smokeOutput != nil, !smokeCompleted else { return }
     checkSmokePage()
   }

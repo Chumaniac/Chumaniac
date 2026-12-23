@@ -45,15 +45,32 @@ pre{padding:8px 0}#copy{font-size:14px;min-height:40px;padding:8px 14px}
 button,#retry { border-radius:12px; min-height:44px; font-weight:600; box-shadow:0 1px 2px rgb(0 0 0 / .05) }
 #retry {background:var(--ink);color:var(--card)}
 #retry:not(:disabled):hover {opacity:.88}
+
+main{max-width:1100px}
+.setup-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:22px;align-items:start;margin:26px 0}
+.setup-layout article,.setup-check{min-width:0;margin:0}
+.setup-layout article{padding:clamp(18px,2.5vw,32px)}
+.setup-layout ol{list-style:none;counter-reset:step;padding:0}
+.setup-layout li{counter-increment:step;position:relative;padding:2px 0 14px 44px}
+.setup-layout li:before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:0;font:600 13px/32px ui-monospace,monospace;text-align:center;width:32px;border-radius:10px;color:var(--accent);background:var(--soft)}
+.setup-check{position:sticky;top:24px;padding:26px;background:var(--card);border-radius:14px;border:1px solid var(--line);border-top:4px solid var(--accent)}
+.setup-check svg{width:96px;float:right;color:var(--accent);margin:-3px 0 14px 8px}
+.setup-check p{clear:both;font-size:14px}
+.setup-check h2{margin:8px 0}
+#retry{width:100%;background:var(--accent);color:var(--on)}
+#retry:disabled{cursor:progress}
+#status{background:var(--soft);padding:12px;border-radius:9px}
+.setup-check:has([data-state=problem]) #status{border-inline-start:3px solid var(--accent);color:var(--ink)}
+@media(max-width:770px){.setup-layout{display:flex;flex-direction:column-reverse;gap:14px}.setup-check,.setup-layout article{width:100%;position:static}.setup-check{padding:18px}.setup-check svg{width:68px}}
 </style>
 <a href="#main" class="skip">跳到主要内容</a><main id="main"><small>墨评 · 教师工作台</small><h1>准备评分服务</h1><p>本机评分服务尚未就绪。现有作业和报告会保留。</p>
-<article><h2>首次使用</h2><ol><li>从 <a href="https://ollama.com/download" target="_blank" rel="noreferrer">Ollama 官网</a>安装并打开本机服务。选择本地模型，无需云端密钥。</li><li>打开「终端」，按下面的说明安装评分模型。下载需要网络和磁盘空间，已安装时可直接重新检查。</li></ol><pre>ollama pull deepseek-r1:7b
+<div class="setup-layout"><article><h2>首次使用</h2><ol><li>从 <a href="https://ollama.com/download" target="_blank" rel="noreferrer">Ollama 官网</a>安装并打开本机服务。选择本地模型，无需云端密钥。</li><li>打开「终端」，按下面的说明安装评分模型。下载需要网络和磁盘空间，已安装时可直接重新检查。</li></ol><pre>ollama pull deepseek-r1:7b
 ollama pull bge-m3
 inkwise_model_file="$(mktemp -t inkwise-model)"
 printf 'FROM deepseek-r1:7b\nPARAMETER num_ctx 65536\nPARAMETER num_predict 4096\nPARAMETER temperature 0\n' &gt; "$inkwise_model_file"
 ollama create inkwise-deepseek-local -f "$inkwise_model_file"
-rm "$inkwise_model_file"</pre><p>使用其他服务时，请按学校提供的配置说明操作。</p><button id="retry">重新检查并打开工作区</button><p id="status" role="status" aria-live="polite">此检查只查询模型目录，不执行评分。</p></article><p>准备好后，在登录页选择工作区里的 teacher-access.txt。请勿分享这个文件。正式教学前请先审核内置评分标准。</p></main>
-<script nonce="TOKEN">document.querySelector('#retry').onclick=async()=>{const b=document.querySelector('#retry'),s=document.querySelector('#status');b.disabled=true;s.textContent='正在检查本机服务…';try{const r=await fetch('/setup/check',{method:'POST',headers:{'X-Setup-Token':'TOKEN'}});const v=await r.json();if(v.ready){s.textContent='模型目录就绪，正在打开工作区…';let opened=false;for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,500));try{const h=await fetch('/health/ready');if(h.ok&&(await h.json()).status==='ready'){opened=true;location.reload();break;}}catch{}}if(!opened){s.textContent='工作区还在启动，稍后可以重新打开。';b.textContent='重新打开';b.disabled=false;b.onclick=()=>location.reload();}}else{s.textContent='尚未就绪：'+v.failed.map(key=>({'model-catalog':'评分模型未安装或服务未启动',database:'作业数据库',rules:'评分标准',frontend:'页面文件',model:'模型配置',retrieval:'检索服务',ocr:'图片识别',lexicon:'词库'})[key]||'本机配置').join('、')+'。请核对模型名称与服务，再重新检查。';b.disabled=false;}}catch{s.textContent='连接暂未恢复，请稍后重新检查。';b.disabled=false;}};</script></html>'''
+rm "$inkwise_model_file"</pre><p>使用其他服务时，请按学校提供的配置说明操作。</p></article><aside class="setup-check" aria-labelledby="check-title"><svg viewBox="0 0 104 74" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="14" width="72" height="51" rx="5" fill="currentColor" fill-opacity=".08"/><path d="M14 7h28q6 0 6 7v47q-1-5-7-5H14zM48 14q0-7 8-7h25v49H56q-7 0-8 5M21 21h19m-19 9h14m-14 9h17M57 21h16m-16 9h12"/><path d="M62 51l3-10 27-27 7 7-27 27zM88 18l7 7" fill="var(--card)"/></svg><small>连接状态</small><h2 id="check-title">检查评分服务</h2><p>已经配置过？直接检查，准备好后会自动打开教师工作台。</p><button id="retry">重新检查并打开工作区</button><p id="status" role="status" aria-live="polite">此检查只查询模型目录，不执行评分。</p></aside></div><p>准备好后，在登录页选择工作区里的 teacher-access.txt。请勿分享这个文件。正式教学前请先审核内置评分标准。</p></main>
+<script nonce="TOKEN">document.querySelector('#retry').onclick=async()=>{const b=document.querySelector('#retry'),s=document.querySelector('#status');b.disabled=true;s.dataset.state='checking';b.textContent='正在检查…';s.textContent='正在检查本机服务…';try{const r=await fetch('/setup/check',{method:'POST',headers:{'X-Setup-Token':'TOKEN'}});const v=await r.json();if(v.ready){b.textContent='正在打开…';s.textContent='模型目录就绪，正在打开工作区…';let opened=false;for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,500));try{const h=await fetch('/health/ready');if(h.ok&&(await h.json()).status==='ready'){opened=true;location.reload();break;}}catch{}}if(!opened){s.textContent='工作区还在启动，稍后可以重新打开。';b.textContent='重新打开';b.disabled=false;b.onclick=()=>location.reload();}}else{b.textContent='再次检查';s.dataset.state='problem';s.textContent='尚未就绪：'+v.failed.map(key=>({'model-catalog':'评分模型未安装或服务未启动',database:'作业数据库',rules:'评分标准',frontend:'页面文件',model:'模型配置',retrieval:'检索服务',ocr:'图片识别',lexicon:'词库'})[key]||'本机配置').join('、')+'。请核对模型名称与服务，再重新检查。';b.disabled=false;}}catch{b.textContent='再次检查';s.dataset.state='problem';s.textContent='连接暂未恢复，请稍后重新检查。';b.disabled=false;}};</script></html>'''
     local = model_base_url.rstrip('/') in {'http://127.0.0.1:11434/v1', 'http://localhost:11434/v1'}
     if local and model_name.removesuffix(':latest') == 'inkwise-qwen-local':
         template = template.replace('deepseek-r1:7b', 'qwen2.5:7b').replace('inkwise-deepseek-local', 'inkwise-qwen-local').replace('65536', '32768')
