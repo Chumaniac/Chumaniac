@@ -687,3 +687,24 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   #main #scope {height:112px}
   #main .scope-panel #wave-exports {scroll-margin-top:115px}
 }
+
+#template-gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#template-gallery button {display:grid;grid-template-columns:1fr auto;justify-items:start;align-items:center;gap:8px 4px;min-width:0;padding:12px;text-align:left;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+#template-gallery [aria-pressed=true]{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus);background:color-mix(in srgb,var(--focus) 7%,var(--surface))}
+#template-gallery small{color:var(--muted);font:12px var(--mono)}
+#template-gallery span{grid-column:1/-1;display:flex;align-items:flex-end;width:100%;gap:3px;height:38px}
+#template-gallery i{flex-basis:0;background:var(--muted);border-radius:3px 3px 0 0}
+#template-gallery [aria-pressed=true] i {background:var(--focus)}
+.template-actions {display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){
+  #template-gallery {grid-template-columns:1fr}
+  #template-gallery button {grid-template-columns:auto 1fr auto}
+  #template-gallery span{grid-area:1/2;margin-inline:10px;width:calc(100% - 20px)}
+  .template-actions button {flex:1;font-size:13px;padding-inline:6px}
+}
+@media(min-width:401px) {#template-choice {display:none}}
+@media(max-width:400px) {
+  #template-choice {width:100%}
+  #template-gallery button[aria-pressed=false] {display:none}
+  #template-gallery button[aria-pressed=true] {border:0;box-shadow:none}
+}

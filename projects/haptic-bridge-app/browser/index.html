@@ -140,7 +140,11 @@ SOFTWARE.
             <span>整段时长</span><button type="button" id="shorten">缩短 20%</button><button type="button" id="lengthen">延长 20%</button></div></details>
 </form>
 <aside class="monitor" id="wave-library" tabindex="-1" aria-labelledby="library-heading"><h2 id="library-heading">节奏库</h2>
-<details class="pattern-guide" id="template-examples" open><summary>选择预设节奏</summary><label for="template-choice">选择节奏</label><select id="template-choice"><option value="wave">轻微起伏</option><option value="double">双击提醒</option><option value="pulse">规律间歇</option></select><p id="template-detail" role="status" aria-live="polite"></p><button id="template-load" type="button">使用这个节奏</button></details>
+<details class="pattern-guide" id="template-examples" open><summary>选择预设节奏</summary><select id="template-choice" aria-label="选择预设节奏"><option value="wave">轻微起伏</option><option value="double">双击提醒</option><option value="pulse">规律间歇</option></select>
+<div id="template-gallery" role="group" aria-label="选择预设，预览各步的时长和强度"></div>
+<p id="template-detail" role="status"></p>
+<div class="template-actions"><button id="template-add" class="primary" type="button">添加为新节奏</button>
+<button id="template-load" type="button">替换当前节奏</button></div></details>
 
 
 <p class="handoff-note">下次继续编辑，请先保存全部节奏。导入工作台会替换节奏和设置，请先备份。</p>

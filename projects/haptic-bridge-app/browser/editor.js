@@ -768,9 +768,53 @@ const examples={
  double:{name:'双击提醒',values:[25,0,16,0],durations:[200,200,200,600]},
  pulse:{name:'规律间歇',values:[18,0,18,0],durations:[600,600,600,600]},
 };
+const gallery=document.querySelector('#template-gallery');
+const addTemplate=document.querySelector('#template-add');
+const directDouble=new URLSearchParams(location.search).get('case')==='double';
 const templateChoice=document.querySelector('#template-choice');
-function describeTemplate(){const e=examples[templateChoice.value];if(!e)return;document.querySelector('#template-detail').textContent=`${e.name} · 最高 ${Math.max(...e.values)}% · 每轮 ${e.durations.reduce((n,v)=>n+v,0)/1000} 秒`;}
+if(directDouble)templateChoice.value='double';
 templateChoice.addEventListener('change',describeTemplate);
+function templatePattern(){
+  const example=examples[templateChoice.value];
+  return {name:example.name,cycles:1,
+    steps:example.values.map((value,i)=>({value,durationMs:example.durations[i]}))};
+}
+function describeTemplate(){
+  for(const button of gallery.children)button.setAttribute('aria-pressed',String(button.value===templateChoice.value));
+  const e=examples[templateChoice.value];
+  document.querySelector('#template-detail').textContent=e.name+' · 最高 '+Math.max(...e.values)+'% · '+
+    e.durations.map((ms,i)=>(e.values[i]?'振动':'停顿')+ms+' ms').join(' → ');
+}
+for(const option of templateChoice.options){
+  const key=option.value, example=examples[key];
+  const button=document.createElement('button');
+  button.type='button';
+  button.value=key;
+  const strip=document.createElement('span');
+  strip.setAttribute('aria-hidden','true');
+  const duration=example.durations.reduce((sum,n)=>sum+n,0);
+  for(const [index,ms] of example.durations.entries()){
+    const bar=document.createElement('i');
+    bar.style.flexGrow=ms;
+    bar.style.height=Math.max(2,example.values[index]*1.35)+'px';
+    strip.append(bar);
+  }
+  const time=document.createElement('small');
+  time.textContent=duration/1000+' s';
+  button.append(option.textContent,time,strip);
+  button.onclick=()=>{templateChoice.value=key;describeTemplate();};
+  gallery.append(button);
+}
+addTemplate.onclick=()=>{
+  if(patterns.length>=patternLimit || !keepCurrent())return;
+  patterns.push({...templatePattern(),id:newId()});
+  active=patterns.length-1;
+  editorDirty=true;
+  syncLibrary();
+  play.focus();
+  play.scrollIntoView({block:'center'});
+  status.textContent='已添加「'+examples[templateChoice.value].name+'」。原节奏已保留，可切换查看。';
+};
 function replacePattern(library) {
   if (editorDirty && !window.confirm('打开文件会替换所有尚未保存的节奏。继续吗？')) {
     status.textContent = '已取消，当前节奏已保留。';
@@ -789,7 +833,7 @@ function syncLibrary() {
   selector.replaceChildren(...patterns.map((pattern,i)=>new Option(label(pattern,i),pattern.id)));
   selector.selectedIndex = active;
   selector.parentElement.hidden = patterns.length < 2;
-  newPattern.disabled = copyPattern.disabled = patterns.length >= patternLimit;
+  newPattern.disabled = copyPattern.disabled = addTemplate.disabled = patterns.length >= patternLimit;
   removePattern.disabled = patterns.length === 1;
   document.querySelector('#library-hint').textContent = patterns.length >= patternLimit
     ? '已有 20 条节奏。请先保存文件，再移除不需要的节奏。'
@@ -823,7 +867,7 @@ removePattern.onclick = () => {
   syncLibrary();
   status.textContent = '已移除。当前为「'+patterns[active].name+'」，保存全部节奏后生效。';
 };
-function showPattern(pattern, { asEdit = false } = {}) {
+function showPattern(pattern, { asEdit = false, focus = true } = {}) {
   if (asEdit) {
     recordEdit();
     editorDirty = true;
@@ -845,16 +889,13 @@ function showPattern(pattern, { asEdit = false } = {}) {
   updateRows();
   preview();
   status.textContent = '已载入「' + pattern.name + '」 · ' + steps.length + ' 步';
-  steps[0].level.focus();
+  if(focus)steps[0].level.focus();
 }
 document.querySelector('#template-load').addEventListener('click',()=>{
-  const example=examples[templateChoice.value];
-  if (!example || (editorDirty && !confirm('用示例替换当前节奏？其他节奏会保留。'))) return;
-  showPattern({
-    name:example.name, cycles:1,
-    steps:example.values.map((value,i)=>({value,durationMs:example.durations[i]}))
-  }, { asEdit: true });
-  status.textContent = '已套用「' + example.name + '」，可撤销。';
+  if (editorDirty && !confirm('用示例替换当前节奏？其他节奏会保留。')) return;
+  const pattern=templatePattern();
+  showPattern(pattern,{asEdit:true});
+  status.textContent='已套用「'+pattern.name+'」，可撤销。';
 });
 const picker = document.querySelector('#open-file');
 const openButton = document.querySelector('#open-library');
@@ -879,6 +920,10 @@ picker.addEventListener('change',async()=>{
 });
 window.addEventListener('beforeunload',event=>{if(editorDirty){event.preventDefault();event.returnValue='';}});
 describeTemplate();
+if(directDouble){
+  patterns[0]={...templatePattern(),id:patterns[0].id};
+  showPattern(patterns[0],{focus:false});
+}
 
 // crypto.randomUUID exists only on HTTPS and localhost; a copy opened from another host still has to export.
 function newId() {
