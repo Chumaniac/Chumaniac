@@ -317,7 +317,7 @@ const civil=document.getElementById('civil');
       button.tabIndex=selected?0:-1;
     }
   }
-  days.onkeydown=event=>{
+  function navigateCalendar(event){
     if(event.altKey||event.ctrlKey||event.metaKey||!civil.value||!civil.validity.valid)return;
     const day=(new Date(civil.valueAsNumber).getUTCDay()+6)%7;
     const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-day,End:6-day}[event.key];
@@ -330,8 +330,9 @@ const civil=document.getElementById('civil');
     if (page) desiredDay ??= Number(civil.value.slice(-2));
     civil.value=target<civil.min?civil.min:target>civil.max?civil.max:target;
     updateCalendar(Boolean(page));
-    days.querySelector('[aria-pressed="true"]')?.focus();
-  };
+    event.currentTarget.querySelector('[aria-pressed="true"]')?.focus();
+  }
+  days.onkeydown=navigateCalendar;
   function turnPage(delta) {
     desiredDay ??= Number(civil.value.slice(-2));
     civil.value = monthShift(civil.value,delta,desiredDay);
@@ -348,6 +349,50 @@ const civil=document.getElementById('civil');
     updateCalendar();
     days.querySelector('[aria-pressed="true"]')?.focus();
   };
+  // The week view uses the same selected date, calendar rules and range as the month view.
+  const weekStrip = document.getElementById('quick-days');
+  const shiftDate = (date, delta) => new Date(Date.parse(date) + delta*86400000).toISOString().slice(0,10);
+  weekStrip.onkeydown = navigateCalendar;
+  const quickDays = Array.from('一二三四五六日', label => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const day = document.createElement('strong'), note = document.createElement('small');
+    button.append('周'+label, day, note);
+    button.onclick = () => { civil.value = button.dataset.weekDate; updateCalendar(); };
+    weekStrip.append(button);
+    return {button, day, note};
+  });
+  const weekBack = document.getElementById('quick-back');
+  const weekForward = document.getElementById('quick-forward');
+  function moveWeek(delta) {
+    const date = shiftDate(validDay(civil.value) ? civil.value : currentDate(), delta);
+    civil.value = date < civil.min ? civil.min : date > civil.max ? civil.max : date;
+    updateCalendar();
+  }
+  weekBack.onclick = () => moveWeek(-7);
+  weekForward.onclick = () => moveWeek(7);
+  document.getElementById('quick-today').onclick = () => { civil.value=currentDate(); updateCalendar(); };
+  function paintWeek(selected, entry) {
+    const reference = validDay(selected) ? selected : currentDate();
+    const monday = shiftDate(reference, -((new Date(reference).getUTCDay()+6)%7));
+    weekBack.disabled = monday <= civil.min;
+    weekForward.disabled = shiftDate(monday,6) >= civil.max;
+    document.getElementById('quick-date').textContent = !validDay(selected) ? '请选择日期' :
+      selected + (entry ? '　'+entry[0]+'年 · '+entry[1] : '　农历暂不可用');
+    quickDays.forEach(({button, day, note}, index) => {
+      const date = shiftDate(monday, index);
+      button.setAttribute('aria-pressed', String(date === selected));
+      button.tabIndex = date === reference ? 0 : -1;
+      if (button.dataset.weekDate === date) return;
+      button.dataset.weekDate = date;
+      button.disabled = !validDay(date);
+      let lunarDate;
+      if (!button.disabled) try { lunarDate = calendarEntry(date)?.[1]; } catch {}
+      day.textContent = button.disabled ? '—' : String(Number(date.slice(8)));
+      note.textContent = lunarDate?.slice(-2) || '—';
+      button.setAttribute('aria-label', date + (lunarDate ? ' '+lunarDate : ''));
+    });
+  }
   let version=0;
   function updateCalendar(paging = false){
     if (!paging) desiredDay = undefined;
@@ -363,6 +408,7 @@ const civil=document.getElementById('civil');
     let entry;
     if(valid)try{entry=calendarEntry(date);}catch{}
     copy.disabled=!entry;
+    paintWeek(date,entry);
     if (entry && lunar.textContent !== entry[1] && !reduced.matches) {
       lunar.animate?.([{opacity:.52,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:180});
     }

@@ -77,13 +77,16 @@ SOFTWARE.
 </header>
 <main>
   <section class="intro" aria-labelledby="sample-title">
-    <h1 id="sample-title">从一张命盘开始</h1>
-    <p>点选年、月、日、时四柱，或切换到五行分布。</p>
+    <div class="chart-title">
+      <div><h1 id="sample-title">八字命盘</h1>
+        <p>点选四柱查看干支，切换到五行查看各项占比。</p></div>
+      <img src="./compass.webp" width="104" height="80" alt="">
+    </div>
     <div class="sample panel">
       <div class="switch" role="group" aria-label="查看八字示例">
         <button aria-pressed="true" aria-controls="pillars">四柱命盘</button>
         <button aria-pressed="false" aria-controls="elements">五行分布</button>
-        <span>合成示例</span>
+        <span>固定合成示例</span>
       </div>
       <div class="sample-body">
         <div id="pillars" role="group" aria-label="点选一柱查看说明">
@@ -113,6 +116,21 @@ SOFTWARE.
       </div>
       <p class="birth">1990-05-18　10:00　UTC+08:00 <span>示例结果固定，不随日历变化</span></p>
     </div>
+    <section class="quick-week panel" aria-labelledby="quick-heading">
+      <div class="week-heading">
+        <h2 id="quick-heading">公历与农历</h2>
+        <a href="#calendar">打开月历与日程 →</a>
+      </div>
+      <div class="week-date">
+        <output id="quick-date" aria-live="polite"></output>
+        <div>
+          <button type="button" id="quick-back" aria-label="上一周">‹</button>
+          <button type="button" id="quick-today">今天</button>
+          <button type="button" id="quick-forward" aria-label="下一周">›</button>
+        </div>
+      </div>
+      <div id="quick-days" role="group" aria-label="一周日期"></div>
+    </section>
   </section>
 
   <section id="calendar" aria-labelledby="calendar-title">

@@ -367,3 +367,53 @@ footer { padding: 12px 0 32px; gap: 24px }
 .range-presets #undo-preset { margin-left:auto; color:var(--focus); border-color:transparent; background:transparent }
 .range-presets [hidden] {display:none}
 @media (max-width:910px) { .range-presets { margin-top:6px } .range-presets button { min-height:44px; padding-inline:10px } }
+
+/* One workspace per destination. The week and month share their selection. */
+main > .intro {max-width:960px;margin-top:18px;text-align:left}
+.chart-title,.week-heading,.week-date,.week-date>div {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chart-title {padding:0 4px;margin:0 0 15px}
+.chart-title p {margin:5px 0 0;font-size:13px}
+.chart-title img {object-fit:contain}
+.intro .sample-body {padding-block:25px}
+.intro #pillars button {min-height:160px;gap:16px}
+.intro #pillars b {font-size:32px}
+.intro .reading {padding:4px 0;justify-content:space-evenly}
+.intro .reading p {line-height:1.85}
+.quick-week {margin-top:18px;padding:16px 24px 22px}
+.week-heading {border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:8px}
+.week-heading a {display:inline-flex;align-items:center;min-height:42px;color:var(--focus);font-size:13px}
+.week-heading a:hover {text-decoration:underline;text-underline-offset:4px}
+.week-date {margin:10px 0 14px;flex-wrap:wrap}
+#quick-date {font-size:15px;color:var(--ink);font-weight:550}
+.week-date>div {gap:6px}
+.week-date button {min-width:44px;padding:5px 10px;font-size:13px}
+#quick-back,#quick-forward {font-size:20px}
+#quick-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#quick-days button {flex-direction:column;gap:4px;min-width:0;background:transparent;color:var(--muted);font-size:12px;padding:9px 0}
+#quick-days button strong {font-size:19px;font-weight:550;color:var(--ink)}
+#quick-days button small {font-size:12px}
+#quick-days button[aria-pressed=true] {background:var(--selected);border-color:#7a9786;color:var(--ink)}
+#quick-days button[aria-pressed=true] small {color:#bbdcc7}
+#quick-days button:enabled:hover {background:var(--soft)}
+main:has(.intro:not([hidden])) footer {max-width:960px;margin:20px auto}
+@media(max-width:760px) {
+  main > .intro {margin-top:12px}
+  .chart-title img {width:66px;height:60px}
+  .chart-title p {font-size:12px;margin:0}
+  .chart-title {margin-bottom:10px}
+  .intro .sample-body {padding:14px}
+  .intro #pillars button {min-height:110px;gap:6px}
+  .intro #pillars b {font-size:25px}
+  .intro .reading {padding:0}
+  .intro .switch {gap:12px}
+  .intro .switch button {font-size:13px}
+  .quick-week {margin-top:12px;padding:10px 12px 14px}
+  .week-heading {padding-bottom:6px}
+  .week-heading a {min-height:38px}
+  .week-date {gap:8px;margin-block:8px}
+  .week-date>div {margin-left:auto}
+  #quick-date {font-size:13px}
+  #quick-days {gap:3px}
+  #quick-days button {font-size:11px}
+  #quick-days button small {font-size:11px}
+}

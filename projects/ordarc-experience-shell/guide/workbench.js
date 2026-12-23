@@ -75,28 +75,32 @@ for (const mode of modes) mode.addEventListener('click', () => {
   }
 });
 
-// A single frame updates the active section, including the short section at the page end.
+// Switch workspaces without remounting the calendar, chart, or checklist.
 const links = Array.from(document.querySelectorAll('.rail a[href^="#"]:not(.brand)'));
-const sections = links.map(link => document.querySelector(link.hash));
-let queued = false;
-function updateCurrent() {
-  queued = false;
-  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-  let index = 0;
-  for (const [i, section] of sections.entries()) {
-    if (section.getBoundingClientRect().top <= 112) index = i;
-  }
-  if (atEnd && window.scrollY > 0) index = links.length - 1;
-  for (const [i, link] of links.entries()) {
-    if (i === index) link.setAttribute('aria-current', 'location');
+const workspaces = new Map(links.map(link => [
+  link.hash, link.hash === '#workbench' ? document.querySelector('.intro') : document.querySelector(link.hash)
+]));
+function showWorkspace(moveFocus) {
+  const target = document.getElementById(location.hash.slice(1));
+  const key = [...workspaces].find(([, node]) => node.contains(target))?.[0] ??
+    (target?.closest('.notes') ? '#transfer' : '#workbench');
+  for (const [hash, node] of workspaces) node.hidden = hash !== key;
+  document.querySelector('.notes').hidden = key !== '#transfer';
+  for (const link of links) {
+    if (link.hash === key) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
+  document.title = 'Ordarc · ' + workspaces.get(key).querySelector('h1,h2').textContent;
+  if (!moveFocus) return;
+  if (target === document.getElementById('civil')) {
+    target.focus();
+    target.scrollIntoView({block:'center'});
+    return;
+  }
+  const heading = workspaces.get(key).querySelector('h1,h2');
+  heading.tabIndex = -1;
+  heading.focus({preventScroll:true});
+  window.scrollTo(0,0);
 }
-function queueUpdate() {
-  if (queued) return;
-  queued = true;
-  requestAnimationFrame(updateCurrent);
-}
-window.addEventListener('scroll', queueUpdate, {passive: true});
-window.addEventListener('resize', queueUpdate);
-queueUpdate();
+window.addEventListener('hashchange', () => showWorkspace(true));
+showWorkspace(false);

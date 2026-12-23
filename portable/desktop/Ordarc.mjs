@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 
 export async function exercise(page, { capture }) {
+  const weekSelection=page.locator('#quick-days [aria-pressed="true"]');
+  const initial=await weekSelection.getAttribute('data-week-date');
+  await weekSelection.press(initial === '2100-12-31' ? 'ArrowLeft' : 'ArrowRight');
+  const selected=await weekSelection.getAttribute('data-week-date');
+  assert.notEqual(selected,initial);
+  await page.locator('.rail a[href="#calendar"]').click();
   const civil = page.locator('#civil');
+  assert.equal(await civil.inputValue(),selected);
   for (const [day, lunar] of [['2023-03-22', '闰二月初一'], ['2024-02-10', '正月初一']]) {
     await page.locator('[data-date="' + day + '"]').click();
     assert.equal(await page.locator('#lunar').innerText(), lunar);
@@ -83,6 +90,7 @@ export async function exercise(page, { capture }) {
   await civil.fill('');
   assert.ok(await save.isDisabled());
   await civil.fill('2024-02-28');
+  await page.locator('.rail a[href="#transfer"]').click();
   const checks = page.locator('.checklist input');
   assert.equal(await checks.count(), 3);
   for (const check of await checks.all()) await check.check();
