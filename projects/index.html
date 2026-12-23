@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>项目体验 · Chumaniac</title>
-  <meta name="description" content="在线试用七款工具，按系统下载桌面版，或查看对应的源代码和开发说明。">
+  <meta name="description" content="浏览工具和开源贡献，在线试用、下载桌面版或查看源码。">
   <style>
     :root { color-scheme: light dark; --paper:#f7f7f5; --ink:#212322; --quiet:#62655f; --surface:#fff; --edge:#dedfdb; --key:#376556; --shade:#171b1910 }
     @media(prefers-color-scheme:dark) {
@@ -43,6 +43,8 @@
     .source {display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:14px;color:var(--quiet);border-radius:8px}
     .source:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px;color:var(--key)}
     strong {font-size:18px;font-weight:600;letter-spacing:-.02em}
+    .contribution-label {margin-inline-start:8px;color:var(--quiet);font-size:12px;white-space:nowrap}
+    .contribution-project .source {white-space:nowrap}
     .summary {display:block;text-wrap:pretty;color:var(--quiet);margin-top:3px;font-size:14px}
     .download {justify-content:center;height:44px;padding:0 18px;background:var(--surface);border:1px solid var(--edge);border-radius:12px;font-size:14px;font-weight:500;box-shadow:0 2px 3px var(--shade)}
     footer {border-top:1px solid var(--edge);padding-top:12px}
@@ -75,6 +77,8 @@
       strong {font-size:17px}
       .summary {font-size:13px}
       footer,nav {gap:16px}
+      .contribution-project {display:grid;grid-template-columns:repeat(3,max-content) 1fr;column-gap:12px;row-gap:0}
+      .contribution-project .open {grid-column:1/-1;padding-bottom:0}
     }
     @media(max-width:360px) {
       .open>svg {display:none}
@@ -115,7 +119,7 @@
 <body>
   <main>
     <header><h1>项目体验</h1><a href="https://github.com/Chumaniac">Chumaniac ↗</a></header>
-    <p id="project-keys">↑ ↓ 切换项目　← → 选择试用、源码或下载　仅一项时按回车试用</p>
+    <p id="project-keys">↑ ↓ 切换项目　← → 选择项目链接　仅一项时按回车打开</p>
     <div id="filters" hidden>
       <label class="search">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
@@ -163,6 +167,15 @@
         </a>
         <a class="source" href="https://github.com/Chumaniac/skilltape" aria-label="查看 SkillTape 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/skilltape/releases/tag/v0.5.16" aria-label="下载 SkillTape">下载</a>
+      </li>
+      <li class="contribution-project" data-category="开发测试" data-keywords="loox AI agent 智能体 CLI 安装 更新">
+        <a class="open" href="https://loopx-project.github.io/loopx/#showcases">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M4.6 9a8 8 0 0 1 13-3L20 9M4 15l2.4 3a8 8 0 0 0 13-3"/></svg>
+          <span><strong>LoopX</strong><span class="contribution-label">开源贡献</span><span class="summary">让 AI 智能体跨会话持续执行长期任务，追踪进度和验证结果。看官方演示 ↗</span></span>
+        </a>
+        <a class="source" href="https://github.com/loopx-project/loopx" aria-label="查看 LoopX 源码">源码</a>
+        <a class="source" href="https://github.com/loopx-project/loopx/pull/4657" aria-label="查看已合并的 LoopX 安装文档 PR #4657">安装文档</a>
+        <a class="source" href="https://github.com/loopx-project/loopx/pull/4659" aria-label="查看已合并的 LoopX CLI 更新命令重构 PR #4659">CLI 重构</a>
       </li>
       <li data-category="开发测试" data-keywords="震动 反馈 波形 触觉 安卓 iOS">
         <a class="open" href="haptic-bridge-app/">
@@ -273,7 +286,7 @@
         default: return;
       }
       if (!destination) return;
-      const target = destination.matches('li') ? destination.querySelectorAll('a')[column] : destination;
+      const target = destination.matches('li') ? destination.querySelectorAll('a')[column] || destination.querySelector('.open') : destination;
       if (target) {
         event.preventDefault();
         target.focus();
