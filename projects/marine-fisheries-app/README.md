@@ -121,4 +121,4 @@ uv pip sync --python .venv/bin/python requirements.local.lock
 
 支持 Web Locks 的浏览器会让同一来源的窗口依次读取和同步本机队列。其他环境仅在当前页面合并同步请求，建议只开一个工作台。收件确认仍以服务端回执为准。
 
-[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21) · [以前的版本和校验文件](https://github.com/Chumaniac/marine-fisheries-app/releases) · [全部公开项目](../README.md)
+[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21) · [2026.12.18.4 安装包与校验文件](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.18.4) · [全部公开项目](../README.md)

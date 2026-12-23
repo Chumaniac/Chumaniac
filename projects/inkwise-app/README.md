@@ -103,4 +103,4 @@ uv sync --frozen --no-dev --python 3.12
 
 [参与贡献](CONTRIBUTING.md) · [社区准则](CODE_OF_CONDUCT.md) · [安全说明](SECURITY.md) · [私下报告安全问题](https://github.com/Chumaniac/Chumaniac/security/advisories/new)
 
-[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21) · [以前的版本和校验文件](https://github.com/Chumaniac/inkwise-app/releases) · [全部公开项目](../README.md)
+[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21) · [2026.12.18.4 安装包与校验文件](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.18.4) · [全部公开项目](../README.md)

@@ -23,7 +23,7 @@ Mac 工作区位于 ~/Library/Application Support/MarineFisheries/workspace。�
 
 ## 用示例数据练习
 
-[打开网页](https://chumaniac.github.io/marine-fisheries-app/)或[下载 Windows、Linux 演示版](../README.md#下载)。选择鱼种查看趋势，进入「样本复核」，调整最低识别分数，再勾选「只看待复核」下载清单。
+[打开网页](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/)或[下载 Windows、Linux 演示版](../README.md#下载)。选择鱼种查看趋势，进入「样本复核」，调整最低识别分数，再勾选「只看待复核」下载清单。
 
 从源码运行的 Linux 工作区在 `~/.local/share/marine-fisheries/workspace`。[外部服务配置](local-runtime.md)供需要部署采集服务的团队使用。
 

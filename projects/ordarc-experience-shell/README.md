@@ -114,4 +114,4 @@ import '@ordarc/experience-shell/styles.css'; // 可选
 
 本仓库代码使用 [MIT 许可](LICENSE)。正式站的计算引擎、上游资料、Ordarc 商标和品牌配图不在代码许可范围内。技法配图来自 [Ordarc 正式站](https://chumanic.com/)，页面预览由公开试用版使用合成数据截取。依赖项遵循各自的许可。
 
-[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21) · [以前的版本和校验文件](https://github.com/Chumaniac/ordarc-experience-shell/releases) · [全部公开项目](../README.md)
+[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.21) · [2026.12.18.4 安装包与校验文件](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.18.4) · [全部公开项目](../README.md)

@@ -154,7 +154,7 @@ def main():
                  '可用 SHA256SUMS 核验下载文件。\n\n'
                  f'[本次源码](https://github.com/{REPOSITORY}/tree/{commit}/projects/{repo}) · '
                  f'[桌面检查](https://github.com/{REPOSITORY}/actions/runs/{args.run}) · '
-                 f'[历史安装包](https://github.com/Chumaniac/{repo}/releases)')
+                 f'[历史安装包](https://github.com/{REPOSITORY}/releases?q={SPECS[repo][0].lower()}-desktop-)')
         gh('release', 'create', tag, '--draft', '--target', commit, '--title',
            PRODUCTS[repo] + ' · ' + args.version, '--notes', notes, *(out / name for name in sums))
         release = json.loads(gh('release', 'view', tag, '--json', 'assets,isDraft,targetCommitish'))

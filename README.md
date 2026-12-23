@@ -2,7 +2,7 @@
 
 **[按用途找工具](https://chumaniac.github.io/Chumaniac/)** · [桌面版下载](#桌面版下载) · [读开发笔记](https://chumaniac.github.io/Chumaniac/chumanic-blog/) · [Ordarc 正式站](https://chumanic.com/)
 
-点击项目名查看说明和源码，点击右侧链接直接试用。想找旧版安装包？[历史下载地址](#历史安装包)仍然有效。
+点击项目名查看说明和源码，点击右侧链接直接试用。需要回退时，可下载[上一版安装包](#历史安装包)。
 
 | 用途 | 项目 | 可以做什么 | 在线试用 |
 | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ Windows 和 Linux 下载包适用于 x64 电脑。Mac 桌面应用适用于 Appl
 
 ### 历史安装包
 
-以前的下载地址继续有效。查看旧版本及校验文件可进入 [Ordarc](https://github.com/Chumaniac/ordarc-experience-shell/releases) · [墨评](https://github.com/Chumaniac/inkwise-app/releases) · [澜知海洋](https://github.com/Chumaniac/marine-fisheries-app/releases) · [Haptic Bridge](https://github.com/Chumaniac/haptic-bridge-app/releases)。
+四款应用的上一版（2026.12.18.4）及 SHA256SUMS 校验文件已迁至本仓库。下载 [Ordarc](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.18.4) · [墨评](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.18.4) · [澜知海洋](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.18.4) · [Haptic Bridge](https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.18.4)。
 
 ### 系统要求与文件校验值
 

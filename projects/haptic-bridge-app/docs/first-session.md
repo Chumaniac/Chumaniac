@@ -2,7 +2,7 @@
 
 ## 在浏览器里试用
 
-打开[波形编辑器](https://chumaniac.github.io/haptic-bridge-app/)，不需要安装或账号。
+打开[波形编辑器](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/)，不需要安装或账号。
 
 1. 展开「试试双击提醒、规律间歇等示例」，选择「双击提醒」，点「使用这个节奏」。
 2. 改变每一步的强度和时长，强度为 0 时会停顿。设置总轮数后，点「查看最新波形」。

@@ -1,19 +1,19 @@
 # 练习环境与可选服务
 
-手动评阅可直接[使用网页](https://chumaniac.github.io/inkwise-app/)或[下载 Windows、Mac、Linux 版](../README.md#下载)。
+手动评阅可直接[使用网页](https://chumaniac.github.io/Chumaniac/inkwise-app/)或[下载 Windows、Mac、Linux 版](../README.md#下载)。
 
 以下步骤用于在 macOS 或 Linux 上从源码启动评分服务。请准备 Python 3.12 或更高版本，在仓库根目录执行命令。
 
 ## 1. 安装固定依赖
 
 ```sh
-git clone https://github.com/Chumaniac/inkwise-app.git
-cd inkwise-app
+git clone https://github.com/Chumaniac/Chumaniac.git
+cd Chumaniac/projects/inkwise-app
 uv sync --frozen --extra dev --extra postgres --extra retrieval --extra kafka --extra language --extra data
 uv run inkwise teaching-check
 ```
 
-只想看界面时，可以直接打开[在线试用页](https://chumaniac.github.io/inkwise-app/)。
+只想看界面时，可以直接打开[在线试用页](https://chumaniac.github.io/Chumaniac/inkwise-app/)。
 
 ## 2. 生成独立练习环境
 

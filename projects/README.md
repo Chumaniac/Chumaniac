@@ -21,16 +21,16 @@
 - [Chumanic Journal](chumanic-blog/)　阅读开发笔记，保存文章和排版偏好。
 
 <details>
-<summary>历史源码和旧版本下载</summary>
+<summary>上一版安装包与校验文件</summary>
 
-四个原仓库已归档。下表保留整合时的提交和旧下载地址，后续更新在本仓库维护。
+首次安装请用上方的桌面版。需要回退时，请先备份数据。下表列出各独立仓库最后发布的安装包，下载后可用同一版本的 SHA256SUMS 核对文件。
 
-| 项目 | 首次导入的公开版本 | 历史发行 |
+| 项目 | 原仓库末次提交 | 安装包与校验文件 |
 | --- | --- | --- |
-| [墨评](inkwise-app/) | [47c96a8](https://github.com/Chumaniac/inkwise-app/commit/47c96a85af3c15d7703046d3bb7617cb4e145b0f) | [inkwise-app Releases](https://github.com/Chumaniac/inkwise-app/releases) |
-| [澜知海洋](marine-fisheries-app/) | [707565f](https://github.com/Chumaniac/marine-fisheries-app/commit/707565fbc70b1436ec6be49720688fc275c73e4d) | [marine-fisheries-app Releases](https://github.com/Chumaniac/marine-fisheries-app/releases) |
-| [Haptic Bridge](haptic-bridge-app/) | [92fad94](https://github.com/Chumaniac/haptic-bridge-app/commit/92fad94259fc79826276df7640f66ee3edf74618) | [haptic-bridge-app Releases](https://github.com/Chumaniac/haptic-bridge-app/releases) |
-| [Ordarc 工作台](ordarc-experience-shell/) | [79220a6](https://github.com/Chumaniac/ordarc-experience-shell/commit/79220a6b3a8f94ea6403546e71e719b13be8ce0a) | [ordarc-experience-shell Releases](https://github.com/Chumaniac/ordarc-experience-shell/releases) |
+| [墨评](inkwise-app/) | `47c96a8` | [2026.12.18.4](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.18.4) |
+| [澜知海洋](marine-fisheries-app/) | `707565f` | [2026.12.18.4](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.18.4) |
+| [Haptic Bridge](haptic-bridge-app/) | `92fad94` | [2026.12.18.4](https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.18.4) |
+| [Ordarc 工作台](ordarc-experience-shell/) | `79220a6` | [2026.12.18.4](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.18.4) |
 
 [博客阅读页历史版 2026.11.17](https://github.com/Chumaniac/Chumaniac/releases/tag/legacy-journal-2026.11.17)
 

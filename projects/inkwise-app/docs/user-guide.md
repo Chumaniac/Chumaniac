@@ -21,7 +21,7 @@ Mac 工作区位于 ~/Library/Application Support/InkwiseK12/workspace。备份�
 
 ## 手动评阅
 
-[打开网页](https://chumaniac.github.io/inkwise-app/)或[下载 Windows、Linux 版](../README.md#下载)。点「打分写评语」，按 Alt + 1–5 切换评分项。教师确认前报告标为草稿。
+[打开网页](https://chumaniac.github.io/Chumaniac/inkwise-app/)或[下载 Windows、Linux 版](../README.md#下载)。点「打分写评语」，按 Alt + 1–5 切换评分项。教师确认前报告标为草稿。
 
 Mac 版使用模型前请先[配置本地服务](local-model-setup.md)。从源码运行的 Linux 工作区在 `~/.local/share/inkwise-k12/workspace`。
 
