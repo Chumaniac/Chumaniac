@@ -704,6 +704,12 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
       #main .metrics .value {margin-top:2px}
       #main .metrics .unit {font-weight:400}
     }
+    .area-note:not([hidden]) {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;padding:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+    .area-note #area-compare,.area-note p {margin:0;text-align:left;font-size:14px;padding:0;flex:1 1 240px;line-height:1.65}
+    .area-note a,.area-note button {display:inline-flex;align-items:center;justify-content:center;border-radius:9px;padding:8px 12px;color:var(--accent);font-weight:600;font-size:14px;min-height:42px}
+    .area-note :is(button,a)[hidden] {display:none}
+    #main .area-note :is(#capture-areas,#copy-areas) {background:var(--accent);color:var(--on-accent)}
+    #captured-areas :is(p,small) {flex-basis:100%}
   </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
@@ -845,7 +851,11 @@ SOFTWARE.
           <span id="map-values" hidden></span>
           <div class="map-detail" id="area-detail" role="status">海区 A</div>
         </div>
-        <p id="area-compare" role="status" hidden></p>
+        <div class="area-note" hidden id="area-note">
+          <p id="area-compare" role="status" hidden></p>
+          <button type="button" id="capture-areas" hidden>加入交班摘要</button>
+          <a id="inspect-areas" href="#handover" hidden>查看交班记录 →</a>
+        </div>
         <div class="area-register" role="group" aria-label="各海区轨迹数和占比"></div>
 
 
@@ -901,6 +911,15 @@ SOFTWARE.
         </div>
         <input id="sheet-search" type="search" autocomplete="off" maxlength="80" placeholder="查登记编号或鱼种" aria-label="查登记编号或鱼种">
         <p id="sheet-status" role="status" tabindex="-1"></p>
+        <section id="captured-areas" class="area-note" hidden aria-label="海区对比记录">
+          <strong>海区对比 · 模拟观测</strong>
+          <p id="captured-text"></p>
+          <small>仅附在本页复制的交班摘要里。刷新后清空，CSV 保持原表格式。</small>
+          <div><button id="copy-areas" type="button">复制交班摘要</button>
+          <button id="forget-areas" type="button">移除对比</button></div>
+        </section>
+        <p id="handover-status" role="status"></p>
+        <textarea id="handover-text" aria-label="整班交班摘要" rows="6" readonly hidden></textarea>
         <div class="sheet-downloads" role="group" aria-label="下载 CSV，按原表行号预览">
           <small class="download-label">下载 CSV</small>
           <button type="button" id="export-sheet"><span></span><small id="sheet-lines"></small></button>
@@ -919,8 +938,7 @@ SOFTWARE.
             <button type="button" id="load-progress">打开进度文件</button>
             <input type="file" hidden id="progress-file" accept=".json,application/json">
           </div>
-          <p id="handover-status" role="status"></p>
-          <textarea id="handover-text" aria-label="整班交班摘要" rows="6" readonly hidden></textarea>
+
         </details>
         <p class="sheet-note">仅检查示例表的登记编号、渔获量和作业时长。同号记录一起核对，不会自动删行。<span id="sheet-save">本标签页会记住修正进度。</span></p>
       </div>
@@ -1194,7 +1212,29 @@ SOFTWARE.
   let area=document.querySelector('[data-area][aria-pressed="true"]').dataset.area;
   const pinArea=byId('pin-area');
   const areaCompare=byId('area-compare');
-  let comparisonArea=null;
+  const compareExample=new URLSearchParams(location.search).get('case')==='areas';
+  let comparisonArea=compareExample?'A':null;
+  if(compareExample)area='B';
+  let captured='', currentComparison='';
+  const captureAreas=byId('capture-areas');
+  function setCapture(text){
+    captured=text;
+    byId('captured-text').textContent=text;
+    byId('captured-areas').hidden=!text;
+    byId('inspect-areas').hidden=!text;
+    ++copyRequest;
+    byId('handover-text').hidden=true;
+    byId('handover-text').value='';
+    byId('handover-status').textContent='';
+    renderArea();
+  }
+  captureAreas.onclick=()=>{if(currentComparison)setCapture(currentComparison);};
+  byId('copy-areas').onclick=()=>byId('copy-handover').click();
+  byId('forget-areas').onclick=()=>{
+    setCapture('');
+    byId('sheet-status').focus();
+    byId('handover-status').textContent='已移除海区对比。';
+  };
   pinArea.addEventListener('click',()=>{
     comparisonArea=comparisonArea ? null : area;
     renderArea();
@@ -1225,6 +1265,12 @@ SOFTWARE.
         ? '已固定 '+area+' 区 · 选择另一海区对比'
         : area+' 区 '+chosen+' 条　/　'+comparisonArea+' 区 '+reference+' 条　'+(delta>0?'+':'')+delta+' 条';
     } else areaCompare.textContent='';
+    currentComparison=comparisonArea && area!==comparisonArea
+      ? byId('species').selectedOptions[0].textContent+' · '+areaCompare.textContent+' · '+({online:'网络正常',weak:'弱网',offline:'离线缓存'}[mode]||'数据延迟') : '';
+    byId('area-note').hidden=!comparisonArea&&!captured;
+    captureAreas.hidden=!currentComparison;
+    captureAreas.disabled=!!captured && captured===currentComparison;
+    captureAreas.textContent=captureAreas.disabled?'已加入交班摘要':captured?'替换交班对比':'加入交班摘要';
     counts.forEach(([name,count],i)=>{
       const {button,bar,value}=areaRows[i];
       bar.value=total ? count/total : 0;
@@ -1450,9 +1496,10 @@ SOFTWARE.
   function handoverRows(rows){
     return {outstanding:rows.filter(row=>row.reason),corrected:rows.filter(row=>row.fixed&&!row.reason)};
   }
-  function handoverText(rows){
+  function handoverText(rows, captured=''){
     const {outstanding,corrected}=handoverRows(rows);
     return ['模拟登记表 · 10 月 9 日早班',
+      ...(captured?['模拟海区观测 · '+captured]:[]),
       '待核对 '+outstanding.length+' 行，已修正 '+corrected.length+' 行',
       ...[...outstanding,...corrected].map(({line,record,status})=>
         '第 '+line+' 行 · '+(record.requestId||'无编号')+' · '+record.species+' · '+status)].join('\n');
@@ -1705,7 +1752,7 @@ SOFTWARE.
     handover.disabled=!shift.length;
     handover.onclick=()=>downloadCSV('marine-shift-review.csv',handoverCSV(rows));
     byId('copy-handover').onclick=async()=>{
-      const request=++copyRequest, text=handoverText(rows);
+      const request=++copyRequest, text=handoverText(rows, captured);
       fallback.hidden=true;
       feedback.textContent='';
       try{
@@ -1756,7 +1803,7 @@ SOFTWARE.
 
   const compactView=matchMedia('(max-width:900px)');
   const layoutButtons=[...document.querySelectorAll('[data-layout]')];
-  let layout='split';
+  let layout=compareExample?'sea':'split';
   function arrangeObservations() {
     const current=compactView.matches&&layout==='split'?'plot':layout;
     byId('observations-grid').dataset.view=current;

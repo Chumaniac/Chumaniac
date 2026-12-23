@@ -120,6 +120,8 @@ assert.equal(original[3].reason,'');
 assert.equal(original[4].errors.length,2,'show every issue but count the line only once');
 const corrected=[7,3,6];
 const finished=auditSheet(slips,corrected);
+assert.match(handoverText(original, "A 区与 B 区"), /模拟海区观测 · A 区与 B 区/);
+assert.doesNotMatch(handoverText(original), /模拟海区观测/);
 assert.match(handoverText(original),/待核对 4 行，已修正 0 行/);
 assert.match(handoverText(original),/第 4 行 · LAN-1003 · 鲐鱼 · 与第 7 行编号相同/);
 assert.doesNotMatch(handoverText(auditSheet(slips,[7])),/第 4 行/);
