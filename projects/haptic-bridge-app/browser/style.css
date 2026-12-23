@@ -601,3 +601,27 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #cue-time { font:12px var(--mono); color:var(--scope-readout); font-variant-numeric:tabular-nums }
 #main #cue-step svg { flex:none; color:var(--scope-trace) }
 @media (pointer:coarse) { #main #cue-step {min-height:44px} }
+
+.editor-navigation {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;
+  margin:0 0 16px;
+  padding:4px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface);
+}
+.editor-navigation a {
+  display:grid;
+  place-items:center;
+  min-height:44px;
+  padding:4px;
+  border-radius:6px;
+  color:var(--ink);
+  font-size:clamp(12px,2vw,14px);
+  text-align:center;
+  text-decoration:none;
+}
+.editor-navigation a:is(:hover,:focus-visible) { background:var(--hover) }
+:is(#wave-form,#wave-preview,#wave-exports,#wave-library) { scroll-margin-top:16px }

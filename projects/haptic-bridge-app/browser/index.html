@@ -51,10 +51,16 @@ SOFTWARE.
 <a class="skip" href="#main">跳到波形编辑</a><main id="main"><div class="page-heading"><div><h1>节奏编辑器</h1><p>点击波形选中一步，拖动滑块调整节奏。仅预览，不会驱动设备。</p></div>
 <button id="open-library" type="button" aria-keyshortcuts="Control+o Meta+o" title="Ctrl/⌘ + O"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v3h16v-3M12 4v11m-4-4 4 4 4-4M4 7V4h3m10 0h3v3"/></svg>打开节奏文件</button>
 <input type="file" id="open-file" accept=".json,application/json" hidden></div>
+<nav class="editor-navigation" aria-label="节奏工作台">
+  <a href="#wave-form">编辑节奏</a>
+  <a href="#wave-preview">强度预览</a>
+  <a href="#wave-exports">导出文件</a>
+  <a href="#wave-library">节奏文件</a>
+</nav>
 <p id="file-status" role="status"></p>
 <p id="page-error" class="page-error" role="alert" hidden>页面出错了，刷新后再试。</p>
 <div class="editor-workspace">
-<section class="scope-panel"><div class="transport">
+<section class="scope-panel" id="wave-preview" tabindex="-1" aria-labelledby="preview-heading"><div class="transport">
   <button type="button" id="play" aria-keyshortcuts="Control+Enter Meta+Enter Space" title="播放或暂停 · Ctrl/⌘ + Enter" disabled>
     <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path class="start" d="M5 3 L17 10 5 17Z"/><path class="pause" d="M4 3H8V17H4Z M12 3H16V17H12Z"/></svg>
     <span id="play-label">播放</span>
@@ -63,7 +69,7 @@ SOFTWARE.
   <input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="所有轮次的播放进度" disabled>
   <time id="clock">0.0 秒</time>
 </div>
-<div class="scope-heading"><h2>单轮波形</h2><span id="segment-info">强度 0–100%</span></div><div class="platform-lens" role="group" aria-label="文件时长预览">
+<div class="scope-heading"><h2 id="preview-heading">强度预览</h2><span id="segment-info">强度 0–100%</span></div><div class="platform-lens" role="group" aria-label="文件时长预览">
   <button type="button" aria-pressed="true" id="lens-apple">Apple</button>
   <button type="button" aria-pressed="false" id="lens-android">Android</button>
   <span id="lens-duration" role="status" aria-atomic="true"></span>
@@ -92,7 +98,7 @@ SOFTWARE.
   <button type="button" id="undo-edit" aria-keyshortcuts="Control+z Meta+z" disabled><svg aria-hidden="true" focusable="false" class="lucide lucide-undo-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></svg>撤销</button><button type="button" id="redo-edit" aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y" disabled><svg aria-hidden="true" focusable="false" class="lucide lucide-redo-2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></svg>重做</button>
 </div>
 <p id="apple-timing" role="status"></p>
-<div class="wave-output"><section class="platform-export" aria-labelledby="export-heading">
+<div class="wave-output" id="wave-exports" tabindex="-1"><section class="platform-export" aria-labelledby="export-heading">
   <h2 id="export-heading">导出</h2>
   <div class="wave-actions">
     <button id="export-android" type="button" aria-keyshortcuts="Control+Shift+S Meta+Shift+S" title="快捷键 Ctrl/⌘ + Shift + S">Android <span>.json</span></button>
@@ -122,7 +128,7 @@ SOFTWARE.
 <div class="tempo-tools" role="group" aria-label="调整所有步骤和停顿的时长">
             <span>整段时长</span><button type="button" id="shorten">缩短 20%</button><button type="button" id="lengthen">延长 20%</button></div><div class="step-tools"><span id="step-count" role="status"></span><div class="edit-actions"><button type="button" id="insert-step">＋ 添加步骤</button></div></div>
 <div id="steps"></div></form>
-<aside class="monitor" aria-label="节奏预设和文件"><h2>节奏文件</h2>
+<aside class="monitor" id="wave-library" tabindex="-1" aria-labelledby="library-heading"><h2 id="library-heading">节奏文件</h2>
 <details class="pattern-guide" id="template-examples" open><summary>选择预设节奏</summary><label for="template-choice">选择节奏</label><select id="template-choice"><option value="wave">轻微起伏</option><option value="double">双击提醒</option><option value="pulse">规律间歇</option></select><p id="template-detail" role="status" aria-live="polite"></p><button id="template-load" type="button">使用这个节奏</button></details>
 <div class="wave-actions">
   <button id="export-library" type="button" aria-keyshortcuts="Control+S Meta+S" title="快捷键 Ctrl/⌘ + S"><svg aria-hidden="true" focusable="false" class="lucide lucide-save" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg>保存全部节奏 <span>Ctrl / ⌘ + S</span></button>
