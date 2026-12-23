@@ -5,7 +5,7 @@ on:
       project:
         description: Application to exercise
         type: choice
-        options: [ordarc-experience-shell, haptic-bridge-app, marine-fisheries-app, inkwise-app, skillsync]
+        options: [ordarc-experience-shell, haptic-bridge-app, marine-fisheries-app, inkwise-app, skillsync, shiye-notes]
       source:
         description: Build a candidate or check the pinned public release
         type: choice

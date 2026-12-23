@@ -46,5 +46,13 @@
       "HapticBridge-workbench-linux-x64.tar.gz": "e753850b44e2a0f013f21e8925433345778e112e0bf5f2c3642275715590f3e2",
       "HapticBridge-workbench-windows-x64.zip": "6dba21167bc7a16157db400734c35507a0c985dd241f343bada41d3bd7eede75"
     }
+  },
+  "shiye-notes": {
+    "tag": "desktop-2026.12.16",
+    "commit": "4645f86870972fac5ef1478154c72b645e5cac27",
+    "files": {
+      "ShiyeNotes-offline-linux-x64.tar.gz": "71202d4618c498efcc9eea4a5ebdaa2e7093dc1108cf9fe4695e72ce69dc53e6",
+      "ShiyeNotes-offline-windows-x64.zip": "efd19c4e2a274cdf86dc198bce2545c395fb774342277d53bb28e795c4068467"
+    }
   }
 }
