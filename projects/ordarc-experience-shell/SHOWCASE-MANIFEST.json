@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "4d7089c2e89048714bce28c17c2b86f57d46d7c7",
+  "sourceCommit": "2579062a01e9defe5fa80bf2691667edaf536933",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "96b9b1c27bd9d21f52136eabb3b5aaf75da7a8d8512678fe70b9f9c4de8485d7",
+  "sourceTreeSha256": "c3a6102ee8a96d0edf6ab1a11fb576d5ce218b6ca30bd4f3235fa2f1fec29d6e",
   "files": [
     {
       "path": ".gitignore",
@@ -135,8 +135,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 17614,
-      "sha256": "ce38c912f3bff82c4d1918cf6040e3b79cbfca2757243f31e496a1f7a47739b7"
+      "bytes": 17623,
+      "sha256": "f8c4e668e1df619a74e19c251fd807ad6e5e9816ed7ddb56e07a8b9d0e86bc06"
     },
     {
       "path": "guide/ordarc.svg",
