@@ -4,11 +4,20 @@
 
 便携版包含网页和本机启动程序，只在 127.0.0.1 打开内置文件。无需安装开发工具。请保留终端窗口，保存文件后按 Ctrl+C 退出。
 
+## 拾页笔记与 SkillSync
+
+| 应用 | 便携版下载与校验 | 打包所用主线提交 |
+| --- | --- | --- |
+| 拾页笔记 | [Windows 和 Linux 离线版](https://github.com/Chumaniac/shiye-notes/releases/tag/portable-2026.12.23) | [139e11fc24](https://github.com/Chumaniac/shiye-notes/commit/139e11fc248a224120192ff168eac2e09eb78c49) |
+| SkillSync | [Windows 和 Linux 轻量版与工作台](https://github.com/Chumaniac/skillsync/releases/tag/portable-2026.12.23) | [993744bec6](https://github.com/Chumaniac/skillsync/commit/993744bec68d25732a1408e601a7947cb86d24b0) |
+
+这两个项目从各自仓库的固定提交构建。更新时先核对主线，修改[版本清单](versions.json)，在 [Desktop interaction checks](https://github.com/Chumaniac/Chumaniac/actions/workflows/desktop.yml) 选择对应产品和 `candidate`。核对每个平台的包名、来源提交和校验值，再在产品仓库按该提交创建新的 `portable-` 标签。回取发布文件并核对后更新[已发布版本记录](desktop/baseline.json)。此前的桌面版与 macOS 下载保留原标签。
+
 ## 从源码构建
 
 在干净环境中准备 Git、Python 3.12 以上、Go 1.27.5 和 Node.js 24.17.0，在仓库根目录运行 `python portable/build.py`。四个集中维护的应用从当前提交的 projects 子目录提取打包文件。拾页和 SkillSync 仍使用 versions.json 指定的独立公开提交。脚本编译、解压并启动测试。输出在 packages 目录，附 SHA-256 校验文件。
 
-## 在 Chumaniac 分项目发布
+## 在 Chumaniac 发布四款集中维护的桌面应用
 
 1. 选择 [Desktop interaction checks](https://github.com/Chumaniac/Chumaniac/actions/workflows/desktop.yml)，从 main 运行对应产品的 candidate。Windows 和 Linux 会解压启动应用，使用 Chrome 检查功能和退出行为。此步骤只有读取权限。
 2. 在 Apple 芯片 Mac 上使用干净的同一提交，准备 GitHub CLI、Xcode 命令行工具、Python 3.12 和 Node.js 24.17.0。墨评和澜知海洋分别按该项目 docs/build.md 准备独立、可重定位的 Python 运行时。

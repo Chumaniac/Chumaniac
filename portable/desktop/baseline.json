@@ -9,13 +9,13 @@
     }
   },
   "skillsync": {
-    "tag": "desktop-2026.12.18.4",
-    "commit": "fb016e67c37d5bf9058697afffb4e0686bb117de",
+    "tag": "portable-2026.12.23",
+    "commit": "993744bec68d25732a1408e601a7947cb86d24b0",
     "files": {
-      "SkillSync-offline-linux-x64.tar.gz": "a435144eb8202bf796b2512835fd952c9e5df5a78080ea5b8aa78c6500210b37",
-      "SkillSync-offline-windows-x64.zip": "409a56667e8b706f40d38b56cb5b5dd78e999e121e8e757d984ec103120b4d27",
-      "SkillSync-workbench-linux-x64.tar.gz": "4c3df892a4a0b2972ffc5d32748fb11f83e722fa4f535e1b0bfddd3f3ead28fc",
-      "SkillSync-workbench-windows-x64.zip": "2d2f20c1aa566fefcf318343a599a7b2e2ac31759d17a62488a5ae20eb395fbb"
+      "SkillSync-offline-windows-x64.zip": "178748484a4413ff94f1f42cba63f116c942423fa46f19fbf69917294e776733",
+      "SkillSync-workbench-windows-x64.zip": "ad3fb1093c8b8b6a32cc002bc7362b8f5069999e54ed30d9dec00331879fa04c",
+      "SkillSync-offline-linux-x64.tar.gz": "eb28a1e82f1b33dc465dd8b952afd35fca27e21bb9f7a08b6381c551c67a50ea",
+      "SkillSync-workbench-linux-x64.tar.gz": "0762b390545f48471a03a5f17b2413f59e3d5cefc7cdbf7878a16fc55d79b422"
     }
   },
   "inkwise-app": {
@@ -48,11 +48,11 @@
     }
   },
   "shiye-notes": {
-    "tag": "desktop-2026.12.16",
-    "commit": "4645f86870972fac5ef1478154c72b645e5cac27",
+    "tag": "portable-2026.12.23",
+    "commit": "139e11fc248a224120192ff168eac2e09eb78c49",
     "files": {
-      "ShiyeNotes-offline-linux-x64.tar.gz": "71202d4618c498efcc9eea4a5ebdaa2e7093dc1108cf9fe4695e72ce69dc53e6",
-      "ShiyeNotes-offline-windows-x64.zip": "efd19c4e2a274cdf86dc198bce2545c395fb774342277d53bb28e795c4068467"
+      "ShiyeNotes-offline-windows-x64.zip": "398ae2c65d5c5099e64dc9bf1884e98fbe409492e9b2f10b1ea7bcfed80462f6",
+      "ShiyeNotes-offline-linux-x64.tar.gz": "01f0400d30454c81fb17e283f2850fba833f437c2f582f843d7bcdd1fca1b99f"
     }
   }
 }
