@@ -6,7 +6,7 @@
   "port": 19005,
   "smokePort": 19015,
   "mode": "process",
-  "readySelector": "main",
+  "readySelector": "#claim:enabled",
   "saveSelector": "#save-pattern",
   "launch": {
     "executable": "{{NODE}}",
