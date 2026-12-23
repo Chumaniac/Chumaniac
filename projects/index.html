@@ -12,78 +12,106 @@
     }
     * {box-sizing:border-box}
     body {margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
-    main {width:min(780px,calc(100% - 64px));margin:clamp(32px,6vh,72px) auto}
-    header,footer,nav,li,.open,.download {display:flex;align-items:center}
+    main {width:min(1112px,calc(100% - 64px));margin:clamp(28px,5vh,64px) auto}
+    header,footer,nav,li,.download {display:flex;align-items:center}
     header,footer {justify-content:space-between;gap:16px;flex-wrap:wrap}
     a {color:inherit;text-decoration:none;outline-offset:4px}
     a:focus-visible {outline:2px solid var(--key)}
     h1 {font-size:28px;letter-spacing:-.04em;line-height:1.2;margin:0;font-weight:650}
     header a,footer a {display:inline-flex;align-items:center;min-height:44px;color:var(--quiet);font-size:14px}
     header a {font-weight:600;letter-spacing:-.02em}
-    #project-keys {margin:4px 0 0;color:var(--quiet);font-size:13px}
+    #project-keys {margin:18px 0 0;color:var(--quiet);font-size:13px}
     @media (hover:none),(max-width:600px){#project-keys {display:none}}
     [hidden] {display:none !important}
-    #filters {margin:22px 0 6px}
     .search {display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--surface);color:var(--quiet);border:1px solid var(--edge);border-radius:12px}
     .search svg {width:18px;height:18px}
     .search:focus-within,#filters button:focus-visible {outline:2px solid var(--key);outline-offset:2px}
     #query {min-width:0;flex:1;height:46px;background:transparent;color:var(--ink);border:0;padding:0;font:inherit;font-size:16px;outline:none}
     #query::placeholder {color:var(--quiet);opacity:1;font-size:14px}
     #count {font-size:13px;font-variant-numeric:tabular-nums}
-    #categories {display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+    #categories {display:flex;flex-wrap:wrap;gap:4px}
     #filters button {font:inherit;font-size:14px;padding:0 14px;min-height:38px;border:0;border-radius:20px;color:var(--quiet);background:none;cursor:pointer}
     #filters button:hover {color:var(--key);background:var(--surface)}
     #filters button[aria-pressed=true] {background:var(--key);color:var(--paper)}
     #empty {margin:36px auto;text-align:center;color:var(--quiet)}
     #empty button {display:block;margin:8px auto;color:var(--key);text-decoration:underline;text-underline-offset:4px}
-    ul {padding:0;list-style:none;margin:12px 0 16px}
-    li {gap:16px;border-radius:16px;padding:0 16px}
-    .open {flex:1;min-width:0;gap:24px;padding:18px 0;border-radius:10px}
-    svg {flex:none;width:23px;height:23px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .source {display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:14px;color:var(--quiet);border-radius:8px}
-    .source:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px;color:var(--key)}
-    strong {font-size:18px;font-weight:600;letter-spacing:-.02em}
-    .contribution-label {margin-inline-start:8px;color:var(--quiet);font-size:12px;white-space:nowrap}
-    .contribution-project .source {white-space:nowrap}
-    .summary {display:block;text-wrap:pretty;color:var(--quiet);margin-top:3px;font-size:14px}
-    .download {justify-content:center;height:44px;padding:0 18px;background:var(--surface);border:1px solid var(--edge);border-radius:12px;font-size:14px;font-weight:500;box-shadow:0 2px 3px var(--shade)}
-    footer {border-top:1px solid var(--edge);padding-top:12px}
+    .catalog-heading {display:flex;align-items:center;gap:14px}
+    .mark {width:40px;height:40px;fill:var(--key)}
+    h1 small {font-size:12px;padding:5px 9px;color:var(--quiet);font-weight:500;letter-spacing:0;background:var(--surface);border:1px solid var(--edge);border-radius:6px;margin-left:12px;vertical-align:middle}
+    #filters {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:26px 0 20px}
+    #categories {order:-1}
+    .search {flex:1;min-width:240px;max-width:360px;margin-left:auto}
+    #empty {width:100%}
+    ul {padding:0;list-style:none;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    li {--accent:var(--tone);--tint:var(--wash);display:grid;align-items:end;position:relative;isolation:isolate;
+      --action:108px;grid-template-columns:var(--action) repeat(3,max-content) minmax(0,1fr);gap:0 18px;border:1px solid var(--edge);background:var(--surface);border-radius:18px;padding:22px 24px 16px;overflow:hidden}
+    .open {grid-column:1/-1;grid-row:1;outline:none;min-width:0}
+    li>a:nth-child(2) {grid-area:1/2}
+    li>a:nth-child(3) {grid-area:1/3}
+    li>a:nth-child(4) {grid-area:1/4}
+    .open:before {content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none}
+    .open>svg {position:absolute;right:3%;top:calc(50% - 65px);width:30%;height:130px;stroke:var(--accent);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .open>svg .ink {fill:var(--accent)}
+    .open>svg .solid {fill:var(--tint)}
+    .open>svg .paper {fill:var(--surface)}
+    .open>svg .ghost {stroke-opacity:.35}
+    strong {font-size:22px;font-weight:650;letter-spacing:-.03em}
+    .summary {display:block;margin:5px 0 13px;color:var(--quiet);font-size:14px;line-height:1.65;min-height:3.3em;text-wrap:pretty}
+    .contribution-label {margin-left:9px;font-size:12px;color:var(--accent)}
+    .try,.source,.download {display:inline-flex;align-items:center;justify-content:center;min-height:42px;font-size:14px;white-space:nowrap}
+    .try {width:var(--action);color:var(--accent);font-weight:600;background:var(--tint);border-radius:9px;padding:0 15px;margin-right:0}
+    .try:after {content:'→';font-size:18px;margin-left:12px;font-weight:400}
+    .contribution-project .try:after {content:'↗'}
+    .source,.download {z-index:2;position:relative;color:var(--quiet);min-width:38px}
+    .source:hover,.download:hover,header a:hover,footer a:hover {color:var(--key);text-decoration:underline;text-underline-offset:4px}
+    .open>span {display:block;padding-right:29%}
+    .open:focus-visible:before {outline:3px solid var(--accent);outline-offset:-4px}
+    .open:is(:focus-visible,:hover) .try {background:var(--accent);color:var(--surface)}
+    @media(prefers-color-scheme:dark){
+      #projects li {--accent:var(--bright);--tint:color-mix(in srgb,var(--bright) 14%,var(--surface))}
+    }
+    footer {border-top:1px solid var(--edge);padding-top:12px;margin-top:24px}
     nav {gap:24px}
-    @media(hover:hover) {
-      li:hover {background:var(--surface)}
-      .open:hover,header a:hover,footer a:hover {color:var(--key)}
-      .download:hover {background:var(--ink);color:var(--paper);border-color:var(--ink)}
-    }
-    li:focus-within {background:var(--surface)}
-    .download:active {box-shadow:inset 0 2px 4px var(--shade)}
+    .search svg,#downloads button svg {stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
     @media(prefers-reduced-motion:no-preference) {
-      li,a {transition:background-color 180ms,color 160ms,scale 200ms cubic-bezier(.2,.85,.32,1.2),translate 180ms,box-shadow 180ms}
-      .download:active,.open:active>svg:first-child {scale:.98;transition-duration:75ms}
+      .try,.open>svg {transition:color .16s,background-color .16s,transform .2s ease-out}
+      .open:is(:focus-visible,:hover)>svg {transform:translateY(-4px) rotate(-2deg)}
     }
-    @media(max-width:600px) {
-      main {width:calc(100% - 40px);margin:24px auto 32px}
+    @media(max-width:960px){
+      #filters {display:grid;grid-template-columns:1fr;gap:12px}
+      #categories {order:0}
+      .search {margin:0;max-width:none}
+      li {gap:0 12px;padding:18px}
+      .contribution-project {column-gap:9px}
+      .contribution-project .try {padding:0 10px}
+      .contribution-project .try:after {margin-left:5px}
+    }
+    @media(max-width:780px) {
+      main {width:min(560px,calc(100% - 32px));margin:18px auto 32px}
       h1 {font-size:24px}
-      #filters {margin-top:14px}
+      header {gap:6px}
+      .catalog-heading {gap:9px}
+      .mark {width:32px;height:32px}
+      #filters {margin:14px 0}
       #categories {justify-content:space-between;gap:2px}
-      #filters button {font-size:13px;padding:0 clamp(5px,1.8vw,12px);min-height:40px}
+      #filters button {font-size:13px;padding:0 clamp(5px,1.7vw,12px);min-height:40px}
       .search {padding:0 10px;gap:8px}
-      #query::placeholder {font-size:13px}
-      ul {margin:12px -8px}
-      li {padding:0 8px;gap:8px}
-      .open {align-items:flex-start;gap:12px;padding:16px 0}
-      .open>svg {width:19px;height:19px;margin-top:4px}
-      .source {font-size:13px}
-      .download {padding:0 12px}
-      strong {font-size:17px}
-      .summary {font-size:13px}
+      ul {grid-template-columns:1fr;gap:12px}
+      li {padding:16px 18px;column-gap:18px}
+      .source,.download {font-size:13px}
+      strong {font-size:20px}
+      .summary {font-size:13px;margin-bottom:10px}
       footer,nav {gap:16px}
-      .contribution-project {display:grid;grid-template-columns:repeat(3,max-content) 1fr;column-gap:12px;row-gap:0}
-      .contribution-project .open {grid-column:1/-1;padding-bottom:0}
+      .open>svg {top:4px;height:112px}
     }
-    @media(max-width:360px) {
-      .open>svg {display:none}
-      li {gap:4px}
-      .download {padding:0 10px}
+    @media(max-width:380px) {
+      li {padding:14px;column-gap:10px}
+      .contribution-project {--action:76px;column-gap:6px}
+      .contribution-project .try,.contribution-project .source {font-size:12px}
+      .contribution-project .try {padding:0 6px}
+      .contribution-project .try:after {display:none}
+      .mark {display:none}
+      .open>svg {right:2%;width:27%}
     }
     #downloads {width:min(460px,calc(100% - 32px));max-height:90dvh;padding:24px;border:1px solid var(--edge);border-radius:20px;color:var(--ink);background:var(--surface);box-shadow:0 24px 80px #0002}
     #downloads::backdrop {background:rgb(17 20 19 / .4)}
@@ -118,8 +146,7 @@
 </head>
 <body>
   <main>
-    <header><h1>项目体验</h1><a href="https://github.com/Chumaniac">Chumaniac ↗</a></header>
-    <p id="project-keys">↑ ↓ 切换项目　← → 选择项目链接　仅一项时按回车打开</p>
+    <header><div class="catalog-heading"><svg class="mark" aria-hidden="true" viewBox="0 0 40 40"><path d="M20 1 38 11 20 21 2 11Z M2 17l18 10 18-10v6L20 33 2 23Z M2 28l18 10 18-10v3L20 41 2 31Z"/></svg><h1>项目体验</h1></div><a href="https://github.com/Chumaniac">Chumaniac ↗</a></header>
     <div id="filters" hidden>
       <label class="search">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
@@ -136,72 +163,81 @@
       <p id="empty" hidden>没有匹配的项目<button id="reset" type="button">清除搜索和筛选</button></p>
     </div>
     <ul id="projects" aria-label="项目列表" aria-describedby="project-keys">
-      <li data-category="阅读写作" data-keywords="shiye notes 读书 摘录 备份 草稿">
+      <li style="--tone:#2f624c;--wash:#e6f1e8;--bright:#9ed6b4" data-category="阅读写作" data-keywords="shiye notes 读书 摘录 备份 草稿">
         <a class="open" href="https://chumaniac.github.io/shiye-notes/">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h4"/></svg>
-          <span><strong>拾页笔记</strong><span class="summary">整理阅读提纲，对比旧稿，另存笔记副本。</span></span>
+          <svg aria-hidden="true" viewBox="0 0 140 120"><g transform="rotate(-9 71 62)"><rect class="solid" x="34" y="19" width="73" height="89" rx="6"/><rect class="paper" x="28" y="13" width="73" height="89" rx="6"/><path d="M42 13v89M23 28h11m-11 16h11M23 60h11M23 76h11m-11 13h11"/><path class="ink" d="M77 13v25l7-5 6 5V13z"/><path d="M53 47h34M53 58h24M53 69h30M53 80h16"/></g><path class="solid" d="M85 102q19-6 28-33-25 2-28 33Z"/><path d="m80 109 24-30"/></svg>
+          <span><strong>拾页笔记</strong><span class="summary">摘录原文，整理阅读提纲，逐字对比新旧笔记。</span></span>
+          <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/shiye-notes" aria-label="查看拾页笔记源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.23" aria-label="下载拾页笔记">下载</a>
       </li>
-      <li data-category="阅读写作" data-keywords="inkwise 写作 评分 评语 教师">
+      <li style="--tone:#893e50;--wash:#f7e8ea;--bright:#edabb9" data-category="阅读写作" data-keywords="inkwise 写作 评分 评语 教师">
         <a class="open" href="inkwise-app/">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15 17 4a2.12 2.12 0 0 1 3 3L9 18l-5 2zm9-9 3 3m-4 11h6"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 140 120"><g transform="rotate(8 70 62)"><rect class="paper" x="30" y="13" width="76" height="94" rx="4"/><path class="ghost" d="M44 33h48M44 43h48M44 53h38M44 65h48M44 75h44M44 85h28"/><path d="M41 46q13 3 30 0M43 78l14 1M73 91q7-6 15-2"/><circle cx="91" cy="28" r="14" class="solid"/><path d="m84 27 5 6 10-12"/></g><path class="solid" d="m74 92 35-46q4-4 10 3t0 5L83 99l-14 6Z"/><path d="m74 92 9 7m20-45 10 8"/></svg>
           <span><strong>墨评</strong><span class="summary">逐句批改作文，对照两稿，下载改动清单。</span></span>
+          <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/inkwise-app" aria-label="查看 墨评 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.23" data-project="inkwise-app" aria-label="下载 墨评">下载</a>
       </li>
-      <li data-category="开发测试" data-keywords="skill.md AI 权限 文档 文件夹">
+      <li style="--tone:#305889;--wash:#e5eefa;--bright:#a5c6ef" data-category="开发测试" data-keywords="skill.md AI 权限 文档 文件夹">
         <a class="open" href="https://chumaniac.github.io/skillsync/">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm5 6 3 3 5-6"/></svg>
-          <span><strong>SkillSync</strong><span class="summary">批量检查技能说明，备份和恢复草稿。</span></span>
+          <svg aria-hidden="true" viewBox="0 0 140 120"><path class="solid" d="M18 37a5 5 0 0 1 5-5h32l9 10h50v54H18Z"/><g transform="rotate(7 67 49)"><rect x="38" y="16" width="64" height="78" rx="4" class="paper"/><path d="m56 34-7 6 7 6m18-12 7 6-7 6M63 48l5-16M51 57h38"/></g><path class="paper" d="M18 99V56h37l8 7h59l-9 36Z"/><circle class="solid" cx="91" cy="82" r="23"/><path d="m80 82 8 8 15-17" stroke-width="3.3"/></svg>
+          <span><strong>SkillSync</strong><span class="summary">检查 SKILL.md 格式，按提示修正名称，备份草稿。</span></span>
+          <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/skillsync" aria-label="查看 SkillSync 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.23" aria-label="下载 SkillSync">下载</a>
       </li>
-      <li data-category="开发测试" data-keywords="录制 重放 命令行 库存 数量 核对 技能">
+      <li style="--tone:#534589;--wash:#eeebfb;--bright:#c9bdf9" data-category="开发测试" data-keywords="录制 重放 命令行 库存 数量 核对 技能">
         <a class="open" href="https://chumaniac.github.io/skilltape/">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h7m-7 6h5m-5 6h7m4-12h5m-7 6h7m-5 6h5"/></svg>
-          <span><strong>SkillTape</strong><span class="summary">逐行对比日志，或用示例清单核对库存。</span></span>
+          <svg aria-hidden="true" viewBox="0 0 140 120"><g transform="rotate(-7 70 63)"><rect class="solid" x="15" y="30" width="109" height="74" rx="7"/><rect class="paper" x="15" y="24" width="109" height="74" rx="7"/><rect x="24" y="34" width="91" height="42" rx="6" class="solid"/><circle class="paper" cx="45" cy="55" r="12"/><circle class="paper" cx="94" cy="55" r="12"/><circle class="ink" cx="45" cy="55" r="4"/><circle class="ink" cx="94" cy="55" r="4"/><path d="M57 52h25v6H57Zm-18 46 7-14h48l7 14M55 90h4m20 0h4"/></g></svg>
+          <span><strong>SkillTape</strong><span class="summary">导入两次运行的日志，逐行查看差异，或核对库存。</span></span>
+          <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/skilltape" aria-label="查看 SkillTape 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/skilltape/releases/tag/v0.5.16" aria-label="下载 SkillTape">下载</a>
       </li>
-      <li class="contribution-project" data-category="开发测试" data-keywords="loox AI agent 智能体 CLI 安装 更新">
+      <li style="--tone:#4a517a;--wash:#eaeefa;--bright:#b5bfee" class="contribution-project" data-category="开发测试" data-keywords="loox AI agent 智能体 CLI 安装 更新">
         <a class="open" href="https://loopx-project.github.io/loopx/#showcases">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M4.6 9a8 8 0 0 1 13-3L20 9M4 15l2.4 3a8 8 0 0 0 13-3"/></svg>
-          <span><strong>LoopX</strong><span class="contribution-label">开源贡献</span><span class="summary">让 AI 智能体跨会话持续执行长期任务，追踪进度和验证结果。看官方演示 ↗</span></span>
+          <svg aria-hidden="true" viewBox="0 0 140 120"><g transform="rotate(-22 70 60)"><path class="solid" d="M68 38C36 3-1 46 20 73Q38 96 70 71l20-18q13-10 20 1 7 14-9 18-8 2-18-6L71 77q26 27 48 6c27-28-7-76-45-44L52 58q-16 14-21-1-3-14 11-14 6 0 14 7Z"/><path d="m53 33 16 4-6 16m26 23-17 2 4-16"/></g></svg>
+          <span><strong>LoopX</strong><span class="contribution-label">开源贡献</span><span class="summary">让 AI 智能体跨会话持续执行长期任务，追踪进度和验证结果。</span></span>
+          <b class="try">官方演示</b>
         </a>
         <a class="source" href="https://github.com/loopx-project/loopx" aria-label="查看 LoopX 源码">源码</a>
         <a class="source" href="https://github.com/loopx-project/loopx/pull/4657" aria-label="查看已合并的 LoopX 安装文档 PR #4657">安装文档</a>
         <a class="source" href="https://github.com/loopx-project/loopx/pull/4659" aria-label="查看已合并的 LoopX CLI 更新命令重构 PR #4659">CLI 重构</a>
       </li>
-      <li data-category="开发测试" data-keywords="震动 反馈 波形 触觉 安卓 iOS">
+      <li style="--tone:#965321;--wash:#f9ecda;--bright:#efc391" data-category="开发测试" data-keywords="震动 反馈 波形 触觉 安卓 iOS">
         <a class="open" href="haptic-bridge-app/">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-9v6"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 140 120"><g transform="rotate(7 70 62)"><rect class="solid" x="12" y="25" width="116" height="79" rx="13"/><rect class="paper" x="12" y="19" width="116" height="79" rx="13"/><rect class="solid" x="21" y="28" width="98" height="44" rx="6"/><path d="M27 50h10l4-6 6 14 7-24 8 31 6-20 5 9 7-13 5 14 6-6h20"/><circle cx="104" cy="85" r="6"/><path d="m28 82 7 4-7 4zM43 86h35"/></g></svg>
           <span><strong>Haptic Bridge</strong><span class="summary">编排振动和停顿，导出 Android 和 Apple 触感文件。</span></span>
+          <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/haptic-bridge-app" aria-label="查看 Haptic Bridge 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.23" data-project="haptic-bridge-app" aria-label="下载 Haptic Bridge">下载</a>
       </li>
-      <li data-category="渔业" data-keywords="marine fisheries 交班 查重 捕捞 海洋">
-        <a class="open" href="marine-fisheries-app/#handover">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 9 5-5 4 3 7-4M3 14q3-3 6 0t6 0 6 0M3 19q3-3 6 0t6 0 6 0"/></svg>
-          <span><strong>澜知海洋</strong><span class="summary">核对示例渔获表，复制整班交接摘要。</span></span>
+      <li style="--tone:#136574;--wash:#dff1f2;--bright:#85d9de" data-category="渔业" data-keywords="marine fisheries 交班 查重 捕捞 海洋">
+        <a class="open" href="marine-fisheries-app/">
+          <svg aria-hidden="true" viewBox="0 0 140 120"><circle class="solid" cx="76" cy="54" r="41"/><path d="M15 86q13-9 26 0t26 0 26 0 26 0M24 97q11-8 23 0t24 0 24 0 24 0M42 108q9-7 20 0t20 0 20 0"/><path class="paper" d="M24 63h50l9-8h35L99 81H38Z"/><path class="paper" d="M40 62V42h36l7 13-9 8zM46 41V31h22v10M58 31V16l17 6-17 5"/><path d="M49 50h5m9 0h5M43 71h37"/><circle class="ink" cx="97" cy="67" r="2"/></svg>
+          <span><strong>澜知海洋</strong><span class="summary">查看模拟渔获趋势，复核样本并生成交班摘要。</span></span>
+          <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/marine-fisheries-app" aria-label="查看 澜知海洋 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.23" data-project="marine-fisheries-app" aria-label="下载 澜知海洋">下载</a>
       </li>
-      <li data-category="排盘日历" data-keywords="八字 命盘 万年历 日期 日历">
+      <li style="--tone:#6f5634;--wash:#f5efdf;--bright:#e7c99c" data-category="排盘日历" data-keywords="八字 命盘 万年历 日期 日历">
         <a class="open" href="ordarc-experience-shell/">
-          <svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.5" stroke-opacity=".55"/><path d="M6.5 23.5c4.5 3 13.5-1 18-7.5S27 4.5 23 5"/><path d="m16 7 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z" fill="currentColor" stroke="none"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 140 120"><circle class="solid" cx="70" cy="60" r="47"/><circle class="paper" cx="70" cy="60" r="39"/><circle cx="70" cy="60" r="32" stroke-dasharray="1 5"/><path class="solid" d="m70 21 8 29 31 10-31 8-8 31-8-31-31-8 31-10Z"/><path class="ink" d="M70 21v39l8-10ZM31 60h39l-8 8ZM70 99V60l8 8ZM109 60H70l-8-10Z"/><circle class="paper" cx="70" cy="60" r="5"/><path d="M23 21h10m-5-5v10m78 72h13m-6-6v12"/></svg>
           <span><strong>Ordarc</strong><span class="summary">点读四柱和五行示例，查农历、导出日程。</span></span>
+          <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/ordarc-experience-shell" aria-label="查看 Ordarc 源码和开发说明">源码</a>
         <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.23" data-project="ordarc-experience-shell" aria-label="下载 Ordarc">下载</a>
       </li>
     </ul>
+    <p id="project-keys">↑ ↓ 切换项目　← → 选择项目链接　按 / 搜索，只有一项时按回车打开</p>
     <footer>
       <nav aria-label="阅读"><a href="chumanic-blog/">个人博客</a><a href="https://github.com/Chumaniac/Chumaniac/releases/tag/legacy-journal-2026.11.17">下载博客</a></nav>
       <a href="https://chumanic.com/">在线排盘 ↗</a>
@@ -269,6 +305,13 @@
     filterProjects();
     document.getElementById('filters').hidden = false;
 
+    document.addEventListener('keydown', event => {
+      if (event.key !== '/' || event.isComposing || event.defaultPrevented || event.ctrlKey ||
+          event.altKey || event.metaKey || event.shiftKey || event.target === query || dialog.open) return;
+      event.preventDefault();
+      query.focus();
+      query.select();
+    });
     projects.addEventListener('keydown', event => {
       if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
       const link = event.target.closest('a');
