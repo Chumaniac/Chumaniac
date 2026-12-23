@@ -30,6 +30,18 @@ export async function exercise(page, { capture }) {
   await keyword.fill('结尾');
   await page.locator('#change-kind').selectOption('all');
   await capture('search');
+  await page.locator('#return-flag').click();
+  await keyword.fill('新增79');
+  assert.equal(await page.locator('#return-flag').getAttribute('aria-pressed'),'false');
+  const sheet=page.waitForEvent('download');
+  await page.locator('#return-download').click();
+  const revisionFile=await sheet;
+  const fs=await import('node:fs/promises');
+  const text=await fs.readFile(await revisionFile.path(),'utf8');
+  assert.match(text,/远处的结尾/);
+  assert.doesNotMatch(text,/新增79/);
+  await keyword.fill('结尾');
+  assert.equal(await page.locator('#return-flag').getAttribute('aria-pressed'),'true');
   const mark=page.locator('#mark-read'),unread=page.locator('#next-unread');
   await mark.click();
   assert.ok(await unread.isDisabled());

@@ -43,8 +43,14 @@ export async function exercise(page, { capture }) {
   };
   const single=await exported();
   assert.match(single,/DTSTART;VALUE=DATE:20240227\r\nDTEND;VALUE=DATE:20240228/);
+  assert.doesNotMatch(single,/RRULE/);
+  await page.locator('#repeat-count').selectOption('4');
+  assert.match(await exported(),/RRULE:FREQ=WEEKLY;COUNT=4/);
+  assert.match(await page.locator('#repeat-preview').innerText(),/03\/19/);
   await page.locator('#event-scope').selectOption('range');
   const span=await exported();
+  assert.ok(await page.locator('#repeat-count').isDisabled());
+  assert.doesNotMatch(span,/RRULE/);
   assert.match(span,/DTSTART;VALUE=DATE:20240227\r\nDTEND;VALUE=DATE:20240229/);
   assert.equal(span.replaceAll('\r\n','').includes('\n'),false);
   await capture('calendar-file');

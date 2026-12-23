@@ -100,5 +100,11 @@ export async function exercise(page, { edition, capture }) {
   if (!studio) {
     await page.locator('#redo-edit').click();
     assert.deepEqual(await times(),before);
+    await page.locator('#template-gallery [value="double"]').click();
+    await page.locator('#template-add').click();
+    assert.deepEqual(await times(),[200,200,200,600]);
+    await page.locator('#pattern-select').selectOption({index:0});
+    assert.deepEqual(await times(),before);
+    assert.equal(await fields.first().inputValue(),'37');
   }
 }
