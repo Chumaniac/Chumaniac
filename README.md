@@ -1,5 +1,23 @@
 # 项目与在线试用
 
+## 主导项目 · GenkoyAI（BiteBinge）
+
+**[进入 GenkoyAI 官网](https://bitebinge.cn/)**
+
+我主导的 AI 短剧制作项目。创作者可以在同一个工作台里把故事梗概做成分镜，生成画面和视频，再剪辑、加字幕并导出成片。
+
+[![GenkoyAI 官网展示封面](https://bitebinge.cn/media/landing-v163-poster.jpg)](https://bitebinge.cn/)
+
+**怎么用**
+
+1. 新建项目，输入故事梗概或导入已有剧本。
+2. 确认分镜和角色、场景素材，再生成每个镜头的视频。
+3. 在时间线上调整镜头顺序与节奏，添加字幕并合成导出。
+
+**效果示例**　以「雨夜里，一位信使抵达灯塔」为例，可以先做一镜远景交代海岸和灯塔，再用近景拍信使递出信封。预览时若近景需要重做，可以单独调整这一镜，再与远景合成一段带字幕的短片。
+
+## 其他项目
+
 **[按用途找工具](https://chumaniac.github.io/Chumaniac/)** · **[作品手记](https://chumaniac.github.io/Chumaniac/fieldnotes/)** · [读开发笔记](https://chumaniac.github.io/Chumaniac/chumanic-blog/) · [Ordarc 正式站](https://chumanic.com/)
 
 点项目名看源码，点右侧链接直接试用。想跟着示例操作，可以从作品手记里的七个场景开始。
