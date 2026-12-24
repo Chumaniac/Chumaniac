@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "a74c5f15071f29ef9b3e6c374daf9f53a5fe9cfb",
+  "sourceCommit": "d42d34c588674a9d39c7ea6a056f697438b5a55b",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "5da616149cff655da9899fc566aba0a6a7364af45707eb31db477d6ec8597e2a",
+  "sourceTreeSha256": "29d2e1e093052e34d68ea636bcc1a9570713428730969aef2f3839667cac42bf",
   "files": [
     {
       "path": ".gitignore",
@@ -20,8 +20,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7791,
-      "sha256": "e59dd6ef05f83ae02ec2173667d82368d38e0599c15746ddba687fdff2c67f1c"
+      "bytes": 8003,
+      "sha256": "b0e4443b15326a2714e623a08953159c7a87ead3942ec008367e8fe2f875186c"
     },
     {
       "path": "demo-summary.ts",
@@ -125,8 +125,8 @@
     },
     {
       "path": "guide/calendar.js",
-      "bytes": 31587,
-      "sha256": "84918682e4800752778a64c9bc0bb9393b44a49832d9f152af9bd29afc22b5ca"
+      "bytes": 35296,
+      "sha256": "9ce92f034133cc86a62a2e1d2d33116da8fd91ca409979ecb4e3c4fe9fbd9357"
     },
     {
       "path": "guide/compass.webp",
@@ -135,8 +135,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 19866,
-      "sha256": "25365afd5f8a96744a1d6f8abb7a30720501604bd7b0759cc8427a1fdf40843c"
+      "bytes": 20493,
+      "sha256": "34e74abcc2fdadb632956b3c0a344c5e27d253a70c8233f9124b009e5594069b"
     },
     {
       "path": "guide/ordarc.svg",
@@ -150,8 +150,8 @@
     },
     {
       "path": "guide/workbench.css",
-      "bytes": 27744,
-      "sha256": "2aa6efe4356c009c383112d308e056417f8a5fe3d9590bef8baa5476929de587"
+      "bytes": 29106,
+      "sha256": "4efe5e26ef66a85ec17df19ada13610f3e7a169621911fc84b1a125920e869e9"
     },
     {
       "path": "guide/workbench.js",
@@ -185,8 +185,8 @@
     },
     {
       "path": "scripts/test-summary.mjs",
-      "bytes": 7700,
-      "sha256": "b8d30f864233b95c6f857be8d1f07d4579ccaa84bd91415bb55917e887ac16d5"
+      "bytes": 8474,
+      "sha256": "0c1b0a2e4e3cc723af37277073408ce79a4d424cc0ce63ec6e5d06d85df70852"
     },
     {
       "path": "scripts/test-theme.mjs",
