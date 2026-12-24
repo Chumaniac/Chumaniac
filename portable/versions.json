@@ -3,6 +3,6 @@
  "inkwise-app":["Inkwise", "workspace", "demo/dist", 19211, "给作文打分，写评语。打开两稿对照，按上一处、下一处核对修改。"],
  "marine-fisheries-app":["Marine", "workspace", "showcase", 19212, "查看三种鱼的渔获变化，定位高低点，练习样本复核与交班。自带模拟数据。"],
  "haptic-bridge-app":["HapticBridge", "workspace", "browser-dist", 19213, "编辑振动与停顿，批量调整时长，导出 Android 和 Apple 触感文件。"],
- "shiye-notes":["ShiyeNotes", "1c6129e052c75c37f3c238c3182603af5160168f", "dist", 19214, "写笔记、整理提纲和还原旧稿。与在线版分开保存，请用“备份全部记录”和“打开记录文件”迁移。"],
- "skillsync":["SkillSync", "6f2b9f2792f9bed3deab15d0d43f3c626e3ee180", "browser-dist", 19215, "检查文档格式和名称，预览修改。使用本机工作台检查目录、比较报告或恢复副本。"]
+ "shiye-notes":["ShiyeNotes", "10db061794804f4c386210811099f0284afd7fa3", "dist", 19214, "写笔记、整理提纲和还原旧稿。与在线版分开保存，请用“备份全部记录”和“打开记录文件”迁移。"],
+ "skillsync":["SkillSync", "52f54d9c9a087e7c62bfde509383b8bfedf21115", "browser-dist", 19215, "检查文档格式和名称，预览修改。使用本机工作台检查目录、比较报告或恢复副本。"]
 }
