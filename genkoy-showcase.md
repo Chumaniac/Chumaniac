@@ -47,9 +47,21 @@
 
 ## 题材与作品
 
+### 《泰国文旅宣传片》
+
+**优秀作品** · 首页展示版 · 约 19 秒
+
+镜头从云海里的宫殿穿过，掠过寺庙和街市，再从热气腾腾的鲜虾切到海上秋千。
+
+[![《泰国文旅宣传片》首页展示版截图，云海中的宫殿与人物剪影](https://bitebinge.cn/media/thailand-tourism-poster.jpg)](https://bitebinge.cn/media/thailand-tourism.mp4)
+
+[观看《泰国文旅宣传片》首页展示版（MP4，约 100 MB）](https://bitebinge.cn/media/thailand-tourism.mp4)
+
+### 官方题材示例
+
 GenkoyAI 当前尚未开放真实社区作品发布与互动。开放状态见[官方服务说明](https://bitebinge.cn/service-info)。
 
-下面是平台提供的四种官方题材示例，点击可查看原图。
+点击图片可查看原图。
 
 | 紫金之雨 | 暗影实验室 |
 | --- | --- |
