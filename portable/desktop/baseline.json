@@ -1,58 +1,58 @@
 {
   "ordarc-experience-shell": {
     "repository": "Chumaniac",
-    "tag": "ordarc-desktop-2026.12.23.1",
-    "commit": "6e2a51a5e2c6a6b4c455d8fd80194896790a959c",
+    "tag": "ordarc-desktop-2026.12.24",
+    "commit": "734b259e0f6321f25142a4815a1bff4c08ee1c19",
     "files": {
-      "Ordarc-offline-linux-x64.tar.gz": "e40cbf01966fcf8f044f69858f3d34e64a022381a93ed04d2e8828b4f381540f",
-      "Ordarc-offline-windows-x64.zip": "6a7b0b1c7559f5d30a08d1d5d0779de65ff2850abbb372bbbf21c1142a0e8edb"
+      "Ordarc-offline-linux-x64.tar.gz": "7656ea5c16049b3834b0ea22644b59cba8218bfc8753c99446f76bab7fe6011c",
+      "Ordarc-offline-windows-x64.zip": "67986706a3a5ffc057a2966d6a0c57a96acaef6a497c124da22252e8a6790d46"
     }
   },
   "skillsync": {
-    "tag": "desktop-2026.12.23.1",
-    "commit": "2318d6006fbe0d7656a66f29dd15cd5925ece06c",
+    "tag": "desktop-2026.12.24",
+    "commit": "6f2b9f2792f9bed3deab15d0d43f3c626e3ee180",
     "files": {
-      "SkillSync-offline-windows-x64.zip": "fde1166eca2c4a7377128c384f87d7256aec8a433009a07a0386243b4248083f",
-      "SkillSync-workbench-windows-x64.zip": "bdd89e41b8bde7d01b9f999bd3bc71cc8c05b77524fb4f4ba184be81691e0936",
-      "SkillSync-offline-linux-x64.tar.gz": "ee20becde89ed5bdd4de0a1b052229691bfac256e5dbf6e1f952fc0941062594",
-      "SkillSync-workbench-linux-x64.tar.gz": "03950dae696abb3333bb59f768e1d7a5761d97c12aae4f873b6c13b5e20ba2b3"
+      "SkillSync-offline-windows-x64.zip": "41d53ee22bef50878e1a4e200405e2c5f3664b751c9d5ab782b021bd0c094f71",
+      "SkillSync-workbench-windows-x64.zip": "def35d282bcfebae410f8c074b54eccb3a9cad5006585cd879139c60faada084",
+      "SkillSync-offline-linux-x64.tar.gz": "5bd79d7e9e9f22f5c5afeeae2b9c46b413ed7787936bf54b97b93a4f31917fb8",
+      "SkillSync-workbench-linux-x64.tar.gz": "d87da2ed5e76d4d5a9b4268db8faff0a3b58d2763b79a69a42651bc04cba9213"
     }
   },
   "inkwise-app": {
     "repository": "Chumaniac",
-    "tag": "inkwise-desktop-2026.12.23.1",
-    "commit": "6e2a51a5e2c6a6b4c455d8fd80194896790a959c",
+    "tag": "inkwise-desktop-2026.12.24",
+    "commit": "e5308b601a72a0aef0835b78d7ed7ef6dc439269",
     "files": {
-      "Inkwise-offline-linux-x64.tar.gz": "56be9fbf983123819edc9c5646ac0f9b42e4dfd098962053a0d8fd6a1e360bc3",
-      "Inkwise-offline-windows-x64.zip": "ad09cf50b647acb6c5c2f8b7b200b5628075632f06b6fdb2a706023a7a90b221"
+      "Inkwise-offline-linux-x64.tar.gz": "e7afe9b4828a57a1daac047528b5a39a503de560c77d834c93245164f17796b6",
+      "Inkwise-offline-windows-x64.zip": "f34102210bbe1dcac9595a8e5fa7cb293de53cc3e41ed3e31c88c3322fc8c98c"
     }
   },
   "marine-fisheries-app": {
     "repository": "Chumaniac",
-    "tag": "marine-desktop-2026.12.23.1",
-    "commit": "6e2a51a5e2c6a6b4c455d8fd80194896790a959c",
+    "tag": "marine-desktop-2026.12.24",
+    "commit": "734b259e0f6321f25142a4815a1bff4c08ee1c19",
     "files": {
-      "Marine-offline-linux-x64.tar.gz": "1e6277e6f0a867e195e8aa6f1d7ed2c84a4142bfd99d685bf62bf9cebfe50680",
-      "Marine-offline-windows-x64.zip": "1347fea62889f5795d10b2d00c4f5ea7e8d8bdc9674873069dedda551663fa1f"
+      "Marine-offline-linux-x64.tar.gz": "d492972aff94921cdfbedd707b061a8b377c1bd56757876b0114d197e672b9e1",
+      "Marine-offline-windows-x64.zip": "5b604bec60be417df688a1c25903d06406650f931d82de50c9063ea67666a038"
     }
   },
   "haptic-bridge-app": {
     "repository": "Chumaniac",
-    "tag": "hapticbridge-desktop-2026.12.23.1",
-    "commit": "6e2a51a5e2c6a6b4c455d8fd80194896790a959c",
+    "tag": "hapticbridge-desktop-2026.12.24",
+    "commit": "734b259e0f6321f25142a4815a1bff4c08ee1c19",
     "files": {
-      "HapticBridge-offline-linux-x64.tar.gz": "ba86f3115f303471378cb71662762bec1e237a4b9adbb4c25ee6943ff6e1fb90",
-      "HapticBridge-offline-windows-x64.zip": "061db8a80e288e9c3947e1f3f3bf9b878885462bb8ba7fed1cf3e35a4f1a05a6",
-      "HapticBridge-workbench-linux-x64.tar.gz": "0a162a12cd189ba04b6dc3479092c512ef38b8331334060a2cc975d19b8d711e",
-      "HapticBridge-workbench-windows-x64.zip": "5b52666544e2a12011741150179bed9481712da88eae01d7408430c7c409eb04"
+      "HapticBridge-offline-linux-x64.tar.gz": "f35d6325df6374c54a0af12d860d0c5f0c10ddfc6c9da13a44ab150a9a5c6b83",
+      "HapticBridge-offline-windows-x64.zip": "98c052710d81a30c4151ad395f0b35e1b1735411e4bbfbc5b8e795b78809cc97",
+      "HapticBridge-workbench-linux-x64.tar.gz": "a9273153c38c3235a16ed2bdfea1f70c5f022ac8d6d968ba33f8a8523c2a954a",
+      "HapticBridge-workbench-windows-x64.zip": "606a8797c18c8c0a7ec118f704d785828a1c584b6cb52c438039ea906602c975"
     }
   },
   "shiye-notes": {
-    "tag": "desktop-2026.12.23.1",
-    "commit": "705a1a88d78e0c4200b24d830c0fe8c72da18b9d",
+    "tag": "desktop-2026.12.24",
+    "commit": "1c6129e052c75c37f3c238c3182603af5160168f",
     "files": {
-      "ShiyeNotes-offline-windows-x64.zip": "302d6aa7aa29bf959710b5f507a7070471d0b07a78ee5a0e6b2bdc6e77bd243a",
-      "ShiyeNotes-offline-linux-x64.tar.gz": "b2f28236359fe864a9a60f9c8e01a72d015471625b145c4fd33089136634bed0"
+      "ShiyeNotes-offline-windows-x64.zip": "a4ccb37dcbc34a226405d28b1998d5fd2fa794e9fad251884460c3c2871c32f2",
+      "ShiyeNotes-offline-linux-x64.tar.gz": "5978d462e925b650de0cc7f29e358e9a44beb2cec2658236364883348fad124d"
     }
   }
 }
