@@ -348,3 +348,14 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   #rhythm-guide button {min-height:44px;width:100%;text-align:center}
 }
 
+
+.peak-mix { color:inherit; font-size:14px; background:color-mix(in srgb,currentColor 5%,transparent); border:1px solid color-mix(in srgb,currentColor 15%,transparent); padding:0 14px; margin-block:10px; border-radius:10px }
+.peak-mix summary { cursor:pointer; padding:11px 0; min-height:44px; font-weight:550 }
+.peak-mix summary span { font-weight:400; margin-inline-start:10px; font-variant-numeric:tabular-nums; font-size:13px }
+.peak-mix > div { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px 12px; padding-bottom:12px }
+.peak-mix #peak-output { text-align:right; background:none; font:600 16px ui-monospace,monospace; color:inherit; padding:0; margin:0 }
+.peak-mix label[for=peak-target] { font:inherit; margin:0; color:inherit }
+.peak-mix #peak-target { display:block; padding:0; margin:0; width:100%; min-width:0; min-height:36px; accent-color:inherit; cursor:pointer }
+.peak-mix #apply-peak { color:inherit; font:inherit; padding:6px 12px; border-radius:7px; min-height:40px; border:1px solid color-mix(in srgb,currentColor 40%,transparent); background:color-mix(in srgb,currentColor 9%,transparent) }
+.peak-mix button:disabled { opacity:.5 }
+.peak-mix small { grid-column:1/-1; line-height:1.6 }

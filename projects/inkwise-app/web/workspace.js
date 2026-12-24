@@ -1066,6 +1066,30 @@ Object.assign(errors,{
   REVISION_FEEDBACK_MISMATCH:'原意见清单已变化，请重新读取。',
   REVISION_REVIEW_INCOMPLETE:'请逐项记录原意见的处理情况，再确认。',
 });
+const kindOf=([left,right])=>!left.textContent?'add':!right.textContent?'remove':'rewrite';
+let chosenKind='all';
+const kindLabels={all:'全部',add:'新增',rewrite:'改写',remove:'删除'};
+function showKinds(items){
+  chosenKind='all';
+  $('revision-kinds').hidden=!items.length;
+  if(!items.length)return;
+  const count={all:items.length,add:0,rewrite:0,remove:0};
+  for(const item of items)count[kindOf(item)]++;
+  $('review-meter').max=items.length;
+  $('review-meter').value=0;
+  for(const [kind,label] of Object.entries(kindLabels)){
+    const button=$('kind-'+kind);
+    button.textContent=label+' '+count[kind];
+    button.disabled=!count[kind];
+    button.setAttribute('aria-pressed',String(kind===chosenKind));
+    button.onclick=()=>{
+      $('kind-'+chosenKind).setAttribute('aria-pressed','false');
+      chosenKind=kind;
+      button.setAttribute('aria-pressed','true');
+      filterRevisionMarks();
+    };
+  }
+}
 let allRevisionMarks=[], revisionMarks=[], changeAt=-1;
 // Object identity keeps repeated sentences distinct. Nothing is saved with the grade.
 const seenChanges=new Set();
@@ -1079,12 +1103,14 @@ onlyUnread.addEventListener('click',()=>{
   filterRevisionMarks();
 });
 function emptyReading(){
+  $('review-meter').value=seenChanges.size;
   $('reading-progress').hidden=!unreadOnly;
   $('mark-read').hidden=true;
   $('next-unread').hidden=true;
   $('reading-status').textContent=seenChanges.size===allRevisionMarks.length?'本次已全部看完':'当前筛选没有未看项';
 }
 function updateReading(){
+  $('review-meter').value=seenChanges.size;
   const item=revisionMarks[changeAt];
   $('reading-progress').hidden=!item;
   if(!item)return;
@@ -1137,6 +1163,7 @@ function resetMarks(){
   onlyUnread.textContent='只看未看';
   seenChanges.clear();
   $('reading-progress').hidden=true;
+  showKinds([]);
   allRevisionMarks=[];revisionMarks=[];changeAt=-1;
   $('change-search').value='';
   $('change-search').hidden=true;
@@ -1204,6 +1231,7 @@ function renderPassages(parts,key=''){
     allRevisionMarks.push([left,right]);
   }
   $('change-search').hidden=!allRevisionMarks.length;
+  showKinds(allRevisionMarks);
   const prior=readingHistory.get(key);
   if(prior && prior.size===allRevisionMarks.length){
     for(const i of prior.seen)seenChanges.add(allRevisionMarks[i]);
@@ -1218,6 +1246,7 @@ function filterRevisionMarks(preferred){
   changeAt=-1;
   const query=$('change-search').value.toLowerCase();
   revisionMarks=query ? allRevisionMarks.filter(pair=>pair.some(mark=>mark.textContent.toLowerCase().includes(query))) : allRevisionMarks;
+  if(chosenKind!=='all')revisionMarks=revisionMarks.filter(item=>kindOf(item)===chosenKind);
   if(unreadOnly)revisionMarks=revisionMarks.filter(item=>!seenChanges.has(item));
   unreadCount=revisionMarks.length;
   for(const item of revisionMarks)if(seenChanges.has(item))unreadCount--;

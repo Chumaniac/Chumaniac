@@ -1,6 +1,6 @@
 import { preset, maxFileBytes } from './preset.js';
 
-import { fitPeriod, mergeSteps, splitStep, retimeSteps, playbackPosition, androidWaveform, appleHapticPattern, trailingPauseMs, validatedPeriod, amplitude, readLibrary, copyName, patternLimit } from './android-waveform.js';
+import { scalePeak, fitPeriod, mergeSteps, splitStep, retimeSteps, playbackPosition, androidWaveform, appleHapticPattern, trailingPauseMs, validatedPeriod, amplitude, readLibrary, copyName, patternLimit } from './android-waveform.js';
 
 const showPageError = () => { document.querySelector('#page-error').hidden = false; };
 window.addEventListener('error', showPageError);
@@ -29,7 +29,7 @@ for (const button of [lensApple, lensAndroid]) button.onclick = () => {
 };
 const list = document.querySelector('#steps');
 const trace = document.querySelector('#trace');
-const output = document.querySelector('output');
+const output = document.querySelector('.play-meta output');
 const platformPreview = document.querySelector('#android-preview');
 const platformRows = document.querySelector('#android-steps');
 const platformSummary = document.querySelector('#android-summary');
@@ -584,6 +584,37 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 window.addEventListener('pagehide', pauseAtCurrentTime);
 reduceMotion.addEventListener('change', pauseAtCurrentTime);
 
+const peakTarget = document.querySelector('#peak-target');
+const peakSource = document.querySelector('#peak-source');
+const peakOutput = document.querySelector('#peak-output');
+const peakApply = document.querySelector('#apply-peak');
+let originalPeak = 0;
+peakTarget.oninput = event => {
+  event.stopPropagation();
+  peakOutput.textContent = peakTarget.value + '%';
+  peakApply.disabled = !originalPeak || peakTarget.valueAsNumber === originalPeak;
+};
+function resetPeak(peak) {
+  originalPeak = peak > 0 && peak <= 100 ? peak : 0;
+  peakSource.textContent = originalPeak ? '当前峰值 ' + peak + '%' : peak === 0 ? '全是停顿' : '请核对强度';
+  peakTarget.disabled = !originalPeak;
+  peakTarget.value = String(originalPeak || 1);
+  peakOutput.textContent = originalPeak ? originalPeak + '%' : '—';
+  peakApply.disabled = true;
+}
+peakApply.onclick = () => {
+  if (!form.reportValidity()) return;
+  try {
+    const {draft, cycles} = readDraft();
+    const next = scalePeak(draft, cycles, peakTarget.valueAsNumber);
+    recordEdit();
+    next.forEach((step,i) => { steps[i].level.value = String(step.value); });
+    editorDirty = true;
+    refresh(true);
+    status.textContent = '已调整整段强度，可用撤销还原。';
+    peakTarget.focus({preventScroll:true});
+  } catch (error) { status.textContent = error.message; }
+};
 function refresh(changed) {
   resetPlayback();
   shapeChanged ||= changed;
@@ -592,6 +623,7 @@ function refresh(changed) {
   if (!invalid && form.checkValidity()) preview(true);
 }
 function clear(message) {
+  resetPeak(NaN);
   resetPlayback();
   dividers.removeAttribute('d');
   jumpSteps.hidden = true;
@@ -689,6 +721,7 @@ function preview(validForm = false) {
     play.disabled = scrub.disabled = false;
   }
   if (shapeChanged) {
+    resetPeak(Math.max(...draft.map(step => step.value)));
     showRhythm(draft, period);
     let elapsed=0;
     const points = ['M0 120'];

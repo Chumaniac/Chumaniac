@@ -78,22 +78,31 @@ SOFTWARE.
 </dialog>
         <dialog id="revision" aria-labelledby="revision-title">
           <header><h2 id="revision-title">对照两稿</h2><button type="button" class="button secondary" id="close-revision">关闭</button></header>
+          <div class="draft-head">
+            <button type="button" id="draft-toggle" aria-expanded="true" aria-controls="draft-editor" hidden>编辑修改稿</button>
+            <button type="button" id="save-revision" disabled>下载修改稿 .txt</button>
+          </div>
+          <div id="draft-editor">
           <p id="revision-note">选出还要修改的句子，下载返修单。编辑任一稿会重置标记，修改稿和标记不随报告保存。</p>
-          <label for="revision-text">修改稿</label>
+          <div class="draft-tools"><label for="revision-text">修改稿</label>
+            <button type="button" id="start-revision">从原稿开始</button>
+          </div>
           <textarea id="revision-text" rows="4" spellcheck="false" autocomplete="off" placeholder="粘贴修改后的作文，最多 15,000 字符" aria-describedby="revision-note"></textarea>
           <div class="revision-actions">
             <button type="button" class="button primary" id="run-comparison">查看改动</button>
             <button type="button" class="button secondary" id="revision-example">看看修改示例</button>
-            <button type="button" class="button secondary" id="export-changes" hidden>下载当前清单</button>
             <button type="button" class="button secondary" id="clear-revision">清空修改稿</button>
           </div>
+          </div>
+          <div id="revision-kinds" class="revision-kinds" role="group" aria-label="按改动类型筛选" hidden>
+  <button type="button" id="kind-all">全部</button><button type="button" id="kind-add">新增</button>
+  <button type="button" id="kind-rewrite">改写</button><button type="button" id="kind-remove">删除</button>
+  <progress id="review-meter" aria-label="全篇已看进度" max="1" value="0"></progress>
+</div>
           <div class="revision-actions"><strong id="revision-result" role="status"></strong>
             <div id="jump-control" hidden>跳至第 <input id="jump-change" type="number" inputmode="numeric" min="1" step="1" aria-label="改动序号"> 处 <button type="button" id="go-change" class="button secondary">前往</button></div>
             <input type="search" id="change-search" maxlength="128" aria-label="在改动中查找" placeholder="在改动中查找" autocomplete="off" spellcheck="false" hidden>
-            <select id="change-kind" aria-label="筛选改动" hidden>
-              <option value="all">全部改动</option><option value="add">只看新增</option>
-              <option value="remove">只看删除</option><option value="rewrite">只看改写</option>
-            </select>
+
             <select id="change-picker" aria-label="跳到指定改动" hidden></select>
             <button class="button secondary" id="revision-back" aria-keyshortcuts="Shift+F7" title="Shift + F7" hidden>上一处</button><button class="button secondary" id="revision-forward" aria-keyshortcuts="F7" title="F7" hidden>下一处</button>
           </div>
@@ -112,6 +121,7 @@ SOFTWARE.
             <span id="return-count" role="status"></span>
             <button type="button" class="button primary" id="return-download" disabled>下载全部返修项</button>
           </div>
+          <button type="button" class="button secondary" id="export-changes" hidden>下载当前清单</button>
           <button type="button" id="find-sentence" class="button secondary" hidden>定位原文</button>
           <button type="button" class="button secondary" id="find-revision" hidden>定位修改稿</button>
         </dialog>

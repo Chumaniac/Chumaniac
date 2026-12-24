@@ -86,3 +86,15 @@ p, li, label, blockquote, small, pre { overflow-wrap: anywhere; }
   :focus-visible { outline-color: Highlight; }
   button, input, select, textarea { border-color: ButtonText; }
 }
+
+/* The public and local review desks use the same change legend. */
+.revision-kinds:not([hidden]), .draft-tools { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:12px 0 8px }
+.revision-kinds:not([hidden]) { padding:8px; background:var(--surface-muted); border-radius:10px }
+.revision-kinds button,.draft-tools button { background:transparent; color:var(--text-primary); padding:7px 12px; font:inherit; font-size:13px; min-height:36px; border-radius:7px; border:1px solid transparent; cursor:pointer; font-variant-numeric:tabular-nums }
+.revision-kinds button[aria-pressed=true] { background:var(--brand); color:var(--brand-foreground); font-weight:600 }
+.revision-kinds button:disabled { opacity:.55; cursor:default }
+.revision-kinds button:enabled:hover,.draft-tools button:enabled:hover { border-color:var(--brand) }
+.revision-kinds progress { flex:1 1 90px; height:7px; max-width:190px; margin-inline:8px; accent-color:var(--success) }
+.draft-tools label { margin-right:auto }
+.draft-tools button { color:var(--brand); border-color:var(--border) }
+@media(max-width:600px){ .revision-kinds button { padding-inline:6px; flex:1 0 auto; min-height:44px } .revision-kinds progress { flex-basis:100%; max-width:none } .draft-tools button { min-height:44px } }

@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='marine-shell-v50';
-const ASSETS=['/','/index.html','/style.css?v=45','/app.js?v=47','/charts.js?v=35','/fonts/inter-latin-variable.woff2'];
+const CACHE='marine-shell-v51';
+const ASSETS=['/','/index.html','/style.css?v=46','/app.js?v=48','/charts.js?v=35','/fonts/inter-latin-variable.woff2'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('marine-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // Serve one complete version of the static shell. Session and API requests always bypass it.

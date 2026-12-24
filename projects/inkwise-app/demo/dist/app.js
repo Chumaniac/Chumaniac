@@ -611,7 +611,30 @@ function downloadReport(){
 }
 const revision=$('revision'), secondDraft=$('revision-text');
 let allChanges=[], differences=[], position=0;
-const changeKind=$('change-kind');
+let chosenKind='all';
+const kindLabels={all:'全部',add:'新增',rewrite:'改写',remove:'删除'};
+function showKinds(items){
+  chosenKind='all';
+  $('revision-kinds').hidden=!items.length;
+  if(!items.length)return;
+  const count={all:items.length,add:0,rewrite:0,remove:0};
+  for(const item of items)count[kindOf(item)]++;
+  $('review-meter').max=items.length;
+  $('review-meter').value=0;
+  for(const [kind,label] of Object.entries(kindLabels)){
+    const button=$('kind-'+kind);
+    button.textContent=label+' '+count[kind];
+    button.disabled=!count[kind];
+    button.setAttribute('aria-pressed',String(kind===chosenKind));
+    button.onclick=()=>{
+      $('kind-'+chosenKind).setAttribute('aria-pressed','false');
+      chosenKind=kind;
+      button.setAttribute('aria-pressed','true');
+      filterChanges();
+    };
+  }
+}
+
 const kindOf = change => !change.from ? 'add' : !change.to ? 'remove' : 'rewrite';
 const changeSearch=$('change-search');
 const exportChanges=$('export-changes');
@@ -656,12 +679,14 @@ onlyUnread.addEventListener('click',()=>{
   filterChanges();
 });
 function emptyReading(){
+  $('review-meter').value=seenChanges.size;
   $('reading-progress').hidden=!unreadOnly;
   $('mark-read').hidden=true;
   $('next-unread').hidden=true;
   $('reading-status').textContent=seenChanges.size===allChanges.length?'本次已全部看完':'当前筛选没有未看项';
 }
 function updateReading(){
+  $('review-meter').value=seenChanges.size;
   const item=differences[position];
   $('reading-progress').hidden=!item;
   if(!item)return;
@@ -697,6 +722,17 @@ $('next-unread').addEventListener('click',()=>{
     }
   }
 });
+function editRevision(visible){
+  const toggle=$('draft-toggle');
+  $('draft-editor').hidden=!visible;
+  toggle.hidden=!allChanges.length;
+  toggle.setAttribute('aria-expanded',String(visible));
+  toggle.textContent=visible?'收起修改稿':'编辑修改稿 · '+codePointLength(secondDraft.value)+' 字符';
+}
+$('draft-toggle').onclick=()=>{
+  editRevision($('draft-editor').hidden);
+  if(!$('draft-editor').hidden)secondDraft.focus();
+};
 function clearChanges(message=''){
   unreadOnly=false;
   onlyUnread.setAttribute('aria-pressed','false');
@@ -706,10 +742,10 @@ function clearChanges(message=''){
   $('return-strip').hidden=true;
   $('reading-progress').hidden=true;
   allChanges=[];
+  editRevision(true);
   changeSearch.hidden=true;
   changeSearch.value='';
-  changeKind.hidden=true;
-  changeKind.value='all';
+  showKinds([]);
   $('change-picker').replaceChildren();$('change-picker').hidden=true;
   $('jump-control').hidden=true;
   $('jump-change').value='';
@@ -722,6 +758,7 @@ function clearChanges(message=''){
 }
 function resetRevision(){
   secondDraft.value='';
+  $('save-revision').disabled=true;
   clearChanges();
 }
 $('compare-revision').onclick=()=>{
@@ -742,7 +779,21 @@ $('clear-revision').onclick=()=>{
   resetRevision();
   secondDraft.focus();
 };
-secondDraft.oninput=()=>clearChanges();
+secondDraft.oninput=()=>{
+  $('save-revision').disabled=!secondDraft.value.trim();
+  clearChanges();
+};
+$('start-revision').onclick=()=>{
+  if(secondDraft.value&&!window.confirm('用原稿替换当前修改稿并清空已看和返修标记？'))return;
+  secondDraft.value=$('essay').value;
+  secondDraft.oninput();
+  secondDraft.focus();
+  secondDraft.setSelectionRange(0,0);
+};
+$('save-revision').onclick=()=>{
+  if(!secondDraft.value.trim())return;
+  downloadFile(new Blob(['\uFEFF',secondDraft.value],{type:'text/plain;charset=utf-8'}),'inkwise-revision.txt');
+};
 function showChange(index){
   const change=differences[index];
   if(!change)return;
@@ -779,33 +830,27 @@ function showChange(index){
   }
 }
 function compareDrafts(){
+  $('save-revision').disabled=!secondDraft.value.trim();
   const text=secondDraft.value, original=$('essay').value;
   if(!text.trim())return clearChanges('请先粘贴修改稿。');
   if(codePointLength(text)>15000 || codePointLength(original)>15000)return clearChanges('每篇最多 15,000 字符，请精简后再对照。');
   if(allChanges.length){filterChanges();return;}
   allChanges=revisionChanges(original,text);
   if(!allChanges.length)return clearChanges('两稿文字相同。');
-  changeKind.value='all';
+  showKinds(allChanges);
+  editRevision(false);
+  revision.scrollTop=0;
+  $('draft-toggle').focus({preventScroll:true});
   changeSearch.hidden=false;
   changeSearch.value='';
-  changeKind.hidden=allChanges.length<2;
-  const counts={add:0,remove:0,rewrite:0};
-  for(const change of allChanges)counts[kindOf(change)]++;
-  for(const option of changeKind.options){
-    const kind=option.value;
-    if(kind==='all')continue;
-    option.disabled=!counts[kind];
-    option.textContent=changeNames[kind]+' · '+counts[kind];
-  }
   filterChanges();
 }
-changeKind.onchange=filterChanges;
 changeSearch.oninput=filterChanges;
 function filterChanges(preferred){
   const current=differences[position];
   const query=changeSearch.value.toLowerCase();
   differences=allChanges.filter(item=>
-    (changeKind.value==='all'||kindOf(item)===changeKind.value) &&
+    (chosenKind==='all'||kindOf(item)===chosenKind) &&
     (!query||item.from.toLowerCase().includes(query)||item.to.toLowerCase().includes(query)));
   if(unreadOnly)differences=differences.filter(item=>!seenChanges.has(item));
   exportChanges.hidden=!differences.length;
@@ -874,6 +919,7 @@ $('find-sentence').onclick=()=>{
 };
 $('find-revision').onclick=()=>{
   const {targetStart,targetEnd}=differences[position];
+  editRevision(true);
   locateDraft(secondDraft,targetStart,targetEnd);
 };
 function locateDraft(essay,start,end){

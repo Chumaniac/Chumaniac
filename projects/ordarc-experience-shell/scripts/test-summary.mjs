@@ -132,3 +132,13 @@ const adjacent = Function('return '+script.match(/function adjacentRange[\s\S]*?
 assert.deepEqual(adjacent('2024-02-27','2024-02-28',1),['2024-02-29','2024-03-01']);
 assert.deepEqual(adjacent('2024-01-02','2024-01-01',-1),['2023-12-31','2023-12-30']);
 assert.deepEqual(adjacent('2024-03-09','2024-03-11',1),['2024-03-12','2024-03-14']);
+
+const planWeekdays = Function("shiftDate","weekdayCodes",
+  script.match(/function dayNumber[^\n]+/)[0] + "\nreturn " + script.match(/function weekdayPlan[\s\S]*?\n  }/)[0])(
+  (day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10), ['MO','TU','WE','TH','FR','SA','SU']);
+const leapMonth={first:'2024-02-01',range:true,count:29};
+assert.deepEqual(planWeekdays(leapMonth,31),{first:'2024-02-01',last:'2024-02-29',count:21,byDay:'MO,TU,WE,TH,FR'});
+assert.deepEqual(planWeekdays(leapMonth,96),{first:'2024-02-03',last:'2024-02-25',count:8,byDay:'SA,SU'});
+assert.equal(planWeekdays({...leapMonth,count:2},96).count,0);
+assert.equal(planWeekdays(leapMonth,null),null);
+assert.equal(planWeekdays({first:'2024-12-31',range:true,count:3},4).first,'2025-01-01');

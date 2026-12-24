@@ -397,3 +397,12 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 .heat-leaders button {min-height:40px;overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
 #heat-rows [data-chosen] td {background:color-mix(in srgb,currentColor 9%,transparent);font-weight:600}
 
+
+.sample-nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px; margin:12px 0; border-radius:12px; background:color-mix(in srgb,currentColor 5%,transparent) }
+.sample-nav > div { flex:1 1 180px; min-width:0; display:grid; gap:7px }
+.sample-nav strong { font-size:14px; font-variant-numeric:tabular-nums }
+.sample-nav progress { width:100%; height:7px; accent-color:var(--primary,currentColor) }
+.sample-nav button { min-height:42px; padding:6px 12px; font-size:13px; margin:0 }
+@media(max-width:540px){.sample-nav>div{flex-basis:100%}.sample-nav button{flex:1;min-height:44px}}
+
+#review-image:not([hidden]) {display:block; width:100%; max-height:420px; object-fit:contain; background:#0d252c; border-radius:8px; margin-block:12px}

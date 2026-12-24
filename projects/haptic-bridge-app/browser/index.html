@@ -97,6 +97,13 @@ SOFTWARE.
   <label>强度 <span id="level-value"></span><input type="range" id="level-slider" min="0" max="100" step="1"></label>
   <label>时长 <span id="time-value"></span><input type="range" id="time-slider" min="100" max="30000" step="1"></label>
 </div>
+<details class="peak-mix">
+  <summary>整段调强度 <span id="peak-source"></span></summary>
+  <div><label for="peak-target">目标峰值</label><span id="peak-output" aria-live="polite"></span>
+  <input type="range" id="peak-target" min="1" max="100" step="1">
+  <button type="button" id="apply-peak">应用到整段</button>
+  <small>等比例调整，保留停顿和时长。只改草稿，不触发播放。</small></div>
+</details>
 <div class="duration-presets" role="group" aria-label="设置当前步骤时长">
   <span>快速定时</span>
   <button type="button" data-ms="100">100 ms</button>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mergeSteps, splitStep, retimeSteps, playbackPosition, fitPeriod, androidWaveform, appleHapticPattern, trailingPauseMs } from '../src/studio/web/android-waveform.ts';
+import { scalePeak, mergeSteps, splitStep, retimeSteps, playbackPosition, fitPeriod, androidWaveform, appleHapticPattern, trailingPauseMs } from '../src/studio/web/android-waveform.ts';
 
 test('AHAP skips silent events but preserves each start time across cycles', () => {
   const steps = [
@@ -141,4 +141,13 @@ test('fit a whole cycle exactly, including the final pause and every repetition'
   assert.deepEqual(fitPeriod(original,1,120000).map(s=>s.durationMs), [30000,30000,30000,30000]);
   for(const invalid of [399,120001,NaN,700.5]) assert.throws(()=>fitPeriod(original,1,invalid));
   assert.throws(()=>fitPeriod(original,10,60001));
+});
+
+test('peak edits preserve rests, timing and small pulses without changing the input', () => {
+  const source = [0,1,20,80].map(value => ({value,durationMs:250}));
+  assert.deepEqual(scalePeak(source, 2, 40).map(step=>step.value), [0,1,10,40]);
+  assert.deepEqual(scalePeak(source, 2, 100).map(step=>step.durationMs), [250,250,250,250]);
+  assert.equal(source[3]!.value,80);
+  assert.throws(()=>scalePeak(source, 2, 101));
+  assert.throws(()=>scalePeak(source.slice(0,1), 2, 20));
 });

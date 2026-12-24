@@ -73,6 +73,11 @@ SOFTWARE.
 <form id="revision-form" hidden><h3 id="revision-title"></h3><p id="revision-binding" class="hint"></p>
 <label for="revision-text">修订稿正文</label><textarea id="revision-text" rows="7" maxlength="30000" autocomplete="off" autocorrect="off" autocapitalize="off" required></textarea><div class="manuscript-tools" id="revision-text-tools"></div><p id="revision-length" class="hint"></p>
 <details id="revision-diff"><summary>逐处对照已保存的两稿</summary>
+<div id="revision-kinds" class="revision-kinds" role="group" aria-label="按改动类型筛选" hidden>
+  <button type="button" id="kind-all">全部</button><button type="button" id="kind-add">新增</button>
+  <button type="button" id="kind-rewrite">改写</button><button type="button" id="kind-remove">删除</button>
+  <progress id="review-meter" aria-label="全篇已看进度" max="1" value="0"></progress>
+</div>
 <div class="revision-jump"><strong id="change-count" role="status"></strong>
 <input type="search" id="change-search" maxlength="128" aria-label="在改动中查找" placeholder="在改动中查找" autocomplete="off" spellcheck="false" hidden>
 <select id="change-picker" aria-label="跳到指定改动"></select>

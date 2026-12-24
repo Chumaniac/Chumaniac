@@ -190,6 +190,15 @@ SOFTWARE.
             <option value="day">所选日期</option>
             <option value="range" disabled>整个区间（含首尾）</option>
           </select>
+          <div class="week-filter" id="week-filter" hidden>
+            <div role="group" aria-label="区间日程方式" class="week-options">
+              <button type="button" id="whole-event" aria-pressed="true">连续全天</button>
+              <button type="button" id="weekdays-only" aria-pressed="false">周一至五</button>
+              <button type="button" id="weekends-only" aria-pressed="false">仅周末</button>
+            </div>
+            <div id="weekday-buttons" role="group" aria-label="选择每周要安排的日期"></div>
+            <small id="week-hint" role="status"></small>
+          </div>
           <div class="recurrence">
             <label for="repeat-count">每周重复</label>
             <select id="repeat-count" aria-describedby="repeat-preview">

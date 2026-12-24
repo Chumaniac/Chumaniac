@@ -60,6 +60,44 @@ const civil=document.getElementById('civil');
     const [first,last] = [range ? startDay : civil.value, civil.value].sort();
     return {first, last, range, count: (Date.parse(last)-Date.parse(first))/86400000+1};
   }
+  const weekFilter=document.getElementById('week-filter');
+  const dayPicker=document.getElementById('weekday-buttons');
+  const weekdayCodes=['MO','TU','WE','TH','FR','SA','SU'];
+  // Null means one continuous all-day event. A mask makes separate day occurrences.
+  let chosenDays=null;
+  function dayNumber(date){return (new Date(date).getUTCDay()+6)%7;}
+  function weekdayPlan(dates, mask) {
+    if(!dates?.range || mask===null)return null;
+    const start=dayNumber(dates.first);
+    let count=0, first=dates.count, last=-1;
+    for(let i=0;i<7 && i<dates.count;i++){
+      if(!(mask & (1<<((start+i)%7))))continue;
+      const weeks=Math.floor((dates.count-1-i)/7);
+      count+=weeks+1;
+      first=Math.min(first,i);
+      last=Math.max(last,i+weeks*7);
+    }
+    return {count, first:count?shiftDate(dates.first,first):'', last:count?shiftDate(dates.first,last):'',
+      byDay:weekdayCodes.filter((_,i)=>mask&(1<<i)).join(',')};
+  }
+  const presets=[['whole-event',null],['weekdays-only',31],['weekends-only',96]];
+  for(const [id,value] of presets)document.getElementById(id).onclick=()=>{chosenDays=value;syncRangeToggle();saveRange();};
+  for(const [index,name] of Array.from('一二三四五六日').entries()){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=name;
+    button.setAttribute('aria-label','周'+name);
+    button.onclick=()=>{chosenDays=(chosenDays??0)^(1<<index);syncRangeToggle();saveRange();};
+    dayPicker.append(button);
+  }
+  function highlightPlan(dates) {
+    for(const cell of days.querySelectorAll('button[data-civil]')){
+      const date=cell.dataset.civil;
+      const active=dates?.range && chosenDays!==null && date>=dates.first && date<=dates.last;
+      cell.classList.toggle('scheduled',Boolean(active && (chosenDays & (1<<dayNumber(date)))));
+      cell.classList.toggle('skipped-day',Boolean(active && !(chosenDays & (1<<dayNumber(date)))));
+    }
+  }
   function syncRangeToggle(){
     const dates = exportDates();
     rangeToggle.hidden = eventScope.options[1].disabled;
@@ -74,7 +112,24 @@ const civil=document.getElementById('civil');
       : '请先选择有效日期';
     document.getElementById('export-count').textContent = dates ? dates.count + ' 天' : '';
     repeat.disabled=!dates||dates.range;
-    if(dates?.range)repeat.value='1';
+    weekFilter.hidden=!dates?.range;
+    repeat.closest('.recurrence').hidden=Boolean(dates?.range);
+    if(!dates?.range)chosenDays=null;
+    for(const [id,value] of presets)document.getElementById(id).setAttribute('aria-pressed',String(value===chosenDays));
+    Array.from(dayPicker.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(Boolean(chosenDays & (1<<i)))));
+    highlightPlan(dates);
+    const plan=weekdayPlan(dates,chosenDays);
+    if(plan)rangeToggle.textContent='区间 '+dates.count+' 天 · 已选 '+plan.count+' 天';
+    const note=document.getElementById('week-hint');
+    note.textContent='默认导出一个连续日程。点星期可改为逐日安排。';
+    if(plan){
+      const summary=plan.count?'共 '+plan.count+' 次 · 每次全天':'区间内没有选中的星期';
+      document.getElementById('export-count').textContent=summary;
+      note.textContent=plan.count?'首次 '+plan.first+' · 末次 '+plan.last+'，不计调休。':'请选择其他星期或扩大区间。';
+      saveCalendar.disabled=!plan.count;
+      saveCalendar.textContent=plan.count?'导出 '+plan.count+' 次日程':'请重新选期';
+      return;
+    }
     const weekly=weeklyDates(dates);
     const exceeds=weekly.some(date=>!validDay(date));
     saveCalendar.disabled=!dates||exceeds;
@@ -142,10 +197,14 @@ const civil=document.getElementById('civil');
     if (stored && stored.length < 64) {
       const pair = JSON.parse(stored);
       // Older sessions saved only the two endpoints and exported one day by default.
-      if (Array.isArray(pair) && (pair.length === 2 || (pair.length === 3 && pair[2] === 'range')) &&
+      if (Array.isArray(pair) && (pair.length === 2 || (pair[2] === 'range' &&
+          (pair.length === 3 || (pair.length === 4 && Number.isInteger(pair[3]) && pair[3]>=0 && pair[3]<=127)))) &&
           validDay(pair[0]) && validDay(pair[1])) {
         [startDay,civil.value] = pair;
-        if (pair[2] === 'range') eventScope.value = 'range';
+        if (pair[2] === 'range') {
+          eventScope.value = 'range';
+          chosenDays = pair[3] ?? null;
+        }
       }
     }
   } catch {} // Storage may be disabled for local files.
@@ -154,7 +213,10 @@ const civil=document.getElementById('civil');
       if (!startDay) sessionStorage.removeItem(rangeKey);
       else if (validDay(civil.value)) {
         const selection = [startDay,civil.value];
-        if (eventScope.value === 'range' && startDay !== civil.value) selection.push('range');
+        if (eventScope.value === 'range' && startDay !== civil.value) {
+          selection.push('range');
+          if(chosenDays!==null)selection.push(chosenDays);
+        }
         sessionStorage.setItem(rangeKey,JSON.stringify(selection));
       }
     } catch {}
@@ -178,7 +240,7 @@ const civil=document.getElementById('civil');
   function choosePeriod(month) {
     const range = presetRange(month);
     if (!range) return;
-    const before = {start:startDay, end:civil.value, scope:eventScope.value, trigger:month?monthButton:weekButton};
+    const before = {start:startDay, end:civil.value, scope:eventScope.value, weekdays:chosenDays, trigger:month?monthButton:weekButton};
     if (before.start === range[0] && before.end === range[1] && before.scope === 'range') return;
     previousSelection = before;
     [startDay,civil.value] = range;
@@ -194,6 +256,7 @@ const civil=document.getElementById('civil');
     startDay = start;
     civil.value = end;
     eventScope.value = scope;
+    chosenDays = previousSelection.weekdays;
     saveRange();
     updateCalendar();
     trigger.focus({preventScroll:true});
@@ -244,28 +307,32 @@ const civil=document.getElementById('civil');
   saveCalendar.onclick=()=>{
     const dates=exportDates();
     if(!dates)return;
+    const plan=weekdayPlan(dates,chosenDays);
+    if(plan && !plan.count)return;
     const {first,last,range}=dates;
+    const begins=plan?.first??first;
     const weekly=weeklyDates(dates);
     if(weekly.some(date=>!validDay(date)))return;
     // All-day events use civil dates. The end date is exclusive in iCalendar.
     const compact=date=>date.replaceAll('-','');
-    const next=new Date(Date.parse(last)+86400000).toISOString().slice(0,10);
+    const next=shiftDate(plan?begins:last,1);
     const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
     const title=document.getElementById('event-title').value.trim();
-    const id=title || weekly.length>1 ? Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+    const id=title || plan || weekly.length>1 ? Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
       : compact(first)+'-'+compact(last);
     const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ordarc//Calendar//ZH',
       'BEGIN:VEVENT','UID:ordarc-'+id+'@chumanic.com',
-      'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(first),'DTEND;VALUE=DATE:'+compact(next),
+      'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(begins),'DTEND;VALUE=DATE:'+compact(next),
+      ...(plan && plan.count>1?['RRULE:FREQ=WEEKLY;BYDAY='+plan.byDay+';COUNT='+plan.count]:[]),
       ...(weekly.length>1?['RRULE:FREQ=WEEKLY;COUNT='+weekly.length]:[]),
-      calendarSummary(title||'Ordarc '+first+(range?' 至 '+last:'')),'END:VEVENT','END:VCALENDAR',''];
+      calendarSummary(title||(plan?'Ordarc 日程':'Ordarc '+first+(range?' 至 '+last:''))),'END:VEVENT','END:VCALENDAR',''];
     const file=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'});
     const link=document.createElement('a');
     link.href=URL.createObjectURL(file);
     link.download='Ordarc-'+first+(range?'_'+last:'')+'.ics';
     try {
       link.click();
-      hint.textContent='打开下载的 .ics 文件即可添加到日历。'+(range?'包含起止两天。':'这是全天日程。');
+      hint.textContent='打开下载的 .ics 文件即可添加到日历。'+(plan?'共 '+plan.count+' 次，按所选星期安排。':range?'包含起止两天。':'这是全天日程。');
     } finally { setTimeout(()=>URL.revokeObjectURL(link.href),1000); }
   };
   let transition;
@@ -347,6 +414,7 @@ const civil=document.getElementById('civil');
       button.setAttribute('aria-pressed',String(selected));
       button.tabIndex=selected?0:-1;
     }
+    highlightPlan(exportDates());
   }
   function navigateCalendar(event){
     if(event.altKey||event.ctrlKey||event.metaKey||!civil.value||!civil.validity.valid)return;

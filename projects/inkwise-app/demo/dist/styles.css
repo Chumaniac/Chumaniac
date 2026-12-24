@@ -423,7 +423,7 @@ main { max-width:1296px; width:92%; padding:32px 0 0 }
   #revision-result {width:100%}
   .revision-actions:has(#revision-result) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #revision-result {grid-column:1/-1}
-  #revision .revision-actions :is(#change-picker,#change-kind,#jump-control,#change-search) {grid-column:1/-1;width:100%;min-width:0}
+  #revision .revision-actions :is(#change-picker,#jump-control,#change-search) {grid-column:1/-1;width:100%;min-width:0}
   #revision-note {margin-block:8px 16px}
   #revision #revision-text {max-height:20dvh}
   #revision .revision-actions {margin-top:12px}
@@ -610,8 +610,6 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #jump-change{width:6em;color:inherit;background:var(--surface-muted);border:1px solid transparent;border-radius:8px;padding:8px;min-height:44px;font-variant-numeric:tabular-nums}
 @media(max-width:640px){#jump-control{grid-column:1/-1}#revision .revision-actions:has(#jump-control:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#jump-change{flex:1;min-width:56px}}
 
-#change-kind{min-height:44px;max-width:100%;font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:8px;padding:6px 10px}
-#change-kind:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 #revision #measure-revision{position:absolute;visibility:hidden;height:0;min-height:0;overflow:hidden;pointer-events:none}
 
@@ -864,3 +862,25 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #report .quote-tools {display:flex;gap:8px;flex-wrap:wrap}
 #report .quote-tools button {width:auto;flex:1 1 auto}
 
+
+#revision .draft-head { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px; margin:10px 0 0 }
+#revision .draft-head button { min-height:40px; border:0; border-radius:7px; padding:6px 10px; font:inherit; font-size:14px; color:var(--brand); background:var(--surface-muted); cursor:pointer }
+#revision .draft-head button:enabled:hover { text-decoration:underline }
+#revision .draft-head #save-revision { margin-left:auto; color:var(--text-secondary); background:transparent }
+#revision .draft-head #save-revision:disabled { display:none }
+#revision .draft-tools { justify-content:space-between }
+#revision .revision-kinds progress { display:block; appearance:none; height:5px; border-radius:4px; overflow:hidden; background:var(--border); min-width:0; max-width:none }
+#revision .revision-kinds progress::-webkit-progress-bar { background:var(--border) }
+#revision .revision-kinds progress::-webkit-progress-value { background:var(--brand) }
+#revision #revision-text { margin-bottom:10px }
+#revision header { position:sticky; top:-32px; padding-block:8px; z-index:1; background:var(--surface-card) }
+@media(max-width:640px) {
+ #revision header { top:-16px }
+ #revision .draft-head button { padding-inline:6px; font-size:13px; min-height:42px }
+ #revision .revision-kinds { gap:4px; padding:6px }
+ #revision .revision-kinds button { padding-inline:3px; min-width:0; font-size:12px }
+ #revision .revision-actions:has(#revision-result) { margin-top:8px; gap:6px; grid-template-columns:1fr 1fr }
+ #revision .revision-actions #change-search, #revision .revision-actions #change-picker { grid-column:auto; font-size:13px }
+ #revision .revision-actions #change-picker:only-child { grid-column:1/-1 }
+ #revision .reading-progress { padding:6px; margin-bottom:9px }
+}

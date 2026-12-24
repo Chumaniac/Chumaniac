@@ -1,4 +1,4 @@
-import { fitPeriod, mergeSteps, splitStep, retimeSteps, androidWaveform, appleHapticPattern, trailingPauseMs, copyName } from './android-waveform.ts';
+import { scalePeak, fitPeriod, mergeSteps, splitStep, retimeSteps, androidWaveform, appleHapticPattern, trailingPauseMs, copyName } from './android-waveform.ts';
 import type { StudioState } from '../core.ts';
 import type { Persisted, PatternDraft, Library, Pattern } from '../schema.ts';
 
@@ -442,6 +442,41 @@ input('cycle-ms').addEventListener('keydown', event => {
   event.preventDefault();
   button('fit-cycle').click();
 });
+const peakTarget = input('peak-target');
+const peakSource = el('peak-source');
+const peakOutput = el('peak-output');
+const peakApply = button('apply-peak');
+let originalPeak = 0;
+peakTarget.oninput = event => {
+  event.stopPropagation();
+  peakOutput.textContent = peakTarget.value + '%';
+  peakApply.disabled = !originalPeak || peakTarget.valueAsNumber === originalPeak;
+};
+function resetPeak(peak: number) {
+  originalPeak = peak > 0 && peak <= 100 ? peak : 0;
+  peakSource.textContent = originalPeak ? '当前峰值 ' + peak + '%' : peak === 0 ? '全是停顿' : '请核对强度';
+  peakTarget.disabled = !originalPeak;
+  peakTarget.value = String(originalPeak || 1);
+  peakOutput.textContent = originalPeak ? originalPeak + '%' : '—';
+  peakApply.disabled = true;
+}
+peakApply.onclick = () => {
+  if (busy || !el<HTMLFormElement>('pattern-form').reportValidity()) return;
+  try {
+    const current = readDraft();
+    const steps = scalePeak(current.steps, current.cycles, peakTarget.valueAsNumber);
+    const previous = snapshotSteps('强度调整','peak-target');
+    clearError();
+    draft = {...current, steps};
+    dirty = true;
+    renderEditor();
+    stepUndo = previous;
+    button('undo-copy').textContent = '撤销强度调整';
+    button('undo-copy').hidden = false;
+    el('copy-state').textContent = '已调整整段强度。保存后才会更新模式。';
+    peakTarget.focus({preventScroll:true});
+  } catch (error) { fail(error); }
+};
 button('fit-cycle').onclick = () => {
   if (busy || !el<HTMLFormElement>('pattern-form').reportValidity()) return;
   try {
@@ -538,6 +573,7 @@ function updatePreview(changed: number | 'all' | 'metadata' = 'all'): void {
   el('total-duration').textContent = Number.isFinite(total) ? `${draft.steps.length} 步 · 合计 ${total % 100 === 0 ? (total / 1000).toFixed(1) : String(total / 1000)} 秒` : `${draft.steps.length} 步 · 总时长待核对`;
   input('pattern-cycles').setCustomValidity(Number.isFinite(total) && total <= 600000 ? '' : '总时长不能超过十分钟。');
   if (changed === 'metadata') return;
+  resetPeak(Math.max(...draft.steps.map(step => step.value)));
   refreshRhythm(draft.steps);
   function barFor(step: PatternDraft['steps'][number],index: number) {
     const bar = text('span', '');

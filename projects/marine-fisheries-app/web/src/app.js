@@ -106,7 +106,7 @@ function renderBatchDisposition(){
  const list=$('batch-disposition-items');list.replaceChildren(...summary.items.map(item=>{const row=document.createElement('li'),link=document.createElement('a'),detail=document.createElement('p');link.href='#'+item.target;link.textContent=item.title;detail.textContent=item.detail;row.append(link,detail);return row;}));
 }
 
-function clearVisible(resetForms=false){clearForecast();dashboardController?.abort();dashboardController=null;operationsView?.clear();lineageView?.clear(true);inputReviewEpoch++;inputReviewBusy=false;lockCollectionInputs(false);collectionInputs.clear();qualityCheck.reset();dataRequest++;classificationRequest++;collectionEpoch++;resetCollectionPages();collectionPage=[];legacyCollectionState=null;collectionMembersAvailable=false;collectionState={schema:1,items:[],activeId:null};registeredDevices=[];registeredSites=[];renderLegacyCollections();$('collection-members').replaceChildren();renderCollection();batchAfter='';batchBefore='';batchPageBusy=false;batchPageCached=false;traceContext=null;traceCursors={};traceRequest++;outboxCursor=0;$('outbox-list').replaceChildren();updateOutboxActions();for(const feedback of document.querySelectorAll('.form-feedback')){feedback.hidden=true;feedback.textContent='';}if(resetForms)for(const id of ['collection-form','batch-form','review-form','classify-form','evidence-form','transition-form','transfer-form','accept-form','transform-form','cold-form','site-form','device-form','environment-form','catch-form','data-import-form','resolve-cold-form'])$(id).reset();lastOverview=null;renderOverviewScope(null);charts?.clear();renderOverviewEmpty();for(const id of ['rows','heat-rows','geo-rows'])$(id).replaceChildren();$('count').textContent='—';$('prediction').textContent='未连接';$('age').textContent='—';$('pending').textContent='需登录';$('batch-list').replaceChildren();$('transform-parents').replaceChildren();$('classification').textContent='选择单鱼图片后开始识别';$('trace-result').textContent='选择批次后查询记录';$('review-list').replaceChildren();$('review-image').hidden=true;$('review-image').removeAttribute('src');currentEvidence=undefined;evidenceSelection=null;lastClassification=null;currentTrace=null;serverDashboard=null;pendingProjection=[];$('queue-filter').value='';renderQueue();visibleBatches=[];sourceEvents=[];sourceExportBinding=null;transferRecords=[];$('evidence-list').replaceChildren();$('queue-list').replaceChildren();$('monitor-result').textContent='尚未查询';$('incident-list').replaceChildren();$('ledger-job-list').replaceChildren();$('incident-note').value='';$('operations-state').textContent='尚未检查';for(const id of ['device-site','reading-device','catch-sources','cold-sources','cold-forecast','cold-issue-list','transfer-list','source-image-list'])$(id).replaceChildren();$('forecast-detail').textContent='尚未查询';$('transfer-state').textContent='暂无交接信息';$('data-result').textContent='尚未录入';dataEntryLoaded=false;dataEntryRefreshFailed=false;for(const id of ['device-site','reading-device'])delete $(id).dataset.requestedSelection;renderDataEntryGuidance();resetCatchSourceFilters();renderSourceImageDownload();renderBatchPage();}
+function clearVisible(resetForms=false){clearForecast();dashboardController?.abort();dashboardController=null;operationsView?.clear();lineageView?.clear(true);inputReviewEpoch++;inputReviewBusy=false;lockCollectionInputs(false);collectionInputs.clear();qualityCheck.reset();dataRequest++;classificationRequest++;collectionEpoch++;resetCollectionPages();collectionPage=[];legacyCollectionState=null;collectionMembersAvailable=false;collectionState={schema:1,items:[],activeId:null};registeredDevices=[];registeredSites=[];renderLegacyCollections();$('collection-members').replaceChildren();renderCollection();batchAfter='';batchBefore='';batchPageBusy=false;batchPageCached=false;traceContext=null;traceCursors={};traceRequest++;outboxCursor=0;$('outbox-list').replaceChildren();updateOutboxActions();for(const feedback of document.querySelectorAll('.form-feedback')){feedback.hidden=true;feedback.textContent='';}if(resetForms)for(const id of ['collection-form','batch-form','review-form','classify-form','evidence-form','transition-form','transfer-form','accept-form','transform-form','cold-form','site-form','device-form','environment-form','catch-form','data-import-form','resolve-cold-form'])$(id).reset();lastOverview=null;renderOverviewScope(null);charts?.clear();renderOverviewEmpty();for(const id of ['rows','heat-rows','geo-rows'])$(id).replaceChildren();$('count').textContent='—';$('prediction').textContent='未连接';$('age').textContent='—';$('pending').textContent='需登录';$('batch-list').replaceChildren();$('transform-parents').replaceChildren();$('classification').textContent='选择单鱼图片后开始识别';$('trace-result').textContent='选择批次后查询记录';resetReviewQueue();currentEvidence=undefined;evidenceSelection=null;lastClassification=null;currentTrace=null;serverDashboard=null;pendingProjection=[];$('queue-filter').value='';renderQueue();visibleBatches=[];sourceEvents=[];sourceExportBinding=null;transferRecords=[];$('evidence-list').replaceChildren();$('queue-list').replaceChildren();$('monitor-result').textContent='尚未查询';$('incident-list').replaceChildren();$('ledger-job-list').replaceChildren();$('incident-note').value='';$('operations-state').textContent='尚未检查';for(const id of ['device-site','reading-device','catch-sources','cold-sources','cold-forecast','cold-issue-list','transfer-list','source-image-list'])$(id).replaceChildren();$('forecast-detail').textContent='尚未查询';$('transfer-state').textContent='暂无交接信息';$('data-result').textContent='尚未录入';dataEntryLoaded=false;dataEntryRefreshFailed=false;for(const id of ['device-site','reading-device'])delete $(id).dataset.requestedSelection;renderDataEntryGuidance();resetCatchSourceFilters();renderSourceImageDownload();renderBatchPage();}
 let sessionOffline=false;
 function renderShift(){
  const connected=validQueueActor(actor);
@@ -584,14 +584,105 @@ databaseReady.then(async()=>{
  $('pending').textContent=String(pendingProjection.length);renderQueue();}else{clearVisible();status('离线身份租期已过，请联网重新认证。');}}
 });
 
-let reviewItems=[];
-let reviewLease=0, reviewGeneration=0;
-async function selectReview(){const id=$('review-list').value,generation=++reviewGeneration;reviewLease=0;$('review-image').hidden=true;$('review-form').querySelector('button').disabled=true;if(!id)return;
- try{const lease=await api(`/v1/reviews/${encodeURIComponent(id)}/claim`,{method:'POST'});if(generation!==reviewGeneration)return;reviewLease=lease.expiresAt;$('review-image').src=`/v1/reviews/${encodeURIComponent(id)}/image`;$('review-image').hidden=false;$('review-form').querySelector('button').disabled=false;}catch(error){status(error.message);}
+let reviewItems=[],reviewLease=0,reviewGeneration=0,reviewRequest=0;
+function reviewReady(ready){
+ const control=$('review-form').querySelector('button');
+ control.dataset.stateDisabled=String(!ready);
+ control.disabled=!ready||control.hasAttribute('aria-busy');
+ $('review-label').disabled=!ready;
 }
-async function loadReviews(){const data=await api('/v1/reviews');reviewItems=data.items;$('review-list').replaceChildren(...data.items.map((r,i)=>{const option=document.createElement('option');option.value=r.id;option.textContent=`样本 ${i+1} · ${r.id.slice(0,10)}`;return option;}));$('review-state').textContent=`待复核 ${data.queued} · 已复核 ${data.reviewed}`;selectReview();}
-action('load-reviews',loadReviews);$('review-list').addEventListener('change',selectReview);
-submit('review-form',async()=>{const item=reviewItems.find(r=>r.id===$('review-list').value);if(!item)throw new Error('请先加载待复核样本');if(reviewLease*1000<=Date.now()){await selectReview();throw new Error('复核租期已刷新，请确认后提交');}await api(`/v1/reviews/${item.id}/label`,{method:'POST',body:JSON.stringify({requestId:crypto.randomUUID(),expectedRevision:item.revision,label:$('review-label').value,groupId:$('review-group').value,notes:''})});await loadReviews();});
+function resetReviewQueue(){
+ reviewRequest++;
+ reviewGeneration++;
+ reviewItems=[];
+ reviewLease=0;
+ $('review-list').replaceChildren();
+ $('review-image').hidden=true;
+ $('review-image').removeAttribute('src');
+ $('review-label').value='';
+ $('review-group').value='';
+ $('review-prev').disabled=$('review-next').disabled=true;
+ $('review-position').textContent=$('review-state').textContent='尚未载入样本';
+ $('review-meter').value=0;
+ reviewReady(false);
+}
+async function selectReview(keepLabel=false){
+ const list=$('review-list'), id=list.value, generation=++reviewGeneration, image=$('review-image');
+ const current=()=>generation===reviewGeneration&&id===list.value;
+ reviewLease=0;
+ reviewReady(false);
+ if(!keepLabel)$('review-label').value='';
+ image.hidden=true;
+ image.removeAttribute('src');
+ $('review-prev').disabled=$('review-next').disabled=reviewItems.length<2;
+ const position='第 '+(list.selectedIndex+1)+' / '+reviewItems.length+' 个待复核';
+ $('review-position').textContent=id?position+' · 读取图片中':'当前没有待复核样本';
+ if(!id)return;
+ try{
+  const lease=await api('/v1/reviews/'+encodeURIComponent(id)+'/claim',{method:'POST'});
+  if(!current())return;
+  image.src='/v1/reviews/'+encodeURIComponent(id)+'/image';
+  await image.decode();
+  if(!current())return;
+  reviewLease=lease.expiresAt;
+  image.hidden=false;
+  reviewReady(true);
+  $('review-position').textContent=position;
+ }catch(error){
+  if(!current())return;
+  $('review-position').textContent='图片未就绪，请重新载入样本';
+  status(error.message);
+ }
+}
+async function loadReviews(){
+ const request=++reviewRequest;
+ const data=await api('/v1/reviews');
+ if(request!==reviewRequest)return;
+ reviewItems=data.items;
+ $('review-list').replaceChildren(...data.items.map((r,i)=>{
+  const option=document.createElement('option');
+  option.value=r.id;
+  option.textContent='样本 '+(i+1)+' · '+r.id.slice(0,10);
+  return option;
+ }));
+ $('review-state').textContent='待复核 '+data.queued+' · 已复核 '+data.reviewed;
+ $('review-meter').max=data.queued+data.reviewed||1;
+ $('review-meter').value=data.reviewed;
+ await selectReview();
+}
+function moveReview(step){
+ const list=$('review-list');
+ if(reviewItems.length<2||$('review-form').hasAttribute('aria-busy'))return;
+ list.selectedIndex=(list.selectedIndex+step+reviewItems.length)%reviewItems.length;
+ void selectReview();
+}
+$('review-prev').onclick=()=>moveReview(-1);
+$('review-next').onclick=()=>moveReview(1);
+action('load-reviews',loadReviews);
+$('review-list').addEventListener('change',()=>selectReview());
+submit('review-form',async()=>{
+ const item=reviewItems.find(r=>r.id===$('review-list').value);
+ if(!item)throw new Error('请先加载待复核样本');
+ if(reviewLease*1000<=Date.now()){await selectReview(true);throw new Error('请核对图片和标签，待图片就绪后再提交');}
+ const token=reviewGeneration;
+ const list=$('review-list');
+ list.disabled=true;
+ try{
+  await api('/v1/reviews/'+encodeURIComponent(item.id)+'/label',{method:'POST',body:JSON.stringify({
+   requestId:crypto.randomUUID(),expectedRevision:item.revision,label:$('review-label').value,groupId:$('review-group').value,notes:''
+  })});
+  if(token!==reviewGeneration)return;
+  reviewReady(false);
+  $('review-label').value='';
+  $('review-position').textContent='已提交，正在更新清单';
+  try {await loadReviews();}
+  catch(error){
+   if(token!==reviewGeneration)return;
+   $('review-position').textContent='已提交，请重新载入清单';
+   throw error;
+  }
+ }finally{list.disabled=false;}
+});
 
 function renderOutbox(data){
  outboxCursor=data.nextCursor;

@@ -55,6 +55,17 @@ export function retimeSteps(steps: readonly Step[], cycles: number, percent: 80 
   return next;
 }
 
+// Zero is an intentional rest. A quiet nonzero step must never round into a rest.
+export function scalePeak(steps: readonly Step[], cycles: number, target: number) {
+  validatedPeriod(steps, cycles);
+  const peak = Math.max(...steps.map(step => step.value));
+  if (!peak) throw Error('整段都是停顿，请先为某一步设置强度。');
+  if (!Number.isInteger(target) || target < 1 || target > 100) throw Error('目标峰值应为 1–100%。');
+  return steps.map(({value, durationMs}) => ({
+    value: value ? Math.max(1, Math.round(value * target / peak)) : 0, durationMs,
+  }));
+}
+
 export function amplitude(value: number) {
   return Math.round(value * 255 / 100);
 }

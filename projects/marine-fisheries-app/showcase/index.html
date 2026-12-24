@@ -184,6 +184,15 @@
       .sample progress{grid-column:1}
       .sample .sample-action{grid-area:1/2/3/3;flex-direction:column;gap:4px}
     }
+
+.sample-nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px; margin:12px 0; border-radius:12px; background:color-mix(in srgb,currentColor 5%,transparent) }
+.sample-nav > div { flex:1 1 180px; min-width:0; display:grid; gap:7px }
+.sample-nav strong { font-size:14px; font-variant-numeric:tabular-nums }
+.sample-nav progress { width:100%; height:7px; accent-color:var(--accent) }
+.sample-nav button { min-height:42px; padding:6px 12px; font-size:13px; margin:0 }
+@media(max-width:540px){.sample-nav>div{flex-basis:100%}.sample-nav button{flex:1;min-height:44px}}
+
+    #samples .sample[data-current=true] { background:color-mix(in srgb,var(--accent) 7%,transparent); box-shadow:inset 3px 0 var(--accent); padding-inline:12px; border-radius:7px }
     .sample progress{accent-color:var(--accent);width:100%;height:8px}
     #empty{padding:24px 16px;background:var(--surface-2);border-radius:8px;font-size:14px;text-align:center}
     @media(min-width:851px){
@@ -887,6 +896,12 @@ SOFTWARE.
           <label><input type="checkbox" id="pending-only" aria-controls="samples">只看待复核</label>
           <span class="caption" id="review-count" role="status"></span>
         </div>
+<div class="sample-nav" aria-label="复核进度" role="group">
+  <div><strong id="review-position" role="status">尚未载入样本</strong>
+    <progress id="review-meter" value="0" max="1" aria-label="已复核比例"></progress></div>
+  <button type="button" id="review-prev" disabled>← 上一个</button>
+  <button type="button" id="review-next" disabled>下一个 →</button>
+</div>
         <div class="review-tools">
           <span class="caption" id="review-action" role="status">刷新后可继续复核</span>
           <button type="button" id="undo-review" disabled>撤销上一步</button>
@@ -1376,6 +1391,22 @@ SOFTWARE.
       byId('review-action').textContent='已恢复本标签页的复核进度';
     }
   }catch{storageWarning();}
+  let reviewFocus = -1;
+  function showPending(list, step=0) {
+    const candidates = list.flatMap((item,i)=>item.pending ? [i] : []);
+    const previous = candidates.indexOf(reviewFocus);
+    if(!candidates.length) reviewFocus=-1;
+    else if(previous<0) reviewFocus=candidates.find(i=>i>reviewFocus) ?? candidates[0];
+    else reviewFocus=candidates[(previous+step+candidates.length)%candidates.length];
+    sampleRows.forEach(({row},i)=>row.dataset.current=String(i===reviewFocus));
+    const total=list.filter(item=>item.p < Number(byId('threshold').value)/100).length;
+    byId('review-meter').max=total||1;
+    byId('review-meter').value=total-candidates.length;
+    byId('review-position').textContent=reviewFocus<0 ? (total?'已完成本轮复核':'当前分数线下没有样本')
+      : list[reviewFocus].id+' · 待复核 '+(candidates.indexOf(reviewFocus)+1)+' / '+candidates.length;
+    byId('review-prev').disabled=byId('review-next').disabled=candidates.length<2;
+    if(step && reviewFocus>=0)sampleRows[reviewFocus].button.focus();
+  }
   function updateProgress(){
     renderSamples();
     try{
@@ -1387,6 +1418,7 @@ SOFTWARE.
   byId('clear-review').onclick=()=>{
     if(checked.size&&!confirm('清除本页的复核标记，恢复默认筛选？'))return;
     checked.clear();
+    reviewFocus=-1;
     edits.length=0;
     byId('pending-only').checked=false;
     byId('threshold').value='80';
@@ -1401,6 +1433,7 @@ SOFTWARE.
   byId('undo-review').onclick=()=>{
     if(!edits.length)return;
     const id=edits.pop();
+    reviewFocus=samples.findIndex(item=>item.id===id);
     toggleReview(id);
     byId('review-action').textContent='已撤销'+id+'的操作';
     const entry=sampleRows[samples.findIndex(sample=>sample.id===id)];
@@ -1418,11 +1451,12 @@ SOFTWARE.
     const actions=document.createElement('div'),button=document.createElement('button');
     actions.className='sample-action';button.type='button';
     button.onclick=()=>{
+      reviewFocus=samples.indexOf(sample);
       edits.push(sample.id);
       if(edits.length>50)edits.shift();
       toggleReview(sample.id);
       byId('review-action').textContent=sample.id+(checked.has(sample.id)?' 已复核':' 已取消标记');
-      if(row.hidden)(sampleRows.find(entry=>!entry.row.hidden)?.button??byId('undo-review')).focus();
+      if(row.hidden)(sampleRows[reviewFocus]?.button??byId('undo-review')).focus();
     };
     actions.append(tag,button);
     row.append(text,meter,actions);
@@ -1441,6 +1475,9 @@ SOFTWARE.
     byId('undo-review').disabled=!edits.length;
     byId('clear-review').disabled=!checked.size&&!byId('pending-only').checked&&threshold===.8;
     const visible=list.filter(item=>item.visible);
+    showPending(list);
+    byId('review-prev').onclick=()=>showPending(list,-1);
+    byId('review-next').onclick=()=>showPending(list,1);
     const score=byId('threshold').value+'%';
     byId('threshold-value').textContent=score;
     byId('threshold').setAttribute('aria-valuetext',score);

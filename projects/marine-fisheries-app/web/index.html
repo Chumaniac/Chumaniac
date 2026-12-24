@@ -8,7 +8,7 @@
     </title>
     <meta name="theme-color" content="#101e2b">
     <link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=45">
+    <link rel="stylesheet" href="/style.css?v=46">
   <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -883,7 +883,13 @@ SOFTWARE.
             </option>
           </select>
         </label>
-        <img width="640" height="360" loading="lazy" id="review-image" alt="待人工确认物种的水下图像" hidden>
+<div class="sample-nav" aria-label="复核进度" role="group">
+  <div><strong id="review-position" role="status">尚未载入样本</strong>
+    <progress id="review-meter" value="0" max="1" aria-label="已复核比例"></progress></div>
+  <button type="button" id="review-prev" disabled>← 上一个</button>
+  <button type="button" id="review-next" disabled>下一个 →</button>
+</div>
+        <img width="640" height="360" loading="eager" id="review-image" alt="待人工确认物种的水下图像" hidden>
         <form id="review-form">
           <label>
             人工物种标签
@@ -906,7 +912,7 @@ SOFTWARE.
             采集组（同航次或视频用同一编号）
             <input id="review-group" pattern="[a-zA-Z0-9_-]{3,128}" required placeholder="trip-20261010-camera01" name="review-group" autocomplete="off" spellcheck="false">
           </label>
-          <button>
+          <button disabled>
             提交人工复核
           </button>
         </form>
@@ -960,7 +966,7 @@ SOFTWARE.
         </p>
       </details>
     </main>
-    <script src="/app.js?v=47" defer>
+    <script src="/app.js?v=48" defer>
     </script>
   </body>
 </html>
