@@ -96,7 +96,11 @@ SOFTWARE.
         <form id="pattern-form">
 
           <div class="section-heading compact"><h3>强度预览</h3><span id="total-duration" class="muted"></span></div>
-          <div class="timeline-stage"><span class="timeline-scale" aria-hidden="true"><i>100%</i><i>50%</i><i>0%</i></span><div id="timeline" class="timeline" role="group" aria-label="点击节奏段编辑对应强度"></div></div><div class="step-inspector" role="group" aria-label="调整当前步骤">
+          <div class="rhythm-guide" id="rhythm-guide" role="group" aria-label="单轮节奏分布" hidden>
+  <span id="pulse-duration"></span><progress id="pulse-share" aria-label="每轮非零强度时长占比"></progress>
+  <button type="button" id="peak-jump" title="循环跳转到强度最高的步骤"></button>
+  <button type="button" id="rest-jump" title="循环跳转到停顿步骤"></button>
+</div><div class="timeline-stage"><span class="timeline-scale" aria-hidden="true"><i>100%</i><i>50%</i><i>0%</i></span><div id="timeline" class="timeline" role="group" aria-label="点击节奏段编辑对应强度"></div></div><div class="step-inspector" role="group" aria-label="调整当前步骤">
             <div class="step-pager">
               <button type="button" id="earlier-step" aria-label="上一步">‹</button>
               <strong id="editing-step"></strong>

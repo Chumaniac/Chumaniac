@@ -87,7 +87,11 @@ SOFTWARE.
 <g id="playhead" visibility="hidden" aria-hidden="true"><path d="M0 12V126" vector-effect="non-scaling-stroke"/><path class="needle" d="M-6 8H6L0 16Z"/></g></svg>
   <input type="range" id="wave-edge" aria-label="移动选中步骤的结束时间，保持单轮总时长" title="左右拖动调整相邻两步的时长" step="1" hidden>
   <input type="range" id="wave-level" aria-label="在波形上调整选中步骤的强度" title="上下拖动调整强度" min="0" max="100" step="1" hidden>
-</div><div class="axis" aria-hidden="true"><span>0 秒</span><span id="midpoint"></span><span id="endpoint"></span></div><div id="jump-steps" role="group" aria-label="跳到步骤，修改强度"></div><div class="fine-tune" role="group" aria-label="调整选中的步骤">
+</div><div class="axis" aria-hidden="true"><span>0 秒</span><span id="midpoint"></span><span id="endpoint"></span></div><div class="rhythm-guide" id="rhythm-guide" role="group" aria-label="单轮节奏分布" hidden>
+  <span id="pulse-duration"></span><progress id="pulse-share" aria-label="每轮非零强度时长占比"></progress>
+  <button type="button" id="peak-jump" title="循环跳转到强度最高的步骤"></button>
+  <button type="button" id="rest-jump" title="循环跳转到停顿步骤"></button>
+</div><div id="jump-steps" role="group" aria-label="跳到步骤，修改强度"></div><div class="fine-tune" role="group" aria-label="调整选中的步骤">
   <div class="step-switch"><button type="button" id="previous-step" aria-label="上一步">‹</button>
     <strong id="current-step">第 1 步</strong><button type="button" id="next-step" aria-label="下一步">›</button></div>
   <label>强度 <span id="level-value"></span><input type="range" id="level-slider" min="0" max="100" step="1"></label>

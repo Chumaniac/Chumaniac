@@ -595,6 +595,7 @@ function clear(message) {
   resetPlayback();
   dividers.removeAttribute('d');
   jumpSteps.hidden = true;
+  document.getElementById('rhythm-guide').hidden = true;
   shapeChanged = true;
   document.querySelector('#trace-fill').removeAttribute('d');
   document.querySelector('#selected-trace').removeAttribute('d');
@@ -650,6 +651,27 @@ function download(value, filename) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
+function showRhythm(data, period) {
+  const peak = Math.max(...data.map(step => step.value));
+  const rest = data.reduce((sum, step) => sum + (step.value === 0 ? step.durationMs : 0), 0);
+  const pulse = period - rest;
+  const meter = document.getElementById('pulse-share');
+  meter.max = period;
+  meter.value = pulse;
+  document.getElementById('pulse-duration').textContent = '每轮振动 ' + pulse / 1000 + ' 秒';
+  for (const isRest of [false, true]) {
+    const target = document.getElementById(isRest ? 'rest-jump' : 'peak-jump');
+    target.disabled = isRest ? !rest : !peak;
+    target.textContent = isRest ? (rest ? '停顿 ' + rest / 1000 + ' 秒 ↗' : '无停顿') : (peak ? '峰值 ' + peak + '% ↗' : '无振动');
+    target.onclick = () => {
+      for (let distance = 1; distance <= data.length; distance++) {
+        const pos = (selected + distance) % data.length;
+        if (data[pos].value === (isRest ? 0 : peak)) { selectStep(pos); break; }
+      }
+    };
+  }
+  document.getElementById('rhythm-guide').hidden = false;
+}
 function preview(validForm = false) {
   if (!validForm && !form.reportValidity()) return null;
   const {draft, cycles} = readDraft();
@@ -667,6 +689,7 @@ function preview(validForm = false) {
     play.disabled = scrub.disabled = false;
   }
   if (shapeChanged) {
+    showRhythm(draft, period);
     let elapsed=0;
     const points = ['M0 120'];
     // Share rows across edits so typing in one field keeps the other cells intact.

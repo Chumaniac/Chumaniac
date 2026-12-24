@@ -334,3 +334,17 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 }
 @media(max-height:805px){#main .studio-play-panel{position:static}}
 @media(max-width:930px){#main .play-path .play-stages{order:3;flex:1 1 100%;grid-template-columns:repeat(2,minmax(0,1fr))}#main .play-stages button{justify-content:flex-start;white-space:normal;padding:5px}}
+
+
+#rhythm-guide:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-block:10px;font-size:13px;font-variant-numeric:tabular-nums}
+#rhythm-guide progress {appearance:none;flex:1;min-width:48px;height:6px;overflow:hidden;border-radius:12px;border:none;background:var(--track);accent-color:var(--primary)}
+#rhythm-guide progress::-webkit-progress-bar {background:var(--track)}
+#rhythm-guide progress::-webkit-progress-value {background:var(--primary)}
+#rhythm-guide button {min-height:36px;padding:6px 10px;border-radius:8px;font-size:13px;background:var(--soft);border:1px solid var(--track);color:var(--ink)}
+#rhythm-guide button:is(:hover,:focus-visible):enabled {border-color:var(--primary);color:var(--primary)}
+@media(max-width:600px) {
+  #rhythm-guide:not([hidden]) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #rhythm-guide progress {width:100%;min-width:0}
+  #rhythm-guide button {min-height:44px;width:100%;text-align:center}
+}
+

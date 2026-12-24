@@ -505,12 +505,40 @@ for (const [position, id] of ['edit-strength','edit-length'].entries()) {
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
+function refreshRhythm(data: PatternDraft['steps']): void {
+  if (!data.length || data.some(s => !Number.isFinite(s.value) || s.value < 0 || s.value > 100 ||
+      !Number.isFinite(s.durationMs) || s.durationMs < 100 || s.durationMs > 30000)) {
+    el('rhythm-guide').hidden = true;
+    return;
+  }
+  const period = data.reduce((sum, step) => sum + step.durationMs, 0);
+  const peak = Math.max(...data.map(step => step.value));
+  const rest = data.reduce((sum, step) => sum + (step.value === 0 ? step.durationMs : 0), 0);
+  const pulse = period - rest;
+  const meter = el<HTMLProgressElement>('pulse-share');
+  meter.max = period;
+  meter.value = pulse;
+  el('pulse-duration').textContent = '每轮振动 ' + pulse / 1000 + ' 秒';
+  for (const isRest of [false, true]) {
+    const target = button(isRest ? 'rest-jump' : 'peak-jump');
+    target.disabled = isRest ? !rest : !peak;
+    target.textContent = isRest ? (rest ? '停顿 ' + rest / 1000 + ' 秒 ↗' : '无停顿') : (peak ? '峰值 ' + peak + '% ↗' : '无振动');
+    target.onclick = () => {
+      for (let distance = 1; distance <= data.length; distance++) {
+        const pos = (editingStep + distance) % data.length;
+        if (data[pos]!.value === (isRest ? 0 : peak)) { moveSelection(pos - editingStep); break; }
+      }
+    };
+  }
+  el('rhythm-guide').hidden = false;
+}
 function updatePreview(changed: number | 'all' | 'metadata' = 'all'): void {
   draft = readDraft();
   const total = draft.steps.reduce((sum, step) => sum + step.durationMs, 0) * draft.cycles;
   el('total-duration').textContent = Number.isFinite(total) ? `${draft.steps.length} 步 · 合计 ${total % 100 === 0 ? (total / 1000).toFixed(1) : String(total / 1000)} 秒` : `${draft.steps.length} 步 · 总时长待核对`;
   input('pattern-cycles').setCustomValidity(Number.isFinite(total) && total <= 600000 ? '' : '总时长不能超过十分钟。');
   if (changed === 'metadata') return;
+  refreshRhythm(draft.steps);
   function barFor(step: PatternDraft['steps'][number],index: number) {
     const bar = text('span', '');
     bar.style.setProperty('--strength', String(Math.min(100, Math.max(0, step.value || 0))));
