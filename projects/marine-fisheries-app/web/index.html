@@ -8,7 +8,7 @@
     </title>
     <meta name="theme-color" content="#101e2b">
     <link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=44">
+    <link rel="stylesheet" href="/style.css?v=45">
   <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -289,6 +289,7 @@ SOFTWARE.
           </h2>
           <div class="chart-stage chart-stage-secondary"><div id="heatmap" class="data-chart" role="img" aria-label="海区与时间的观测数分布">
           </div><p id="heatmap-empty" class="chart-empty-mini">当前范围暂无热力分布</p></div>
+          <div id="heat-leaders" class="heat-leaders" hidden aria-label="当前热力图观测数最多的三个海区"></div>
           <details>
             <summary>
               热力图数据
@@ -959,7 +960,7 @@ SOFTWARE.
         </p>
       </details>
     </main>
-    <script src="/app.js?v=46" defer>
+    <script src="/app.js?v=47" defer>
     </script>
   </body>
 </html>

@@ -390,3 +390,10 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 @media(min-width:1000px){body #main-content{margin-top:18px}#main-content .intro{align-items:center;min-height:0;margin:0 0 14px;padding:0}#main-content .intro h1{font-size:28px}#main-content .workspace-guide{margin:10px 0 14px}}
 @media(max-width:980px){.shift{grid-template-columns:1fr;gap:8px}.shift header div{display:flex;gap:16px;align-items:center;flex-wrap:wrap}#main-content .shift header h2{margin:0}}
 @media(max-width:690px){.shift{padding:8px}.shift-links{grid-template-columns:minmax(0,1fr);gap:2px}.shift-links a{gap:2px;padding:10px 12px}.shift-links span{white-space:normal;overflow-wrap:anywhere}}
+
+
+.heat-leaders:not([hidden]) {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block:12px}
+.heat-leaders small {flex-basis:100%}
+.heat-leaders button {min-height:40px;overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
+#heat-rows [data-chosen] td {background:color-mix(in srgb,currentColor 9%,transparent);font-weight:600}
+

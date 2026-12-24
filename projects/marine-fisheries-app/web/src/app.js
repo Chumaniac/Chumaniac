@@ -229,6 +229,30 @@ function paintOverview(data){
  const visible=heat.filter(r=>sites.includes(r.siteId)&&minutes.includes(r.minute));
  const points=data.siteLocations||[];$('geo-note').textContent=points.length?`经纬度按0.1°聚合；${points.some(p=>p.dataSource==='synthetic')?'含合成示例坐标，非真实作业位置。':'仅展示登记的授权站点。'}`:'登记站点坐标后显示地图。';
  for(const [id,values] of [['rows',data.series.map(r=>[r.minute,r.count])],['heat-rows',visible.map(r=>[r.minute,r.siteId,r.count])],['geo-rows',points.map(p=>[p.siteId,p.longitude,p.latitude,p.count])]])$(id).replaceChildren(...values.map(values=>{const row=document.createElement('tr');for(const value of values){const cell=document.createElement('td');cell.textContent=String(value);row.append(cell);}return row;}));
+ const totals=new Map();
+ for(const {siteId,count} of visible)totals.set(siteId,(totals.get(siteId)||0)+Number(count));
+ const leaders=$('heat-leaders');
+ leaders.hidden=!totals.size;
+ const caption=document.createElement('small');
+ caption.textContent='图内观测数前列 · 选择海区定位到数据表';
+ leaders.replaceChildren(caption);
+ for(const [site,observed] of [...totals].sort((a,b)=>b[1]-a[1]).slice(0,3)){
+   const button=document.createElement('button');
+   button.type='button';
+   button.textContent=site+' · '+observed+' 次';
+   button.onclick=()=>{
+     const table=$('heat-rows');
+     table.closest('details').open=true;
+     let first;
+     for(const [index,row] of Array.from(table.rows).entries()){
+       const same=visible[index].siteId===site;
+       row.toggleAttribute('data-chosen',same);
+       if(same&&!first)first=row;
+     }
+     if(first){first.tabIndex=-1;first.focus();first.scrollIntoView({block:'nearest'});}
+   };
+   leaders.append(button);
+ }
  if(charts)return charts.render({data,heat,sites,minutes,visible,points});
  if(loadingCharts)return;
  loadingCharts=true;
@@ -247,7 +271,8 @@ function showMissingDashboard(){
  clearForecast();
  serverDashboard=null;visibleBatches=[];lastOverview=null;batchPageCached=true;
  renderOverviewScope(null);renderOverviewEmpty(null,true);charts?.clear();
- for(const id of ['rows','heat-rows','geo-rows'])$(id).replaceChildren();
+ $('heat-leaders').hidden=true;
+ for(const id of ['rows','heat-rows','geo-rows','heat-leaders'])$(id).replaceChildren();
  $('count').textContent='—';$('prediction').textContent='无有效缓存';$('age').textContent='—';
  $('geo-note').textContent='当前范围没有有效观测缓存。';$('batch-list').replaceChildren();resetBatchTrace();
  $('pending').textContent=String(scopedItems(pendingProjection,actor).length);

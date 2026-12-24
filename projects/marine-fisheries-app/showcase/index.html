@@ -710,6 +710,13 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
     .area-note :is(button,a)[hidden] {display:none}
     #main .area-note :is(#capture-areas,#copy-areas) {background:var(--accent);color:var(--on-accent)}
     #captured-areas :is(p,small) {flex-basis:100%}
+    #sea-view .area-insight {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;background:var(--surface-2);border-radius:12px;margin:0 0 12px}
+    .area-insight span {display:block;font-size:12px;color:var(--muted)}
+    .area-insight strong {display:block;font-size:15px;color:var(--chart-history);font-variant-numeric:tabular-nums}
+    #pair-leaders {background:var(--surface);color:var(--accent);font-size:13px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;flex:none;min-height:40px}
+    #pair-leaders:enabled:is(:hover,:focus-visible) {border-color:var(--accent)}
+    #sea-view .area-insight:has(+.sea-map [data-pinned]) {border-left:3px solid var(--chart-history)}
+    @media(max-width:440px){#sea-view .area-insight{padding:8px 10px;flex-wrap:wrap}.area-insight strong{font-size:14px}#pair-leaders{min-height:44px;padding-inline:8px}}
   </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
@@ -839,6 +846,10 @@ SOFTWARE.
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v7l4 4H5l4-4ZM7 4h10M12 15v6"/></svg>
             <span>固定海区</span>
           </button>
+        </div>
+        <div class="area-insight">
+          <div><span>轨迹最多的两区</span><strong id="area-leaders"></strong></div>
+          <button type="button" id="pair-leaders" aria-controls="area-compare">对比前两区 ↗</button>
         </div>
         <div class="sea-map" role="group" aria-label="模拟海区轨迹分布，位置仅作示意">
           <span class="chart-key">示意海区　·　轨迹数</span>
@@ -1259,6 +1270,21 @@ SOFTWARE.
     const total=series[Number(byId('species').value)].count;
     const counts=areaCounts(total);
     const chosen=counts.find(([name])=>name===area)[1];
+    const [[first,most],[second,runnerUp]]=[...counts].sort((a,b)=>b[1]-a[1]);
+    const pair=byId('pair-leaders');
+    const showing=area===second && comparisonArea===first;
+    byId('area-leaders').textContent=total
+      ? first+' '+most+' 条 · '+second+' '+runnerUp+' 条 · 共 '+Math.round(100*(most+runnerUp)/total)+'%'
+      : '暂无轨迹';
+    pair.disabled=!total;
+    pair.textContent=showing?'查看相差 '+(most-runnerUp)+' 条 ↓':'对比前两区 ↗';
+    pair.onclick=()=>{
+      comparisonArea=first;
+      area=second;
+      renderArea();
+      if(!captureAreas.disabled)captureAreas.focus({preventScroll:true});
+      byId('area-note').scrollIntoView({block:'nearest'});
+    };
     pinArea.setAttribute('aria-pressed',String(Boolean(comparisonArea)));
     pinArea.querySelector('span').textContent=comparisonArea ? '取消固定 '+comparisonArea : '固定海区';
     areaCompare.hidden=!comparisonArea;
