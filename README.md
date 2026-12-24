@@ -6,9 +6,11 @@
 
 我主导的 AI 短剧制作项目。创作者可以在同一个工作台里把故事梗概做成分镜，生成画面和视频，再剪辑、加字幕并导出成片。
 
-[模块截图与用法](genkoy-showcase.md#模块截图与用法) · [视频演示](genkoy-showcase.md#视频演示) · [题材与作品](genkoy-showcase.md#题材与作品)
+[浏览 18 张操作截图](https://chumaniac.github.io/Chumaniac/fieldnotes/genkoy/) · [模块用法](genkoy-showcase.md#模块截图与用法) · [视频演示](genkoy-showcase.md#视频演示) · [题材与作品](genkoy-showcase.md#题材与作品)
 
-从剧本开始，依次准备角色和场景、选取分镜画面、生成视频，再到时间线调整字幕和配乐，最后导出 MP4。展示页可以逐个点开官方截图查看。
+| 画布工作台 | 导演台与运镜 | 字幕与时间线 |
+| --- | --- | --- |
+| [![画布上的节点和素材面板](projects/fieldnotes/genkoy/fig-10-1.png)](https://chumaniac.github.io/Chumaniac/fieldnotes/genkoy/#canvas) | [![导演台中设置景别、机位和运镜](projects/fieldnotes/genkoy/fig-12-2.png)](https://chumaniac.github.io/Chumaniac/fieldnotes/genkoy/#shots) | [![时间线上的视频与音频轨道](projects/fieldnotes/genkoy/fig-7-1.png)](https://chumaniac.github.io/Chumaniac/fieldnotes/genkoy/#sound) |
 
 ## 其他项目
 
@@ -18,13 +20,13 @@
 
 | 用途 | 项目 | 可以做什么 | 在线试用 |
 | --- | --- | --- | --- |
-| 阅读与写作 | [拾页笔记](https://github.com/Chumaniac/shiye-notes) | 从摘录、观察和待办生成提纲。点提纲回到原句，或导出 Markdown 清单。 | [写笔记](https://chumaniac.github.io/shiye-notes/) |
-| 阅读与写作 | [墨评](https://github.com/Chumaniac/Chumaniac/tree/main/projects/inkwise-app) | 逐句批改作文，导出评分报告。对照两稿，挑出还要改的句子，生成返修单。 | [手动批改](https://chumaniac.github.io/Chumaniac/inkwise-app/) |
-| 开发与测试 | [SkillSync](https://github.com/Chumaniac/skillsync) | 批量检查 SKILL.md，按提示修正名称、补全用途，下载修改后的副本。 | [检查说明](https://chumaniac.github.io/skillsync/) |
-| 开发与测试 | [SkillTape](https://github.com/Chumaniac/skilltape) | 拖入两份日志，逐行对比差异。核对库存时，可遮住原数量重新点数。 | [对比日志](https://chumaniac.github.io/skilltape/#compare) · [核对数量](https://chumaniac.github.io/skilltape/#inventory) · [桌面版](https://github.com/Chumaniac/skilltape/releases/tag/v0.6.1) |
-| 开发与测试 | [Haptic Bridge](https://github.com/Chumaniac/Chumaniac/tree/main/projects/haptic-bridge-app) | 从双击等预设开始，调整振动强度和间隔，预览波形并导出 Android 和 Apple 触感文件。 | [编辑节奏](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/) |
-| 渔业记录 | [澜知海洋](https://github.com/Chumaniac/Chumaniac/tree/main/projects/marine-fisheries-app) | 对比两个海区的模拟渔获，把对比结果和待核对的记录一起写进交班摘要。 | [核对交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover) |
-| 排盘与日历 | [Ordarc](https://github.com/Chumaniac/Chumaniac/tree/main/projects/ordarc-experience-shell) | 点读四柱和五行示例，查农历。设置每周重复次数，预览日期并导出日程。 | [看示例](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) · [查日期](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar) |
+| 阅读与写作 | [拾页笔记](https://github.com/Chumaniac/shiye-notes) | 在笔记提纲里勾选待办，正文和导出的 Markdown 会保留勾选状态。 | [试用提纲](https://chumaniac.github.io/shiye-notes/?case=outline) |
+| 阅读与写作 | [墨评](https://github.com/Chumaniac/Chumaniac/tree/main/projects/inkwise-app) | 逐句批改作文，导出评分报告。对照两稿，挑出还要改的句子，生成返修单。 | [对照两稿](https://chumaniac.github.io/Chumaniac/inkwise-app/?case=revision) |
+| 开发与测试 | [SkillSync](https://github.com/Chumaniac/skillsync) | 批量检查 SKILL.md，暂存修改进度，恢复后继续编辑。 | [检查三份示例](https://chumaniac.github.io/skillsync/?case=batch) |
+| 开发与测试 | [SkillTape](https://github.com/Chumaniac/skilltape) | 对比两份日志，标记待核对的差异，导出行号。也可以按清单核对库存。 | [对比日志](https://chumaniac.github.io/skilltape/#compare) · [核对数量](https://chumaniac.github.io/skilltape/#inventory) · [桌面版](https://github.com/Chumaniac/skilltape/releases/tag/v0.6.1) |
+| 开发与测试 | [Haptic Bridge](https://github.com/Chumaniac/Chumaniac/tree/main/projects/haptic-bridge-app) | 调整整段振动的强度，保留停顿，预览波形并导出 Android 和 Apple 触感文件。 | [编辑节奏](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/?case=double) |
+| 渔业记录 | [澜知海洋](https://github.com/Chumaniac/Chumaniac/tree/main/projects/marine-fisheries-app) | 筛选模拟样本并逐条复核，核对渔获记录并生成交班摘要。 | [逐条复核](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#review) · [核对交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover) |
+| 排盘与日历 | [Ordarc](https://github.com/Chumaniac/Chumaniac/tree/main/projects/ordarc-experience-shell) | 点读四柱和五行示例，查农历。按星期选择日期，预览并导出重复日程。 | [看示例](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) · [查日期](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar) |
 
 <details>
 <summary>网页版快捷键与误操作恢复</summary>

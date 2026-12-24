@@ -253,11 +253,37 @@
       #showcase .case-page:first-child {border-right:1px solid var(--edge)}
       #showcase .case-page:last-child {border-left:1px solid var(--edge)}
     }
+    #genkoy{background:#141f23;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(188px,24%);gap:24px;align-items:center;margin:18px 0 0;padding:0 0 0 clamp(22px,3vw,36px);border-radius:20px;overflow:hidden;isolation:isolate}
+    #genkoy .intro{padding:20px 0}
+    #genkoy h2{margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:25px;letter-spacing:-.035em;line-height:1.4}
+    #genkoy small{font-size:12px;letter-spacing:.05em;color:#a0d5c8;border:1px solid #95dccc55;border-radius:5px;padding:2px 7px;font-weight:500}
+    #genkoy p{color:#cbd6d9;font-size:14px;margin:0;line-height:1.75}
+    .studio-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+    .studio-links a{display:inline-flex;min-height:43px;align-items:center;font-size:14px;color:#d9e6e2;font-weight:550}
+    .studio-links .tour{color:#173a33;padding:0 16px;background:#e6f4ee;border-radius:11px}
+    #genkoy .studio-image{display:block;align-self:stretch;min-width:0;position:relative;min-height:142px}
+    #genkoy img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:72% center;mask-image:linear-gradient(90deg,transparent,#000 25%)}
+    #genkoy a:focus-visible{outline-color:#8bd8c6}
+    #genkoy .studio-image:focus-visible{outline-offset:-4px}
+    @media(hover:hover){.studio-links .tour:hover{background:white}.studio-links a:last-child:hover{text-decoration:underline}}
+    @media(max-width:905px){#genkoy{grid-template-columns:minmax(0,1fr) 33%;gap:8px 16px}#genkoy .intro{padding:18px 0 0}#genkoy .studio-image{grid-area:1/2/3/3}.studio-links{padding-bottom:16px}}
+    @media(max-width:580px){#genkoy{position:relative;display:block;padding:0 18px;margin-top:10px;border-radius:16px}#genkoy h2{font-size:23px;gap:9px}#genkoy p{max-width:64%;font-size:13px}#genkoy .intro{padding:17px 0 10px}#genkoy .studio-image{position:absolute;inset:0 0 0 52%;z-index:-1;pointer-events:none}#genkoy img{opacity:.78;mask-image:linear-gradient(90deg,transparent,#000 65%)}.studio-links{gap:10px}.studio-links .tour{padding:0 12px}.studio-links a:last-child{background:#141f23df;border-radius:10px;padding:0 10px}}
   </style>
 </head>
 <body>
   <main>
     <header><div class="catalog-heading"><svg class="mark" aria-hidden="true" viewBox="0 0 40 40"><path d="M20 1 38 11 20 21 2 11Z M2 17l18 10 18-10v6L20 33 2 23Z M2 28l18 10 18-10v3L20 41 2 31Z"/></svg><h1>项目体验</h1></div><div class="header-links"><a class="filtered-stories" href="fieldnotes/" hidden>作品手记</a><a href="https://github.com/Chumaniac">Chumaniac ↗</a></div></header>
+    <section id="genkoy" aria-labelledby="studio-title">
+      <div class="intro">
+        <h2 id="studio-title">GenkoyAI <small>主导项目</small></h2>
+        <p>AI 短剧创作工作台，从拆解剧本、设计分镜到剪辑配音和导出成片。</p>
+      </div>
+      <div class="studio-links">
+        <a class="tour" href="fieldnotes/genkoy/">浏览 18 张截图 →</a>
+        <a href="https://bitebinge.cn/">官网 ↗</a>
+      </div>
+      <div class="studio-image"><img src="fieldnotes/genkoy/workbench.webp" width="1000" height="628" alt="GenkoyAI 工作台引导图，分镜预演与成片对照"></div>
+    </section>
     <a class="journal-link" href="fieldnotes/">
       <span><b>作品手记</b><span>看看七个工具怎样解决手头的问题。</span></span><i aria-hidden="true">→</i>
     </a>
@@ -307,39 +333,39 @@
     </div>
     <ul id="projects" aria-label="项目列表" aria-describedby="project-keys">
       <li style="--tone:#2f624c;--wash:#e6f1e8;--bright:#9ed6b4" data-category="阅读写作" data-keywords="shiye notes 读书 摘录 备份 草稿">
-        <a class="open" href="https://chumaniac.github.io/shiye-notes/">
+        <a class="open" href="https://chumaniac.github.io/shiye-notes/?case=outline">
           <svg aria-hidden="true" viewBox="0 0 140 120"><g transform="rotate(-9 71 62)"><rect class="solid" x="34" y="19" width="73" height="89" rx="6"/><rect class="paper" x="28" y="13" width="73" height="89" rx="6"/><path d="M42 13v89M23 28h11m-11 16h11M23 60h11M23 76h11m-11 13h11"/><path class="ink" d="M77 13v25l7-5 6 5V13z"/><path d="M53 47h34M53 58h24M53 69h30M53 80h16"/></g><path class="solid" d="M85 102q19-6 28-33-25 2-28 33Z"/><path d="m80 109 24-30"/></svg>
-          <span><strong>拾页笔记</strong><span class="summary">摘录原文，整理阅读提纲，逐字对比新旧笔记。</span></span>
+          <span><strong>拾页笔记</strong><span class="summary">在提纲里勾选待办，同步到正文，导出带进度的笔记。</span></span>
           <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/shiye-notes" aria-label="查看拾页笔记源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.24" aria-label="下载拾页笔记">下载</a>
+        <a class="download" href="https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.24.1" aria-label="下载拾页笔记">下载</a>
         <a class="story" href="fieldnotes/#outline" aria-label="阅读拾页笔记的作品手记">手记</a>
       </li>
       <li style="--tone:#893e50;--wash:#f7e8ea;--bright:#edabb9" data-category="阅读写作" data-keywords="inkwise 写作 评分 评语 教师">
-        <a class="open" href="inkwise-app/">
+        <a class="open" href="inkwise-app/?case=revision">
           <svg aria-hidden="true" viewBox="0 0 140 120"><g transform="rotate(8 70 62)"><rect class="paper" x="30" y="13" width="76" height="94" rx="4"/><path class="ghost" d="M44 33h48M44 43h48M44 53h38M44 65h48M44 75h44M44 85h28"/><path d="M41 46q13 3 30 0M43 78l14 1M73 91q7-6 15-2"/><circle cx="91" cy="28" r="14" class="solid"/><path d="m84 27 5 6 10-12"/></g><path class="solid" d="m74 92 35-46q4-4 10 3t0 5L83 99l-14 6Z"/><path d="m74 92 9 7m20-45 10 8"/></svg>
-          <span><strong>墨评</strong><span class="summary">逐句批改作文，对照两稿，下载改动清单。</span></span>
+          <span><strong>墨评</strong><span class="summary">对照两篇作文，筛选改写的句子，逐条复核并下载修改稿。</span></span>
           <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/inkwise-app" aria-label="查看 墨评 源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.24" data-project="inkwise-app" aria-label="下载 墨评">下载</a>
+        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.24.1" data-project="inkwise-app" aria-label="下载 墨评">下载</a>
         <a class="story" href="fieldnotes/#revision" aria-label="阅读墨评的作品手记">手记</a>
       </li>
       <li style="--tone:#305889;--wash:#e5eefa;--bright:#a5c6ef" data-category="开发测试" data-keywords="skill.md AI 权限 文档 文件夹">
-        <a class="open" href="https://chumaniac.github.io/skillsync/">
+        <a class="open" href="https://chumaniac.github.io/skillsync/?case=batch">
           <svg aria-hidden="true" viewBox="0 0 140 120"><path class="solid" d="M18 37a5 5 0 0 1 5-5h32l9 10h50v54H18Z"/><g transform="rotate(7 67 49)"><rect x="38" y="16" width="64" height="78" rx="4" class="paper"/><path d="m56 34-7 6 7 6m18-12 7 6-7 6M63 48l5-16M51 57h38"/></g><path class="paper" d="M18 99V56h37l8 7h59l-9 36Z"/><circle class="solid" cx="91" cy="82" r="23"/><path d="m80 82 8 8 15-17" stroke-width="3.3"/></svg>
-          <span><strong>SkillSync</strong><span class="summary">检查 SKILL.md 格式，按提示修正名称，备份草稿。</span></span>
+          <span><strong>SkillSync</strong><span class="summary">批量检查技能说明，暂存修改，刷新后继续处理。</span></span>
           <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/skillsync" aria-label="查看 SkillSync 源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.24" aria-label="下载 SkillSync">下载</a>
+        <a class="download" href="https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.24.1" aria-label="下载 SkillSync">下载</a>
         <a class="story" href="fieldnotes/#batch" aria-label="阅读SkillSync的作品手记">手记</a>
       </li>
       <li style="--tone:#534589;--wash:#eeebfb;--bright:#c9bdf9" data-category="开发测试" data-keywords="录制 重放 命令行 库存 数量 核对 技能">
-        <a class="open" href="https://chumaniac.github.io/skilltape/">
+        <a class="open" href="https://chumaniac.github.io/skilltape/#compare">
           <svg aria-hidden="true" viewBox="0 0 140 120"><g transform="rotate(-7 70 63)"><rect class="solid" x="15" y="30" width="109" height="74" rx="7"/><rect class="paper" x="15" y="24" width="109" height="74" rx="7"/><rect x="24" y="34" width="91" height="42" rx="6" class="solid"/><circle class="paper" cx="45" cy="55" r="12"/><circle class="paper" cx="94" cy="55" r="12"/><circle class="ink" cx="45" cy="55" r="4"/><circle class="ink" cx="94" cy="55" r="4"/><path d="M57 52h25v6H57Zm-18 46 7-14h48l7 14M55 90h4m20 0h4"/></g></svg>
-          <span><strong>SkillTape</strong><span class="summary">导入两次运行的日志，逐行查看差异，或核对库存。</span></span>
+          <span><strong>SkillTape</strong><span class="summary">对比两份日志，标记待核对的差异，单独导出行号。</span></span>
           <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/skilltape" aria-label="查看 SkillTape 源码和开发说明">源码</a>
@@ -357,33 +383,33 @@
         <a class="source" href="https://github.com/loopx-project/loopx/pull/4659" aria-label="查看已合并的 LoopX CLI 更新命令重构 PR #4659">CLI 重构</a>
       </li>
       <li style="--tone:#965321;--wash:#f9ecda;--bright:#efc391" data-category="开发测试" data-keywords="震动 反馈 波形 触觉 安卓 iOS">
-        <a class="open" href="haptic-bridge-app/">
+        <a class="open" href="haptic-bridge-app/?case=double">
           <svg aria-hidden="true" viewBox="0 0 140 120"><g transform="rotate(7 70 62)"><rect class="solid" x="12" y="25" width="116" height="79" rx="13"/><rect class="paper" x="12" y="19" width="116" height="79" rx="13"/><rect class="solid" x="21" y="28" width="98" height="44" rx="6"/><path d="M27 50h10l4-6 6 14 7-24 8 31 6-20 5 9 7-13 5 14 6-6h20"/><circle cx="104" cy="85" r="6"/><path d="m28 82 7 4-7 4zM43 86h35"/></g></svg>
-          <span><strong>Haptic Bridge</strong><span class="summary">编排振动和停顿，导出 Android 和 Apple 触感文件。</span></span>
+          <span><strong>Haptic Bridge</strong><span class="summary">保留节奏调整整段振动强度，预览波形并导出触感文件。</span></span>
           <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/haptic-bridge-app" aria-label="查看 Haptic Bridge 源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.24" data-project="haptic-bridge-app" aria-label="下载 Haptic Bridge">下载</a>
+        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.24.1" data-project="haptic-bridge-app" aria-label="下载 Haptic Bridge">下载</a>
         <a class="story" href="fieldnotes/#double" aria-label="阅读Haptic Bridge的作品手记">手记</a>
       </li>
       <li style="--tone:#136574;--wash:#dff1f2;--bright:#85d9de" data-category="渔业" data-keywords="marine fisheries 交班 查重 捕捞 海洋">
-        <a class="open" href="marine-fisheries-app/">
+        <a class="open" href="marine-fisheries-app/#review">
           <svg aria-hidden="true" viewBox="0 0 140 120"><circle class="solid" cx="76" cy="54" r="41"/><path d="M15 86q13-9 26 0t26 0 26 0 26 0M24 97q11-8 23 0t24 0 24 0 24 0M42 108q9-7 20 0t20 0 20 0"/><path class="paper" d="M24 63h50l9-8h35L99 81H38Z"/><path class="paper" d="M40 62V42h36l7 13-9 8zM46 41V31h22v10M58 31V16l17 6-17 5"/><path d="M49 50h5m9 0h5M43 71h37"/><circle class="ink" cx="97" cy="67" r="2"/></svg>
-          <span><strong>澜知海洋</strong><span class="summary">查看模拟渔获趋势，复核样本并生成交班摘要。</span></span>
+          <span><strong>澜知海洋</strong><span class="summary">按分数筛选模拟样本，逐条复核，误标后可撤销。</span></span>
           <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/marine-fisheries-app" aria-label="查看 澜知海洋 源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.24" data-project="marine-fisheries-app" aria-label="下载 澜知海洋">下载</a>
+        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.24.1" data-project="marine-fisheries-app" aria-label="下载 澜知海洋">下载</a>
         <a class="story" href="fieldnotes/#areas" aria-label="阅读澜知海洋的作品手记">手记</a>
       </li>
       <li style="--tone:#6f5634;--wash:#f5efdf;--bright:#e7c99c" data-category="排盘日历" data-keywords="八字 命盘 万年历 日期 日历">
-        <a class="open" href="ordarc-experience-shell/">
+        <a class="open" href="ordarc-experience-shell/#calendar">
           <svg aria-hidden="true" viewBox="0 0 140 120"><circle class="solid" cx="70" cy="60" r="47"/><circle class="paper" cx="70" cy="60" r="39"/><circle cx="70" cy="60" r="32" stroke-dasharray="1 5"/><path class="solid" d="m70 21 8 29 31 10-31 8-8 31-8-31-31-8 31-10Z"/><path class="ink" d="M70 21v39l8-10ZM31 60h39l-8 8ZM70 99V60l8 8ZM109 60H70l-8-10Z"/><circle class="paper" cx="70" cy="60" r="5"/><path d="M23 21h10m-5-5v10m78 72h13m-6-6v12"/></svg>
-          <span><strong>Ordarc</strong><span class="summary">点读四柱和五行示例，查农历、导出日程。</span></span>
+          <span><strong>Ordarc</strong><span class="summary">查农历，按星期选择日期，导出可重复的日程。</span></span>
           <b class="try">在线试用</b>
         </a>
         <a class="source" href="https://github.com/Chumaniac/Chumaniac/tree/main/projects/ordarc-experience-shell" aria-label="查看 Ordarc 源码和开发说明">源码</a>
-        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.24" data-project="ordarc-experience-shell" aria-label="下载 Ordarc">下载</a>
+        <a class="download" href="https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.24.1" data-project="ordarc-experience-shell" aria-label="下载 Ordarc">下载</a>
         <a class="story" href="fieldnotes/#weekly" aria-label="阅读Ordarc的作品手记">手记</a>
       </li>
     </ul>
@@ -497,6 +523,9 @@
       const filters = document.getElementById('filters');
       const restoreTop = showcase.hidden && !filtering && !filters.hidden ? filters.getBoundingClientRect().top : null;
       showcase.hidden = filtering;
+      const studio = document.getElementById('genkoy');
+      const studioText = 'genkoy genkoyai bitebinge ' + studio.textContent.toLowerCase();
+      studio.hidden = Boolean(category) || !terms.every(term => studioText.includes(term));
       document.querySelector('.filtered-stories').hidden = !filtering;
       if (restoreTop !== null && document.activeElement === query) {
         const shift = filters.getBoundingClientRect().top - restoreTop;
@@ -507,8 +536,9 @@
         row.hidden = (category && row.dataset.category !== category) || !terms.every(term => searchText[i].includes(term));
         return !row.hidden;
       });
-      document.getElementById('count').textContent = visible.length + ' 个项目';
-      document.getElementById('empty').hidden = visible.length !== 0;
+      const total = visible.length + Number(!studio.hidden);
+      document.getElementById('count').textContent = total + ' 个项目';
+      document.getElementById('empty').hidden = total !== 0;
     }
     function selectCategory(selected) {
       for (const button of categories) button.setAttribute('aria-pressed', String(button === selected));
@@ -530,7 +560,12 @@
       } else if (event.key === 'ArrowDown' && visible.length) {
         event.preventDefault();
         visible[0].querySelector('.open').focus();
-      } else if (event.key === 'Enter' && visible.length === 1) {
+      } else if (!visible.length && !document.getElementById('genkoy').hidden && ['ArrowDown','Enter'].includes(event.key)) {
+        event.preventDefault();
+        const tour = document.querySelector('#genkoy .tour');
+        if (event.key === 'Enter') tour.click();
+        else tour.focus();
+      } else if (event.key === 'Enter' && visible.length === 1 && document.getElementById('genkoy').hidden) {
         event.preventDefault();
         visible[0].querySelector('.open').click();
       }

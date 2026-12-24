@@ -1,15 +1,15 @@
 # 公开体验与下载
 
-[浏览全部项目](https://chumaniac.github.io/Chumaniac/) · [按系统下载](downloads.md) · [阅读博客](https://chumaniac.github.io/Chumaniac/chumanic-blog/)
+[浏览全部项目](https://chumaniac.github.io/Chumaniac/) · [GenkoyAI 创作流程与截图](https://chumaniac.github.io/Chumaniac/fieldnotes/genkoy/) · [按系统下载](downloads.md) · [阅读博客](https://chumaniac.github.io/Chumaniac/chumanic-blog/)
 
 这里维护四款工具的公开体验版和桌面发布流程。点击项目名查看使用说明、源码和许可，点击「桌面版」下载应用和校验文件。
 
 | 项目 | 直接试用 | 网页功能 | 下载 |
 | --- | --- | --- | --- |
-| [墨评](inkwise-app/) | [批改作文](https://chumaniac.github.io/Chumaniac/inkwise-app/) | 逐句写评语，对照两份稿件 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.24) |
-| [澜知海洋](marine-fisheries-app/) | [查交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover) | 用示例渔获记录查重、补漏 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.24) |
-| [Haptic Bridge](haptic-bridge-app/) | [编排振动](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/) | 预览波形，导出 Android 和 Apple 参数 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.24) |
-| [Ordarc 工作台](ordarc-experience-shell/) | [读命盘示例](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/) | 查看四柱、查农历、导出日程 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.24) |
+| [墨评](inkwise-app/) | [对照两稿](https://chumaniac.github.io/Chumaniac/inkwise-app/?case=revision) | 逐句写评语，对照两份稿件 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.24.1) |
+| [澜知海洋](marine-fisheries-app/) | [复核样本](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#review) | 用示例渔获记录查重、补漏 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.24.1) |
+| [Haptic Bridge](haptic-bridge-app/) | [编排振动](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/?case=double) | 预览波形，导出 Android 和 Apple 参数 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.24.1) |
+| [Ordarc 工作台](ordarc-experience-shell/) | [安排日程](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar) | 查看四柱、查农历、导出日程 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.24.1) |
 
 个人排盘请使用 [Ordarc 正式站](https://chumanic.com/)。澜知海洋的网页、Windows 和 Linux 版使用示例数据，实际采集需要 Mac 工作台。
 
