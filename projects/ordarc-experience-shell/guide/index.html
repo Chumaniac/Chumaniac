@@ -130,6 +130,12 @@ SOFTWARE.
         </div>
       </div>
       <div id="quick-days" role="group" aria-label="一周日期"></div>
+      <div class="quick-interval">
+        <button type="button" id="quick-pin" aria-pressed="false">设为起点</button>
+        <div><output id="quick-span" aria-live="polite">固定一天，再选另一天计算间隔。</output>
+          <small id="quick-split" hidden></small></div>
+        <a id="quick-planner" href="#calendar" hidden>安排日程 →</a>
+      </div>
       <div class="date-shelf">
         <button type="button" class="day-save">＋ 暂存日期</button>
         <div class="date-slots" role="group" aria-label="本次窗口暂存的日期"></div>

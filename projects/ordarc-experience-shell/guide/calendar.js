@@ -217,7 +217,7 @@ const civil=document.getElementById('civil');
   pin.onclick = () => {
     startDay = startDay ? '' : civil.value;
     saveRange();
-    showMonth();
+    updateCalendar();
   };
   backToStart.onclick = () => {
     civil.value = startDay;
@@ -269,6 +269,10 @@ const civil=document.getElementById('civil');
     } finally { setTimeout(()=>URL.revokeObjectURL(link.href),1000); }
   };
   let transition;
+  function distanceLabel() {
+    const delta = (civil.valueAsNumber - Date.parse(startDay)) / 86400000;
+    return '比 ' + startDay + (delta > 0 ? ' 晚 ' : ' 早 ') + Math.abs(delta) + ' 天，含首尾共 ' + (Math.abs(delta)+1) + ' 天';
+  }
   function showMonth(){
 
     offsetNote.textContent=startDay?'从固定起点 '+startDay+' 计算，取消起点即可换日期。':'从当前选中的日期计算。';
@@ -293,8 +297,11 @@ const civil=document.getElementById('civil');
     else if (!ok || startDay === civil.value) distance.textContent = startDay + ' 起，选择另一天';
     else {
       // A civil date is a UTC day number, independent of daylight saving.
-      const delta = (civil.valueAsNumber - Date.parse(startDay)) / 86400000;
-      distance.textContent = '比 ' + startDay + (delta > 0 ? ' 晚 ' : ' 早 ') + Math.abs(delta) + ' 天，含首尾共 ' + (Math.abs(delta)+1) + ' 天';
+      distance.textContent = distanceLabel();
+      const mix = document.createElement('small');
+      mix.className = 'weekday-mix';
+      mix.textContent = weekdayMix(startDay,civil.value);
+      distance.append(mix);
     }
     previous.disabled=!ok||month==='1901-01';
     next.disabled=!ok||month==='2100-12';
@@ -396,7 +403,29 @@ const civil=document.getElementById('civil');
   weekBack.onclick = () => moveWeek(-7);
   weekForward.onclick = () => moveWeek(7);
   document.getElementById('quick-today').onclick = () => { civil.value=currentDate(); updateCalendar(); };
+  const quickPin = document.getElementById('quick-pin');
+  quickPin.onclick = () => pin.click();
+  // Count complete weeks and at most six extra UTC days, even across centuries.
+  function weekdayMix(start, end) {
+    const first = Math.min(Date.parse(start), Date.parse(end));
+    const count = Math.abs(Date.parse(start) - Date.parse(end)) / 86400000 + 1;
+    const day = new Date(first).getUTCDay();
+    let weekend = 2 * Math.floor(count/7);
+    for (let i = 0; i < count % 7; i++) {
+      if ((day + i) % 7 === 0 || (day + i) % 7 === 6) weekend++;
+    }
+    return '周一至周五 ' + (count-weekend) + ' 天 · 周末 ' + weekend + ' 天（未计调休）';
+  }
   function paintWeek(selected, entry) {
+    quickPin.textContent = pin.textContent;
+    quickPin.disabled = pin.disabled;
+    quickPin.setAttribute('aria-pressed', String(Boolean(startDay)));
+    const paired = Boolean(startDay && validDay(selected) && selected !== startDay);
+    const split = document.getElementById('quick-split');
+    document.getElementById('quick-span').textContent = !startDay ? '固定一天，再选另一天计算间隔。' :
+      paired ? distanceLabel() : startDay + ' 起 · 再选一天，可跨周选择';
+    document.getElementById('quick-planner').hidden = split.hidden = !paired;
+    split.textContent = paired ? weekdayMix(startDay,selected) : '';
     const reference = validDay(selected) ? selected : currentDate();
     const monday = shiftDate(reference, -((new Date(reference).getUTCDay()+6)%7));
     weekBack.disabled = monday <= civil.min;
@@ -407,6 +436,9 @@ const civil=document.getElementById('civil');
       const date = shiftDate(monday, index);
       button.setAttribute('aria-pressed', String(date === selected));
       button.tabIndex = date === reference ? 0 : -1;
+      button.classList.toggle('pinned-day', date === startDay);
+      button.classList.toggle('in-range', paired && ((date > startDay && date < selected) ||
+        (date > selected && date < startDay)));
       if (button.dataset.weekDate === date) return;
       button.dataset.weekDate = date;
       button.disabled = !validDay(date);

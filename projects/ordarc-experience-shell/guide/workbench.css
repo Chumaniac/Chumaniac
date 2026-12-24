@@ -452,3 +452,16 @@ main:has(.intro:not([hidden])) footer {max-width:960px;margin:20px auto}
  .week-date{margin:6px 0 10px}
  .quick-week .date-shelf{margin-top:10px;padding-top:10px}
 }
+
+
+.quick-interval {display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:13px;margin-top:14px;font-variant-numeric:tabular-nums}
+.quick-interval div {flex:1;min-width:0}
+.quick-interval button {border:1px solid var(--outline);background:var(--soft);border-radius:9px;padding:7px 12px;min-height:40px;color:var(--bright)}
+.quick-interval button:is([aria-pressed=true],:hover) {background:var(--selected);border-color:#7a9786}
+.quick-interval a {color:var(--focus);white-space:nowrap}
+.quick-interval output {font-size:14px;color:var(--bright)}
+.quick-interval small:not([hidden]),.weekday-mix {display:block;color:var(--muted);font-size:13px;margin-top:3px}
+#quick-days button.in-range {background:var(--selected);border-color:transparent}
+#quick-days button.pinned-day {border-color:#d9b47d;box-shadow:inset 0 -3px #d9b47d}
+@media(max-width:580px){.quick-interval{flex-wrap:wrap;gap:9px}.quick-interval div{flex:1 1 155px}.quick-interval a{margin-left:auto}.quick-interval button{min-height:44px}}
+
