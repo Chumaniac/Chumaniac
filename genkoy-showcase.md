@@ -47,7 +47,7 @@
 
 ## 题材与作品
 
-**[浏览创作者社区](https://bitebinge.cn/community)**（需登录）
+GenkoyAI 当前尚未开放真实社区作品发布与互动。开放状态见[官方服务说明](https://bitebinge.cn/service-info)。
 
 下面是平台提供的四种官方题材示例，点击可查看原图。
 
