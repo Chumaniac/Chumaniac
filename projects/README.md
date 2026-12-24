@@ -17,7 +17,7 @@
 
 - [拾页笔记](https://github.com/Chumaniac/shiye-notes)　写读书笔记，对照旧稿，备份记录。
 - [SkillSync](https://github.com/Chumaniac/skillsync)　检查技能说明和文件夹，查看声明的权限。
-- [SkillTape](https://github.com/Chumaniac/skilltape)　对比日志、核对清单。[Windows、Mac 和 Linux 桌面版](https://github.com/Chumaniac/skilltape/releases/tag/v0.6.0)共用一套工作台，重放需要 Mac 或 Linux。
+- [SkillTape](https://github.com/Chumaniac/skilltape)　对比日志、核对清单。[Windows、Mac 和 Linux 桌面版](https://github.com/Chumaniac/skilltape/releases/tag/v0.6.1)共用一套工作台，重放需要 Mac 或 Linux。
 - [Chumanic Journal](chumanic-blog/)　阅读开发笔记，保存文章和排版偏好。
 
 <details>
