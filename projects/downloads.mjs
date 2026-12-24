@@ -27,9 +27,11 @@ for (const [, repository, release, product] of gallery.matchAll(targets)) {
     if (repo === 'ordarc-experience-shell') expected.push('Ordarc-web-guide.zip');
     assert.deepEqual(links.map(l => l.split('/').at(-1)).sort(), expected.sort(), repo + ' packages differ');
   } else if (repo === 'skilltape') {
-    // SkillTape has its own release workflow, with a GUI and two CLI builds for Mac.
+    // SkillTape ships three desktop applications and four separate CLI archives.
     assert.match(release, /^v\d+\.\d+\.\d+$/);
     const expected = [
+      `skilltape-app-${release}-x86_64-pc-windows-msvc.zip`,
+      `skilltape-app-${release}-x86_64-unknown-linux-gnu.deb`,
       `skilltape-app-${release}-aarch64-apple-darwin.zip`,
       `skilltape-${release}-aarch64-apple-darwin.tar.gz`,
       `skilltape-${release}-x86_64-apple-darwin.tar.gz`,
@@ -51,12 +53,20 @@ for (const [, repository, release, product] of gallery.matchAll(targets)) {
     const edition = name.includes('-workbench-') ? '工作台'
       : name.includes('-offline-') ? '离线版'
       : platform === '浏览器' ? '网页包'
-      : platform !== 'Mac' ? '本机控制台'
+      : name.startsWith('skilltape-app-') && platform === 'Windows' ? '桌面版 · ZIP'
+      : name.startsWith('skilltape-app-') && platform === 'Linux' ? '桌面版 · DEB'
+      : platform !== 'Mac' ? '命令行 · x64'
       : name.endsWith('.zip') ? '桌面版 · Apple 芯片'
       : name.includes('aarch64') ? '命令行 · Apple 芯片' : '命令行 · Intel';
     (platforms[platform] ??= []).push({edition, url});
   }
   for (const os of ['Windows', 'Mac', 'Linux']) assert(platforms[os]?.length, repo + ' missing ' + os);
+  if (repo === 'skilltape') {
+    for (const [os, choices] of Object.entries(platforms)) {
+      assert.equal(choices.filter(item => item.url.includes('/skilltape-app-')).length, 1, os + ' desktop app');
+      choices.sort((a, b) => Number(b.url.includes('/skilltape-app-')) - Number(a.url.includes('/skilltape-app-')));
+    }
+  }
   files[repo] = platforms;
 }
 assert.ok(downloads.length, 'No desktop downloads found in the download guide');
