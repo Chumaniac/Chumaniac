@@ -26,6 +26,17 @@ for (const [, repository, release, product] of gallery.matchAll(targets)) {
     const expected = [...Object.keys(record.files), specs[repo][0] + '-macos-arm64.zip'];
     if (repo === 'ordarc-experience-shell') expected.push('Ordarc-web-guide.zip');
     assert.deepEqual(links.map(l => l.split('/').at(-1)).sort(), expected.sort(), repo + ' packages differ');
+  } else if (repo === 'skilltape') {
+    // SkillTape has its own release workflow, with a GUI and two CLI builds for Mac.
+    assert.match(release, /^v\d+\.\d+\.\d+$/);
+    const expected = [
+      `skilltape-app-${release}-aarch64-apple-darwin.zip`,
+      `skilltape-${release}-aarch64-apple-darwin.tar.gz`,
+      `skilltape-${release}-x86_64-apple-darwin.tar.gz`,
+      `skilltape-${release}-x86_64-pc-windows-msvc.zip`,
+      `skilltape-${release}-x86_64-unknown-linux-gnu.tar.gz`
+    ];
+    assert.deepEqual(links.map(url => url.slice(prefix.length)).sort(), expected.sort(), 'SkillTape packages differ');
   }
   assigned.push(...links);
   assert.ok(!Object.hasOwn(files, repo), repo + ' appears twice in the project chooser');

@@ -113,34 +113,56 @@
       .mark {display:none}
       .open>svg {right:2%;width:27%}
     }
-    #downloads {width:min(460px,calc(100% - 32px));max-height:90dvh;padding:24px;border:1px solid var(--edge);border-radius:20px;color:var(--ink);background:var(--surface);box-shadow:0 24px 80px #0002}
-    #downloads::backdrop {background:rgb(17 20 19 / .4)}
+    #downloads {width:min(510px,calc(100% - 28px));max-height:90vh;max-height:90dvh;padding:24px;overscroll-behavior:contain;border:1px solid var(--edge);border-radius:20px;color:var(--ink);background:var(--surface);box-shadow:0 24px 80px #0002}
+    #downloads::backdrop {background:rgb(17 20 19 / .42)}
+    html:has(#downloads[open]) {overflow:hidden}
     #downloads form,#platforms section {display:flex;align-items:center;gap:8px}
-    #downloads h2 {font-size:21px;letter-spacing:-.02em;margin:0 auto 0 0}
+    #downloads h2 {font-size:21px;letter-spacing:-.02em;margin:0 auto 0 0;line-height:1.25;overflow-wrap:anywhere}
+    #download-name:focus {outline:none}
     #downloads button,#platforms a {display:inline-flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);color:inherit;cursor:pointer}
     #downloads button {width:44px;background:transparent;border-color:transparent}
     #downloads button svg {width:20px}
     #downloads p {color:var(--quiet);font-size:14px;margin:12px 0}
-    #platforms section {flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--edge)}
-    #platforms h3 {margin:0 auto 0 0;min-width:88px;font-size:15px;font-weight:600}
-    #platforms a {padding:0 14px;font-size:14px;font-weight:500}
+    #platforms {display:grid;gap:8px;margin:18px 0}
+    #platforms section {padding:12px 14px;border:1px solid var(--edge);border-radius:14px;flex-wrap:wrap}
+    #platforms h3 {display:flex;align-items:center;gap:8px;margin:0 auto 0 0;font-size:15px;font-weight:600}
+    #platforms h3 small {font-weight:400;color:var(--quiet);font-size:12px}
+    #platforms a {gap:8px;padding:0 13px;font-size:14px;font-weight:550;border-radius:9px}
+    #platforms a::after {content:"";width:16px;height:16px;flex:none;background:currentColor;
+      clip-path:polygon(44% 6%,56% 6%,56% 54%,76% 34%,85% 43%,50% 78%,15% 43%,24% 34%,44% 54%,44% 6%,0 6%,0 84%,100% 84%,100% 96%,0 96%,0 6%)}
+    #downloads {--accent:var(--tone,var(--key));--tint:var(--wash,var(--paper))}
+    @media(prefers-color-scheme:dark) {
+      #downloads {--accent:var(--bright,var(--key));--tint:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+    }
+    #platforms .preferred {background:var(--tint);border-color:transparent}
+    #platforms .preferred h3 {color:var(--accent)}
+    #platforms .preferred a:first-of-type {background:var(--accent);color:var(--surface);border-color:transparent}
     #platforms .editions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
     #platforms .editions h3,#platforms .editions a:first-of-type {grid-column:1/-1}
     #platforms .editions a {padding:0 4px}
-    @media(max-width:379px){#platforms .editions{grid-template-columns:1fr}}
-    #help-links {flex-wrap:wrap;gap:0 16px;font-size:14px}
-    #help-links a {display:inline-flex;align-items:center;min-height:44px;color:var(--key);font-weight:500}
+    #downloads #system-note {font-size:13px;line-height:1.65;margin-bottom:14px}
+    #help-links {flex-wrap:wrap;gap:0 14px;font-size:13px;border-top:1px solid var(--edge);padding-top:6px}
+    #help-links a {display:inline-flex;align-items:center;min-height:40px;color:var(--quiet)}
     #help-links a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
-    #release {flex-basis:100%}
-    #downloads button:focus-visible {outline:2px solid var(--key)}
-    @media(hover:hover){#platforms a:hover,#downloads button:hover {background:var(--ink);color:var(--paper)}}
+    #help-links #release {margin-right:auto;color:var(--accent);font-weight:550}
+    #downloads button:focus-visible,#platforms a:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+    @media(hover:hover){#platforms a:hover,#downloads button:hover {border-color:var(--accent);color:var(--accent)}
+      #platforms .preferred a:first-of-type:hover {background:var(--ink)}}
     @media(prefers-reduced-motion:no-preference){
       #platforms a,#downloads button {transition:background-color .16s,color .16s,transform .14s}
       #platforms a:active,#downloads button:active {transform:scale(.97)}
       #downloads[open] {animation:show-downloads .18s ease-out}
       @keyframes show-downloads {from {opacity:0;transform:translateY(8px)}}
     }
-    @media(max-width:460px){#downloads{padding:16px}#platforms h3{flex-basis:100%}#platforms a{flex-grow:1}}
+    @media(max-width:500px){
+      #downloads{padding:16px}
+      #platforms section{padding:10px}
+      #platforms section.multiple h3{flex-basis:100%}
+      #platforms section.multiple a{flex-grow:1}
+      #help-links #release{flex-basis:100%}
+    }
+    @media(max-width:420px){#platforms .editions{grid-template-columns:1fr}}
+    @media(max-width:379px){#platforms h3{flex-basis:100%}#platforms a{flex-grow:1}}
     .journal-link {position:relative;display:flex;align-items:center;gap:12px;overflow:hidden;background:#f3f2e5 url("fieldnotes/coast.svg") right 53% / auto 139% no-repeat;color:#1c463d;border-radius:14px;margin-top:20px;padding:22px 26px;border:1px solid #3154481a}
     .journal-link b {display:block;font-size:21px;line-height:1.35;letter-spacing:.03em}
     .journal-link span span {font-size:14px;display:block;margin-top:4px}
@@ -273,8 +295,8 @@
   </main>
   <dialog aria-labelledby="download-name" aria-describedby="edition-note" id="downloads">
     <form method="dialog">
-      <h2 id="download-name"></h2>
-      <button aria-label="关闭" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <h2 id="download-name" tabindex="-1"></h2>
+      <button aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </form>
     <p id="edition-note"></p>
     <div id="platforms"></div>
@@ -285,6 +307,7 @@
       <a id="report">私下报告漏洞</a>
     </nav>
   </dialog>
+  <script id="download-data" type="application/json"></script>
   <script>
     const projects = document.getElementById('projects');
     const query = document.getElementById('query');
@@ -371,70 +394,106 @@
       "marine-fisheries-app": "14.0",
       "ordarc-experience-shell": "13.0",
       "shiye-notes": "13.0",
-      "skillsync": "13.5"
+      "skillsync": "13.5",
+      "skilltape": "13.0"
     };
     const notes = {
       'shiye-notes': '网页和桌面版各自保存笔记。请先保存草稿，再备份全部记录。切换后打开备份即可恢复。',
       'ordarc-experience-shell': '离线版可点读四柱与五行示例、查农历和导出日程。个人排盘和记录管理请前往正式站。',
       skillsync: '工作台可对比检查结果。只查文件格式可选离线版。',
-      skilltape: 'Windows 和 Linux 含命令行与本机控制台。Windows 暂不支持重放和验证。',
+      skilltape: 'Windows 和 Linux 含命令行和本机控制台。重放和验证需用 Mac 或 Linux。',
       'inkwise-app': 'Windows 和 Linux 可手动评分。在 Mac 上可配置本机评分模型。',
       'marine-fisheries-app': 'Windows 和 Linux 使用示例数据。现场采集和批次管理请选 Mac 版。',
       'haptic-bridge-app': '工作台可用虚拟设备预览。离线版可编排节奏、导出参数。'
     };
-    // Keep the original GitHub link for modified clicks, failed loads and older browsers.
-    if (dialog.showModal) fetch('./downloads.json', {cache:'no-cache'})
-      .then(response => response.ok ? response.json() : null)
-      .then(files => {
-        for (const link of document.querySelectorAll('.download')) {
-          const release = new URL(link.href);
-          const repository = release.pathname.split('/')[2];
-          const repo = link.dataset.project || repository;
-          const platforms = files?.[repo];
-          const groups = Object.entries(platforms ?? {});
-          const tag = release.pathname.split('/').at(-1) + '/';
-          const prefix = 'https://github.com/Chumaniac/' + repository + '/releases/download/' + tag;
-          // A missing or incomplete entry should only fall back to Releases for that project.
-          if (!groups.length || !groups.every(([name, choices]) => name && Array.isArray(choices) &&
+    // Only reorder the platform groups. A browser cannot reliably identify the Mac chip.
+    function desktopPlatform() {
+      const platform = navigator.userAgentData?.platform || navigator.platform;
+      if (navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|CrOS/.test(navigator.userAgent)) return '';
+      if (/^Mac/i.test(platform)) return navigator.maxTouchPoints > 1 ? '' : 'Mac';
+      if (/^Win/i.test(platform)) return 'Windows';
+      return /^Linux/i.test(platform) && !navigator.maxTouchPoints ? 'Linux' : '';
+    }
+    function enableDownloads(files) {
+      const preferred = desktopPlatform();
+      for (const link of document.querySelectorAll('.download')) {
+        const release = new URL(link.href);
+        const repository = release.pathname.split('/')[2];
+        const repo = link.dataset.project || repository;
+        const platforms = files?.[repo];
+        const groups = Object.entries(platforms ?? {});
+        groups.sort(([a], [b]) => Number(b === preferred) - Number(a === preferred));
+        const tag = release.pathname.split('/').at(-1);
+        const prefix = 'https://github.com/Chumaniac/' + repository + '/releases/download/' + tag + '/';
+        // A missing or incomplete entry should only fall back to Releases for that project.
+        if (!dialog.showModal || !['Windows', 'Mac', 'Linux'].every(os => Array.isArray(platforms?.[os])) ||
+          !groups.every(([name, choices]) => ['Windows', 'Mac', 'Linux', '浏览器'].includes(name) && Array.isArray(choices) &&
             choices.length && choices.every(item => typeof item?.edition === 'string' && item.edition.trim() &&
-            typeof item.url === 'string' && item.url.startsWith(prefix)))) continue;
-          link.setAttribute('aria-haspopup', 'dialog');
-          link.addEventListener('click', event => {
-            if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button) return;
-            document.getElementById('download-name').textContent = '下载 ' + link.closest('li').querySelector('strong').textContent;
-            document.getElementById('edition-note').textContent = notes[repo];
-            const version = release.pathname.split('/').at(-1).split('desktop-').at(-1);
-            const minimum = minimumMac[repo];
-            document.getElementById('system-note').textContent =
-              'Windows 和 Linux 适用 x64。Mac 桌面应用适用 Apple 芯片' +
-              (minimum ? '，需 macOS ' + minimum + ' 或更高版本' : '') + '。已在本地签名，未经 Apple 公证。';
-            const releaseLink = document.getElementById('release');
-            releaseLink.href = link.href;
-            releaseLink.textContent = version + ' · 版本说明与校验值 ↗';
-            const project = 'https://github.com/Chumaniac/' + repository;
-            document.getElementById('issues').href = project + (link.dataset.project ? '/issues/new' : '/issues/new/choose');
-            document.getElementById('report').href = project + '/security/advisories/new';
-            list.replaceChildren();
-            for (const [name, choices] of groups) {
-              const group = document.createElement('section');
-              const title = document.createElement('h3');
-              title.textContent = name;
-              if (choices.length > 2) group.className = 'editions';
-              group.append(title);
-              for (const {edition, url} of choices) {
-                const item = document.createElement('a');
-                item.href = url;
-                item.textContent = edition + ' ↓';
-                item.setAttribute('aria-label', '下载 ' + name + ' ' + edition);
-                group.append(item);
-              }
-              list.append(group);
-            }
-            dialog.showModal();
-            event.preventDefault();
-          });
+              typeof item.url === 'string' && item.url.startsWith(prefix) &&
+              /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(?:zip|tar\.gz)$/.test(item.url.slice(prefix.length))))) {
+          link.textContent = '下载 ↗';
+          link.setAttribute('aria-label', link.getAttribute('aria-label') + '（前往 GitHub 发行页）');
+          continue;
         }
-      }).catch(() => { /* The links still open Releases. */ });
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button) return;
+          const card = link.closest('li');
+          for (const color of ['--tone', '--wash', '--bright']) {
+            dialog.style.setProperty(color, card.style.getPropertyValue(color));
+          }
+          const heading = document.getElementById('download-name');
+          heading.textContent = '下载 ' + card.querySelector('strong').textContent;
+          document.getElementById('edition-note').textContent = notes[repo];
+          const version = tag.split('desktop-').at(-1);
+          const minimum = minimumMac[repo];
+          document.getElementById('system-note').textContent =
+            'Mac 桌面应用适用 Apple 芯片' +
+            (minimum ? '，需 macOS ' + minimum + ' 或更高版本' : '') + '。应用已在本地签名，未经 Apple 公证。';
+          const releaseLink = document.getElementById('release');
+          releaseLink.href = link.href;
+          releaseLink.textContent = version + ' · 版本说明与校验值 ↗';
+          const project = 'https://github.com/Chumaniac/' + repository;
+          document.getElementById('issues').href = project + (link.dataset.project ? '/issues/new' : '/issues/new/choose');
+          document.getElementById('report').href = project + '/security/advisories/new';
+          list.replaceChildren();
+          for (const [name, choices] of groups) {
+            const group = document.createElement('section');
+            const title = document.createElement('h3');
+            title.textContent = name;
+            if (name === 'Windows' || name === 'Linux') {
+              const arch = document.createElement('small');
+              arch.textContent = ' x64';
+              title.append(arch);
+            }
+            if (name === preferred) group.classList.add('preferred');
+            if (choices.length > 1) group.classList.add('multiple');
+            if (choices.length > 2) group.classList.add('editions');
+            group.append(title);
+            for (const {edition, url} of choices) {
+              const item = document.createElement('a');
+              item.href = url;
+              item.textContent = edition;
+              item.setAttribute('aria-label', '下载 ' + name + ' ' + edition);
+              group.append(item);
+            }
+            list.append(group);
+          }
+          dialog.showModal();
+          event.preventDefault();
+          dialog.scrollTop = 0;
+          (list.querySelector('.preferred a') || heading).focus({preventScroll:true});
+          dialog.addEventListener('close', () => link.focus({preventScroll:true}), {once:true});
+        });
+      }
+    }
+    // Staging embeds the same catalog published at downloads.json, so a slow second
+    // response or a cached manifest from another release cannot change the picker.
+    let downloads;
+    try {
+      downloads = JSON.parse(document.getElementById('download-data').textContent || '{}');
+    } catch { /* Direct release links remain usable even if the catalog is damaged. */ }
+    enableDownloads(downloads);
   </script>
 </body>
 </html>

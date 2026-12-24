@@ -33,8 +33,14 @@ def stage(output):
     sites['chumanic-blog'] = 'site'
     sites['fieldnotes'] = '.'
     output.mkdir(parents=True)
-    shutil.copyfile(HERE / 'index.html', output / 'index.html')
     downloads = subprocess.check_output(['node', HERE / 'downloads.mjs'])
+    markup = (HERE / 'index.html').read_text(encoding='utf-8')
+    slot = '<script id="download-data" type="application/json">'
+    if markup.count(slot + '</script>') != 1:
+        raise ValueError('Expected one empty download catalog in the portfolio')
+    # Keep JSON text inert, even if an edition name contains a closing script tag.
+    catalog = downloads.decode('utf-8').strip().replace('<', r'\u003c')
+    (output / 'index.html').write_text(markup.replace(slot, slot + catalog), encoding='utf-8')
     (output / 'downloads.json').write_bytes(downloads)
     for project, relative in sites.items():
         source = HERE / project / relative
