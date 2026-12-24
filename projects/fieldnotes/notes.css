@@ -98,3 +98,19 @@ body:has(dialog[open]) {overflow:hidden}
   .cover p {font-size:13px;max-width:56%}
 }
 @media(max-width:365px){.byline span,.expand svg {display:none}.switch button{padding:5px 7px}.action a{width:100%}.cover{padding:16px}.cover p{max-width:65%}}
+
+
+dialog[open] {display:flex;flex-direction:column;overflow:auto}
+dialog[open] img {min-height:0;max-height:calc(96dvh - 139px);flex-shrink:1}
+.viewer-actions {border-top:1px solid var(--edge);flex-wrap:wrap;gap:6px;padding:9px 14px}
+.viewer-actions [role=group] {display:flex;gap:3px}
+.viewer-actions button[aria-pressed=true] {background:var(--paper);color:var(--key);font-weight:650}
+.viewer-actions a {border-radius:9px;padding:9px 16px;background:var(--key);color:var(--panel);font-weight:600}
+@media(max-width:600px) {
+ dialog[open] {width:96vw}
+ dialog[open] img {max-height:calc(94dvh - 192px)}
+ .viewer-actions {padding:8px;justify-content:center}
+ .viewer-actions button {min-height:44px;padding-inline:10px}
+ .viewer-actions a {display:block;text-align:center;flex:1 0 100%}
+}
+

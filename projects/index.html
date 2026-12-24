@@ -186,14 +186,110 @@
       .journal-link {background-image:linear-gradient(90deg,#f3f2e5 0%,#f3f2e5e8 40%,#f3f2e500 72%),url("fieldnotes/coast.svg");background-size:cover,auto 100%}
     }
     @media(max-width:395px) {li:not(.contribution-project) {--action:90px;column-gap:9px} .try {padding:0 8px}.try:after {margin-left:6px}}
+    #showcase {--spot:var(--tone);--tint:var(--wash);margin-top:18px;isolation:isolate;overflow:hidden;border-radius:21px;background:var(--surface);border:1px solid var(--edge)}
+    .case-body {display:grid;grid-template-columns:44fr 56fr;align-items:center;position:relative;overflow:hidden;background:linear-gradient(112deg,color-mix(in srgb,var(--tint) 40%,var(--surface)),var(--tint))}
+    .case-body::before {content:"";position:absolute;z-index:0;inset:0 auto 0 0;width:68%;background:url("fieldnotes/coast.svg") right bottom / auto 66% no-repeat;opacity:.33;mask-image:linear-gradient(transparent 38%,black)}
+    .case-copy {position:relative;padding:30px clamp(24px,3vw,44px);align-self:stretch;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:18px}
+    .case-index {display:inline-flex;gap:7px;align-items:center;font-weight:600;font-size:14px;color:var(--spot);letter-spacing:.06em}
+    #case-product {font-size:14px;line-height:1.5;font-weight:650;color:var(--spot);font-variant-numeric:tabular-nums}
+    #case-title {font:650 clamp(25px,2.4vw,33px)/1.38 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:-.025em;margin:6px 0 10px;text-wrap:balance}
+    #case-intro {margin:0;line-height:1.8;max-width:26em;text-wrap:pretty}
+    .case-links {display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+    .case-links a {display:inline-flex;min-height:44px;align-items:center;font-size:14px;font-weight:600;color:var(--spot)}
+    .case-links #case-run {border-radius:10px;padding:0 18px;gap:20px;color:var(--surface);background:var(--spot)}
+    #case-run span {font-size:19px}
+    .case-window {position:relative;background:var(--surface);margin:25px 30px 0 0;border:1px solid var(--edge);border-bottom:0;border-radius:15px 15px 0 0;overflow:hidden;box-shadow:0 10px 38px #14251e1c;align-self:end;min-width:0}
+    .case-steps {display:flex;gap:3px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--edge)}
+    #showcase button {border:0;cursor:pointer;color:var(--quiet);background:transparent;font:inherit;font-size:14px;white-space:nowrap}
+    #showcase button:focus-visible,#case-image-link:focus-visible {outline:2px solid var(--spot);outline-offset:-3px}
+    #showcase .case-steps button {padding:6px 13px;min-height:36px;border-radius:8px;font-size:13px}
+    #showcase .case-steps button[aria-pressed=true] {color:var(--spot);background:var(--tint);font-weight:600}
+    #case-enlarge {margin-left:auto;font-size:13px;color:var(--quiet);padding:7px 3px}
+    #case-image-link {display:block;aspect-ratio:2.15;overflow:hidden}
+    #case-image {width:100%;height:auto;display:block}
+    #showcase .case-nav {position:relative;display:flex;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;border-top:1px solid var(--edge)}
+    #showcase .case-nav button {flex:1 0 auto;min-height:54px;padding:0 15px;display:flex;align-items:center;justify-content:center;gap:8px}
+    #showcase .case-nav button[aria-pressed=true] {color:var(--spot);font-weight:650;box-shadow:inset 0 -3px var(--spot)}
+    #showcase .case-nav button::before {content:"";width:7px;height:7px;background:var(--dot);border-radius:50%}
+    #showcase button:hover {color:var(--ink);background:var(--paper)}
+    .case-index:hover,#case-enlarge:hover,#case-story:hover {text-decoration:underline;text-underline-offset:4px}
+    #case-run:hover {filter:brightness(1.1)}
+    @media(prefers-color-scheme:dark){
+      #showcase {--spot:var(--bright);--tint:color-mix(in srgb,var(--tone) 23%,var(--surface))}
+      .case-body::before {opacity:.09}
+    }
+    @media(max-width:880px){
+      .case-body {grid-template-columns:46fr 54fr}
+      .case-copy {gap:12px;padding:22px}
+      #case-intro {font-size:14px}
+      #case-image-link {aspect-ratio:1.61}
+      .case-window {margin-right:16px}
+      #showcase .case-nav button {min-height:48px}
+    }
+    @media(max-width:700px){
+      .case-body {display:block}
+      .case-body::before {width:100%;background-size:auto 56%}
+      .case-copy {padding:18px 18px 0;display:block}
+      .case-index {position:absolute;right:18px;top:11px;padding:7px 0;font-size:13px}
+      #case-product {font-size:13px}
+      #case-title {font-size:23px;margin:10px 0 5px}
+      #case-intro {max-width:none;line-height:1.65}
+      .case-links {margin-top:12px}
+      .case-window {margin:14px 14px 0;border-radius:12px 12px 0 0}
+      #case-image-link {aspect-ratio:2.36}
+      #showcase .case-steps {padding:3px 5px}
+      #showcase .case-steps button {min-height:40px;padding:5px 8px}
+      #showcase .case-nav button {padding:0 13px}
+      #showcase {margin-top:10px;border-radius:16px}
+      #filters {margin-top:18px}
+    }
+    .header-links {display:flex;align-items:center;gap:clamp(10px,2vw,24px)}
+    .filtered-stories {color:var(--key)}
+    .case-chooser {display:flex;align-items:stretch;border-top:1px solid var(--edge)}
+    #showcase .case-nav {flex:1;min-width:0;border:0;scrollbar-width:none}
+    #showcase .case-page {display:none}
+    @media(max-width:920px){
+      #showcase .case-page {display:block;font:24px/1 system-ui;min-width:40px;color:var(--spot)}
+      #showcase .case-page:first-child {border-right:1px solid var(--edge)}
+      #showcase .case-page:last-child {border-left:1px solid var(--edge)}
+    }
   </style>
 </head>
 <body>
   <main>
-    <header><div class="catalog-heading"><svg class="mark" aria-hidden="true" viewBox="0 0 40 40"><path d="M20 1 38 11 20 21 2 11Z M2 17l18 10 18-10v6L20 33 2 23Z M2 28l18 10 18-10v3L20 41 2 31Z"/></svg><h1>项目体验</h1></div><a href="https://github.com/Chumaniac">Chumaniac ↗</a></header>
+    <header><div class="catalog-heading"><svg class="mark" aria-hidden="true" viewBox="0 0 40 40"><path d="M20 1 38 11 20 21 2 11Z M2 17l18 10 18-10v6L20 33 2 23Z M2 28l18 10 18-10v3L20 41 2 31Z"/></svg><h1>项目体验</h1></div><div class="header-links"><a class="filtered-stories" href="fieldnotes/" hidden>作品手记</a><a href="https://github.com/Chumaniac">Chumaniac ↗</a></div></header>
     <a class="journal-link" href="fieldnotes/">
       <span><b>作品手记</b><span>看看七个工具怎样解决手头的问题。</span></span><i aria-hidden="true">→</i>
     </a>
+    <section id="showcase" aria-label="七个项目的操作示例" hidden>
+      <div class="case-body">
+        <div class="case-copy">
+          <a href="fieldnotes/" class="case-index">作品手记 <span aria-hidden="true">↗</span></a>
+          <div aria-live="polite" aria-atomic="true">
+            <div id="case-product"></div>
+            <h2 id="case-title"></h2>
+            <p id="case-intro"></p>
+          </div>
+          <div class="case-links">
+            <a id="case-run">体验这个示例 <span aria-hidden="true">→</span></a>
+            <a id="case-story">读手记</a>
+          </div>
+        </div>
+        <div class="case-window">
+          <div class="case-steps" role="group" aria-label="切换操作截图">
+            <button type="button" aria-pressed="true"></button>
+            <button type="button" aria-pressed="false"></button>
+            <a id="case-enlarge" href="fieldnotes/outline-1.webp" target="_blank" rel="noopener" aria-label="在新标签页打开完整截图">放大 ↗</a>
+          </div>
+          <a id="case-image-link" aria-label="打开当前试用示例"><img id="case-image" width="1360" height="860" alt=""></a>
+        </div>
+      </div>
+      <div class="case-chooser">
+        <button type="button" class="case-page" aria-label="上一个项目">‹</button>
+        <div class="case-nav" role="group" aria-label="按项目切换示例"></div>
+        <button type="button" class="case-page" aria-label="下一个项目">›</button>
+      </div>
+    </section>
     <div id="filters" hidden>
       <label class="search">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
@@ -322,9 +418,91 @@
     );
     let visible = rows;
 
+    const showcase = document.getElementById('showcase');
+    const cases = [
+      ['outline','把摘录整理成写作提纲','从一周的写作记录里选一条观察，回到原句改写，提纲也会跟着更新。','自动分组','定位原句'],
+      ['revision','把两稿之间的改动讲清楚','对照学生的两版作文，挑出还要再改的句子，整理成一张返修单。','原文与旁批','挑选返修句'],
+      ['batch','三份技能说明，哪份没写用途？','逐份检查名称和用途，按提示修正文件，再下载改好的副本。','检查结果','补充用途'],
+      ['recount','少了一本，还是数错了？','先找到库存差异，再遮住原来的数量重新清点。两次记录可以逐行对照。','找出差异','复点核对','inventory'],
+      ['double','两次振动之间，停多久？','从双击提醒开始，拖动波形调整停顿，比较不同节奏的时间分布。','编辑波形','比较预设'],
+      ['areas','交班时，说清两个海区的差别','在模拟地图上固定一个海区，再选另一个对比轨迹数，把结果加入交班摘要。','海区对比','交班记录'],
+      ['weekly','给接下来四周留出阅读时间','从月历选一天，按周重复，核对四个日期后导出到系统日历。','连续四周','调整为八次','calendar']
+    ].map(([id,title,intro,one,two,hash]) => {
+      const link = projects.querySelector('.story[href$="#'+id+'"]');
+      const card = link.closest('li');
+      const run = new URL(card.querySelector('.open').href);
+      run.searchParams.set('case',id);
+      run.hash = hash || '';
+      return {id,title,intro,steps:[one,two],name:card.querySelector('strong').textContent,
+        card,story:link.href,run:run.href};
+    });
+    const tabs = showcase.querySelector('.case-nav');
+    const steps = [...showcase.querySelectorAll('.case-steps button')];
+    const field = name => document.getElementById('case-'+name);
+    let featured = 0;
+    function showFrame(index) {
+      const item = cases[featured];
+      const path = 'fieldnotes/'+item.id+'-'+(index+1)+'.webp';
+      steps.forEach((button,i)=>{
+        button.textContent=item.steps[i];
+        button.setAttribute('aria-pressed',String(i===index));
+      });
+      field('image').alt = item.name+' · '+item.steps[index];
+      field('image').src = path;
+      field('enlarge').href = matchMedia('(max-width:600px)').matches ? path.replace('.webp','-mobile.webp') : path;
+    }
+    function showCase(index) {
+      featured = index;
+      const item = cases[index];
+      for (const name of ['--tone','--wash','--bright'])
+        showcase.style.setProperty(name,item.card.style.getPropertyValue(name));
+      field('product').textContent = String(index+1).padStart(2,'0')+' / 07　'+item.name;
+      field('title').textContent = item.title;
+      field('intro').textContent = item.intro;
+      field('image-link').href = field('run').href = item.run;
+      field('image-link').setAttribute('aria-label','试用'+item.name+' · '+item.title);
+      field('story').href = item.story;
+      [...tabs.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+      showFrame(0);
+    }
+    cases.forEach((item,index)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=item.name;
+      button.style.setProperty('--dot',item.card.style.getPropertyValue('--tone'));
+      button.onclick=()=>{
+        showCase(index);
+        tabs.scrollLeft=button.offsetLeft-(tabs.clientWidth-button.offsetWidth)/2;
+      };
+      tabs.append(button);
+    });
+    showcase.querySelectorAll('.case-page').forEach((button,i)=>{
+      button.onclick=()=>tabs.children[(featured+(i?1:-1)+cases.length)%cases.length].click();
+    });
+    tabs.addEventListener('keydown',event=>{
+      if (event.ctrlKey || event.metaKey || event.altKey || !['ArrowRight','ArrowLeft','Home','End'].includes(event.key))return;
+      event.preventDefault();
+      const pos=[...tabs.children].indexOf(event.target);
+      const index=event.key==='Home'?0:event.key==='End'?cases.length-1:
+        (pos+(event.key==='ArrowLeft'?-1:1)+cases.length)%cases.length;
+      tabs.children[index].focus({preventScroll:true});
+      tabs.children[index].click();
+    });
+    steps.forEach((button,index)=>button.onclick=()=>showFrame(index));
+    showCase(0);
     function filterProjects() {
       const terms = query.value.trim().toLowerCase().split(/\s+/);
       const category = document.querySelector('#categories [aria-pressed=true]').value;
+      const filtering = Boolean(category || query.value.trim());
+      const filters = document.getElementById('filters');
+      const restoreTop = showcase.hidden && !filtering && !filters.hidden ? filters.getBoundingClientRect().top : null;
+      showcase.hidden = filtering;
+      document.querySelector('.filtered-stories').hidden = !filtering;
+      if (restoreTop !== null && document.activeElement === query) {
+        const shift = filters.getBoundingClientRect().top - restoreTop;
+        if (shift > 0) window.scrollBy({top:shift,behavior:'instant'});
+      }
+      document.querySelector('.journal-link').hidden = true;
       visible = rows.filter((row, i) => {
         row.hidden = (category && row.dataset.category !== category) || !terms.every(term => searchText[i].includes(term));
         return !row.hidden;

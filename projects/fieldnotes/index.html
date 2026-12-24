@@ -160,8 +160,14 @@
     </div>
   </main>
   <dialog aria-labelledby="viewer-caption">
-    <div><strong id="viewer-caption"></strong><button type="button" aria-label="关闭截图">关闭 ×</button></div>
+    <div><strong id="viewer-caption" aria-live="polite"></strong><button type="button" aria-label="关闭截图">关闭 ×</button></div>
     <img alt="">
+    <div class="viewer-actions">
+      <div role="group" aria-label="切换操作截图">
+        <button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button>
+      </div>
+      <a id="viewer-action">打开示例 →</a>
+    </div>
   </dialog>
 </body>
 </html>

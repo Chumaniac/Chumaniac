@@ -3,7 +3,31 @@ const enlarged = viewer.querySelector('img');
 const caption = viewer.querySelector('strong');
 viewer.querySelector('button').onclick = () => viewer.close();
 viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
-viewer.onclose = () => enlarged.removeAttribute('src');
+const stepButtons = [...viewer.querySelectorAll('.viewer-actions button')];
+const run = document.getElementById('viewer-action');
+viewer.onclose = () => {
+  enlarged.removeAttribute('src');
+  stepButtons.forEach(button => {button.onclick = null;});
+};
+viewer.addEventListener('keydown', event => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  const button = stepButtons.find(b => b.getAttribute('aria-pressed') === 'false');
+  button.click();
+  if (stepButtons.includes(document.activeElement)) button.focus();
+});
+let touch;
+enlarged.addEventListener('touchstart', event => {
+  touch = event.touches.length === 1 ? event.touches[0] : null;
+}, {passive:true});
+enlarged.addEventListener('touchend', event => {
+  if (!touch || event.touches.length || (window.visualViewport?.scale || 1) > 1) return;
+  const dx = event.changedTouches[0].clientX - touch.clientX;
+  const dy = event.changedTouches[0].clientY - touch.clientY;
+  if (Math.abs(dx) > Math.max(40, 2*Math.abs(dy))) stepButtons[dx < 0 ? 1 : 0].click();
+  touch = null;
+}, {passive:true});
 
 for (const figure of document.querySelectorAll('figure')) {
   const controls = figure.querySelector('.switch');
@@ -16,9 +40,22 @@ for (const figure of document.querySelectorAll('figure')) {
     });
   }
   function zoom() {
-    const image = figure.querySelector('.frame:not([hidden]) img');
-    enlarged.src = image.currentSrc || image.src;
-    caption.textContent = image.alt;
+    const action = figure.closest('article').querySelector('.action a');
+    run.href = action.href;
+    run.textContent = action.textContent;
+    function view(index) {
+      const image = frames[index].querySelector('img');
+      // Leave the original figure in place so closing restores focus to its trigger.
+      enlarged.src = image.currentSrc || image.src;
+      enlarged.alt = image.alt;
+      caption.textContent = image.alt;
+      stepButtons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)));
+    }
+    stepButtons.forEach((button,i) => {
+      button.textContent = buttons[i].textContent;
+      button.onclick = () => view(i);
+    });
+    view(frames[0].hidden ? 1 : 0);
     viewer.showModal();
   }
   buttons.forEach((button, i) => button.onclick = () => show(i));
