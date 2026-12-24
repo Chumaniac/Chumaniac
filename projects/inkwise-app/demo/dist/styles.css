@@ -855,3 +855,12 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 #return-count {font-size:13px;flex:1;min-width:110px}
 #return-download:disabled {opacity:.55}
 @media(max-width:540px){#return-download{width:100%}}
+
+
+#report .review-cue { display:flex; gap:10px; width:100%; align-items:center; flex-wrap:wrap; margin:8px 0 14px; border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--text-secondary); background:var(--surface-card); font-size:13px; text-align:left }
+#report .review-cue strong {color:var(--text-primary);font-weight:600}
+#report .review-cue span:last-child {margin-left:auto;color:var(--brand)}
+#report .review-cue:is(:hover,:focus-visible) {border-color:var(--brand);background:var(--surface-muted)}
+#report .quote-tools {display:flex;gap:8px;flex-wrap:wrap}
+#report .quote-tools button {width:auto;flex:1 1 auto}
+

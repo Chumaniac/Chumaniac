@@ -640,6 +640,9 @@ function renderReport(){
   if(!job.review&&job.result.calibration?.confidence!==null&&job.result.calibration?.confidence!==undefined){const c=job.result.calibration;evaluation.append(node('p',`校准参考：${c.alignedTotal} / 100；落入已验证误差范围的估计概率 ${(c.confidence*100).toFixed(1)}%。仍需教师最终确认。`,'hint'));}
   if(evaluation.children.length>1)root.append(evaluation);
   if(!job.review)for(const message of new Set((job.result.warnings||[]).map(warning=>warnings[warning]||'部分参考检索不可用或已被过滤，评分依据保留当前量规。')))root.append(node('p',message,'notice'));
+  const overview=node('nav',undefined,'rubric-overview');
+  overview.setAttribute('aria-label','按评分维度查看原文依据');
+  root.append(overview);
   for(const [index,score] of job.result.scores.entries()){
     const needsRewrite=!job.review&&job.feedbackIssues?.[score.dimension]==='NO_CHANGE_CORRECTION';
     const feedback=job.review?job.review.feedback?.[score.dimension]:score;
@@ -652,6 +655,19 @@ function renderReport(){
     if(needsRewrite)article.append(node('p','这条自动评语的修改前后没有变化，请教师重写后再选择发布。评分建议和原文保留。','notice'));
     else if(feedback&&feedback.include!==false){article.append(node('p',feedback.reason));for(const evidence of feedback.evidence||[])article.append(node('blockquote',`“${evidence.quote}”`),node('small',evidence.ruleId),citationButton(evidence));if(feedback.suggestion)article.append(node('p',feedback.suggestion));}
     else article.append(node('p','本维度未发布单独评语，请看教师总评。','hint'));
+    const shortcut=node('button');
+    shortcut.type='button';
+    const value=job.review?.scores[score.dimension]??score.band;
+    const meter=node('progress');
+    meter.max=4;meter.value=value;
+    meter.setAttribute('aria-hidden','true');
+    shortcut.append(node('span',labels[score.dimension]),meter,node('strong',value+' / 4'));
+    shortcut.addEventListener('click',()=>{
+      details.open=true;
+      summary.focus({preventScroll:true});
+      summary.scrollIntoView({block:'center'});
+    });
+    overview.append(shortcut);
     details.append(summary,article);root.append(details);
   }
   if(job.review){root.append(node('h3','教师总评'),node('p',job.review.comment));return;}

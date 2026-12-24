@@ -355,7 +355,11 @@ function renderReport(initialScores=report.scores){
   breakdown.setAttribute('role','group');
   breakdown.setAttribute('aria-label','点击分项调整得分');
   const captions=['内容','结构','表达','词汇','语法'];
-  root.append(breakdown);
+  const cue=el('button',undefined,'review-cue');
+  cue.type='button';
+  cue.id='review-cue';
+  cue.addEventListener('click',()=>editField(cue.dataset.field));
+  root.append(breakdown,cue);
   dimensions.forEach((name,i)=>{const row=el('button',undefined,'dimension'),bar=el('div',undefined,'bar');
     row.type='button';
     row.addEventListener('click',()=>editField('score-'+i));
@@ -446,7 +450,22 @@ function renderDetail(index,root){
           essay.focus();
           essay.setSelectionRange(start,start+f.quote.length);
         });
-        card.append(jump);
+        const cite=el('button','引用到总评','button secondary');
+        cite.type='button';
+        cite.addEventListener('click',()=>{
+          const field=$('teacher-comment');
+          if($('essay').value!==original)return toast('原文已变动，请重新评阅。');
+          const line='“'+f.quote+'”'+(card.querySelector('.margin-copy')?.value.trim()||'');
+          if(field.value.includes(line)){editField(field.id);return toast('总评中已有这条引用。');}
+          const text=(field.value?'\n':'')+line;
+          if(field.value.length+text.length>field.maxLength)return toast('加入后会超出总评字数限制，请先精简。');
+          field.setRangeText(text,field.value.length,field.value.length,'end');
+          field.dispatchEvent(new Event('input',{bubbles:true}));
+          editField(field.id);
+        });
+        const tools=el('div',undefined,'quote-tools');
+        tools.append(jump,cite);
+        card.append(tools);
       }
       root.append(card);
     }
@@ -486,6 +505,15 @@ function refreshRubric(){
     $('report').querySelector('.scorehero h3').textContent=confirmed?'已确认本次评阅':
       next===-1?'分数已填完，请核对评语':`还差 ${scores.length-count} 项，下一项是「${dimensions[next]}」`;
   }
+  const cue=$('review-cue');
+  let target=scores.indexOf(null);
+  const missing=target!==-1;
+  if(!missing)target=scores.reduce((best,v,i)=>v/report.weights[i]<scores[best]/report.weights[best]?i:best,0);
+  const full=!missing&&scores[target]===report.weights[target];
+  cue.dataset.field=full?'teacher-comment':'score-'+target;
+  cue.replaceChildren(el('span',missing?'下一项待评':full?'分项已填完':'得分率最低'),
+    el('strong',full?'核对总评':dimensions[target]+(missing?'':' · '+scores[target]+' / '+report.weights[target])),
+    el('span',full?'查看 →':'复核 →'));
   const circle=$('report').querySelector('.scorecircle');
   const total=count===scores.length?scores.reduce((a,b)=>a+b,0):null;
   const unchangedExample=report.mode==='synthetic-example' && samples[current].scores?.every((v,i)=>v===scores[i]);
