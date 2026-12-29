@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "ddc972a43c82fed9bceae6dc841721ae05517ce4",
+  "sourceCommit": "f4cbb23ec80069583756df3c6ac9330e913a4684",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "5e603ed00be18edff581813c09caebd5d8c08f424c9f2a887e4a7a4f6e8dccd2",
+  "sourceTreeSha256": "1d3905e613d51db9e43c81ba729112b071516d24f7032f01bef41a60d5c6102d",
   "files": [
     {
       "path": ".gitignore",
@@ -125,8 +125,8 @@
     },
     {
       "path": "guide/calendar.js",
-      "bytes": 35611,
-      "sha256": "32d0c9100b8fcc6027a52eccb9994a552ac8745e3d18265a0d6f15210cf9af4a"
+      "bytes": 35616,
+      "sha256": "2d789bc202b958880c15dcc7204088a6f8b86809b9d41fa0bb5a9e892795672f"
     },
     {
       "path": "guide/compass.webp",
