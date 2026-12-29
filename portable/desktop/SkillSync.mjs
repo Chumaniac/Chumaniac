@@ -57,6 +57,10 @@ export async function exercise(page, { capture, edition }) {
     {number:1,file:'SKILL.md',result:'valid',unsaved:false},
     {number:2,file:'SKILL.md',result:'valid',unsaved:true},
   ]);
+  assert.ok(!JSON.stringify(report).includes('private sample'));
+  await page.locator('#recheck-batch').click();
+  assert.match(await page.locator('#batch-summary').innerText(),/2 份通过 .*0 份需修改 .*0 份待检查/);
+  assert.equal(await page.locator('#batch').inputValue(),'1');
   await capture('checklist');
   const backup=page.waitForEvent('download');
   await page.locator('#backup-batch').click();

@@ -23,12 +23,18 @@ def application_version():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=ROOT / 'desktop/build')
-    parser.add_argument('--runtime', type=Path, help='Embed an assembled portable runtime')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--offline', action='store_true', help='Bundle the static edition in a separate window app')
+    mode.add_argument('--runtime', type=Path, help='Embed an assembled portable runtime')
     parser.add_argument('--preview', action='store_true', help='Allow an explicitly marked working-tree preview')
     args = parser.parse_args()
     if sys.platform != 'darwin':
         raise SystemExit('MACOS_BUILD_REQUIRED')
     config = json.loads((ROOT / ('desktop/portable.json' if args.runtime else 'desktop/app.json')).read_text())
+    if args.offline:
+        config = {'version': 1, 'mode': 'static', 'name': config['name'] + ' 离线版',
+                  'identifier': config['identifier'] + '.offline', 'mark': config['mark'],
+                  'port': 19311, 'assets': 'demo/dist', 'readySelector': '#return-note'}
     dirty = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
     if dirty and not args.preview:
         raise SystemExit('CLEAN_SOURCE_REQUIRED; use --preview only for local review')
@@ -71,7 +77,7 @@ def main():
     allowed = {'.html', '.js', '.css', '.svg', '.png', '.jpg', '.webp', '.woff2', '.txt', '.json', '.ico'}
     if (len(files) > 512 or sum(path.stat().st_size for path in files) > 32 * 1024 * 1024
             or any(path.is_symlink() for path in paths)
-            or any(path.stat().st_size > 8 * 1024 * 1024 or path.suffix not in allowed
+            or any(path.stat().st_size > 8 * 1024 * 1024 or (path.suffix not in allowed and path != ui / 'assets/fonts/NOTICE.md')
                    or any(part.startswith('.') for part in path.relative_to(ui).parts) for path in files)):
         raise SystemExit('FRONTEND_ASSET_INVALID')
     staging = Path(tempfile.mkdtemp(prefix='.app-', dir=output))

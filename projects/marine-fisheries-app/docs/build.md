@@ -13,6 +13,16 @@ uv venv --python 3.12
 uv pip sync --python .venv/bin/python requirements.local.lock
 ```
 
+## 单独构建离线版
+
+使用模拟数据练习复核与交班。复制交班摘要前可以勾选待复核样本，附上阈值和编号。需要采集和批次管理时，请打开同包的澜知海洋工作台。
+
+```sh
+python3 desktop/build_app.py --offline --output /tmp/new-offline
+```
+
+离线版使用独立的应用标识和存储，只打包静态页面。发布时在同一份源码上分别构建两个程序，将它们放在同一个 Mac 压缩包中，解压后分别检查签名并用 `--smoke-check` 启动。
+
 ## 准备运行时
 
 准备一个可重定位的 Python 3.12 运行时副本，例如 uv 的 python-build-standalone 安装。不要复制开发虚拟环境；以下只安装到你创建的运行时副本。

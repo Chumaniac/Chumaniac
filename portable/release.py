@@ -94,12 +94,23 @@ def build_mac(repo, commit, python_runtime, out):
             build.extend(['--runtime', runtime])
         command(*build, cwd=src)
         app, = destination.glob('*.app')
+        if repo in ('inkwise-app', 'marine-fisheries-app'):
+            command(sys.executable, 'desktop/build_app.py', '--offline', '--output', destination, cwd=src)
+            app = destination.rename(work / name)
         archive = out / (name + '-macos-arm64.zip')
         command('ditto', '-c', '-k', '--norsrc', '--keepParent', app, archive)
-        command('ditto', '-x', '-k', archive, work / 'unpacked')
-        app, = (work / 'unpacked').glob('*.app')
+        verify_mac(archive, commit, work, 1 if app.suffix == '.app' else 2)
+
+
+def verify_mac(archive, commit, work, count):
+    unpacked = work / 'unpacked'
+    command('ditto', '-x', '-k', archive, unpacked)
+    apps = sorted(unpacked.glob('*.app' if count == 1 else '*/*.app'))
+    if len(apps) != count:
+        raise ValueError('Unexpected Mac application count')
+    for i, app in enumerate(apps):
         command('codesign', '--verify', '--deep', '--strict', app)
-        receipt = work / 'launch.json'
+        receipt = work / f'launch-{i}.json'
         command(app / 'Contents/MacOS/Workspace', '--smoke-check', receipt, timeout=100)
         report = json.loads(receipt.read_text())
         if (not report['success'] or not report['isolatedWebsiteData'] or report['includesWorkingTreeChanges']
@@ -145,10 +156,10 @@ def main():
     sums = inventory(repo, out)
     if args.draft:
         description = {
-            'ordarc-experience-shell': '查看合成命盘的四柱与五行，查农历、推算日期并导出日程。通用网页包解压后打开 index.html。',
-            'inkwise-app': '离线批改、对照两份作文并导出修订记录。Mac 教师工作台的本机评分需另行配置模型。',
-            'marine-fisheries-app': '用模拟渔获记录练习查重、交班和导出。现场采集与批次管理请使用 Mac 工作台。',
-            'haptic-bridge-app': '编辑振动节奏，预览波形，导出多平台文件。工作台可用虚拟设备演练，离线版适合单独编辑。'
+            'ordarc-experience-shell': '按每周、每两周或每四周重复导出日程，在保存前预览日期。通用网页包解压后打开 index.html。',
+            'inkwise-app': '离线版可为每处返修单独写建议，连同修改前后的句子一起导出。Mac 包含离线版和教师工作台，本机评分需另行配置模型。',
+            'marine-fisheries-app': '离线版可把待复核样本编号和阈值附到交班摘要。Mac 包含离线版和用于现场采集与批次管理的工作台。',
+            'haptic-bridge-app': '设定每轮时长后，选择「保留停顿调整」只缩放振动步骤。离线版和工作台都支持撤销。'
         }[repo]
         notes = (description + '\n\nWindows 和 Linux 适用于 x64。Mac 版适用于 Apple 芯片，已临时签名，未经 Apple 公证。'
                  '可用 SHA256SUMS 核验下载文件。\n\n'

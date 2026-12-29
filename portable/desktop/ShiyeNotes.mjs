@@ -23,4 +23,15 @@ export async function exercise(page, { capture }) {
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('.save-copy').isHidden());
   await capture('export');
+  const tasks = Array.from({length:40},(_,i)=>'Task '+(i+1));
+  await body.fill('材料：private\n待办：[x] finished\n'+tasks.join('\n'));
+  if (!await page.locator('#note-inspector').isVisible()) await page.locator('.outline-command').click();
+  await page.getByRole('checkbox',{name:'Task 1',exact:true}).check();
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button',{name:/仅导出未完成待办/}).click();
+  const file = await pending;
+  assert.equal(file.suggestedFilename(),'shiye-pending.md');
+  const markdown = await readFile(await file.path(),'utf8');
+  assert.doesNotMatch(markdown,/private|finished/);
+  assert.deepEqual(markdown.split('\n').filter(s=>s.startsWith('- ')),tasks.slice(1).map(t=>'- [ ] '+t));
 }
