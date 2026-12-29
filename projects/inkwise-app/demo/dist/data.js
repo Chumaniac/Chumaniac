@@ -106,12 +106,14 @@ export function revisionChanges(original, revision) {
 }
 
 // Match by change identity so identical sentences keep their own feedback.
-export function revisionSheet(title,changes,selected){
-  const lines=['作文返修单 · '+title,'还有 '+selected.size+' 处，请逐句复核。'];
+export function revisionSheet(title,changes,selected,resolved=new Set()){
+  let pending=0;
+  for(const item of selected.keys())if(!resolved.has(item))pending++;
+  const lines=['作文返修单 · '+title,'还有 '+pending+' 处，请逐句复核。'];
   changes.forEach((item,index)=>{
     if(!selected.has(item))return;
     const kind=!item.from?'新增':!item.to?'删除':'改写';
-    lines.push('', '[ ] 第 '+(index+1)+' 处 · '+kind,
+    lines.push('', (resolved.has(item)?'[x]':'[ ]')+' 第 '+(index+1)+' 处 · '+kind,
       '原文　'+(item.prefix+item.from+item.suffix||'〔新增〕'),
       '修改稿　'+(item.prefix+item.to+item.suffix||'〔删除〕'));
     const note=selected.get(item).trim();

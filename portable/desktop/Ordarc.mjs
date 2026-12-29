@@ -52,6 +52,26 @@ export async function exercise(page, { capture }) {
     assert.ok((await exported()).includes('RRULE:FREQ=WEEKLY;INTERVAL='+interval+';COUNT=4'));
   }
   await page.locator('#repeat-interval').selectOption('1');
+  await page.locator('#plans summary').click();
+  const title=page.locator('#event-title');
+  await title.fill('复盘 <meeting>');
+  await page.locator('#plan-add').click();
+  assert.ok(await page.locator('#plan-add').isDisabled());
+  await civil.fill('2024-03-05');
+  assert.match(await page.locator('#plan-overlap').innerText(),/重叠 3 天/);
+  await page.locator('#plan-reuse').click();
+  assert.equal(await civil.inputValue(),'2024-03-05');
+  await page.reload();
+  if(!await page.locator('#plan-load').isVisible())await page.locator('#plans summary').click();
+  await page.locator('#plan-load').click();
+  assert.equal(await civil.inputValue(),'2024-02-27');
+  assert.equal(await title.inputValue(),'复盘 <meeting>');
+  assert.match(await exported(),/RRULE:FREQ=WEEKLY;COUNT=4/);
+  await page.locator('#plan-delete').click();
+  assert.ok(await page.locator('#plan-load').isDisabled());
+  await page.locator('#plan-undo').click();
+  assert.equal(await page.locator('#plan-list option').count(),1);
+  await title.fill('');
   await page.locator('#event-scope').selectOption('range');
   const span=await exported();
   assert.ok(await page.locator('#repeat-count').isDisabled());

@@ -63,3 +63,8 @@ const sheet=revisionSheet('天气',[first,second,third],new Map([[third,'  '],[s
 assert.doesNotMatch(sheet,/第 1 处/);
 assert.match(sheet,/第 2 处 · 改写[\s\S]*老师建议　写清时间\r\n再修改　[\s\S]*第 3 处/);
 assert.equal(sheet.match(/老师建议/g).length,1);
+
+const reviewed=revisionSheet('复核',[first,second,third],new Map([[first,'保留'],[third,'复核']]),new Set([first]));
+assert.match(reviewed,/还有 1 处/);
+assert.match(reviewed,/\[x\] 第 1 处/);
+assert.match(reviewed,/\[ \] 第 3 处/);

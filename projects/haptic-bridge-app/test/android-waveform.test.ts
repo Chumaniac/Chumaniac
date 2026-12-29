@@ -164,3 +164,16 @@ test('fitting a cycle can preserve all rests and reject impossible active durati
   assert.throws(()=>fitPeriod(source.filter(step=>!step.value),1,800,true), /停顿/);
   assert.deepEqual(fitPeriod(source,1,1800).map(step=>step.durationMs), [300,300,300,900]);
 });
+
+import {compareRhythm} from '../src/studio/web/android-waveform.ts';
+test('compare rhythm by position with exact totals and missing steps',()=>{
+  const base=[{value:20,durationMs:200},{value:0,durationMs:100}];
+  const next=[{value:60,durationMs:450}];
+  const diff=compareRhythm(base,next);
+  assert.deepEqual(diff.before,{period:300,peak:20,active:200});
+  assert.deepEqual(diff.after,{period:450,peak:60,active:450});
+  assert.deepEqual(diff.changes.map(c=>c.index),[0,1]);
+  assert.equal(diff.changes[1]?.after,undefined);
+  assert.equal(compareRhythm(base,structuredClone(base)).changes.length,0);
+  assert.throws(()=>compareRhythm(base,Array(65).fill(base[0])));
+});

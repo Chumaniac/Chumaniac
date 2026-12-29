@@ -960,15 +960,24 @@ SOFTWARE.
         <button type="button" id="show-pending" hidden>查看整班待核对</button>
         <details class="sheet-transfer">
           <summary>换台电脑继续核对</summary>
-          <p>「复制交班摘要」和「整班交接」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
+          <p>「复制交班摘要」和「整班交接」会列出本班尚未处理的行和已修正的行，不受当前搜索影响。「保存进度」默认只记录示例表的修正行号。打开进度文件会合并新修正，保留当前修改。合并后可逐条撤销。</p>
           <div class="review-actions">
             <button type="button" id="copy-handover">复制交班摘要</button>
 
+            <label><input id="with-review" type="checkbox">附上已复核样本和最低分数</label>
             <button type="button" id="save-progress" disabled>保存进度</button>
             <button type="button" id="load-progress">打开进度文件</button>
+            <button type="button" hidden id="undo-transfer">撤销本次交接</button>
             <input type="file" hidden id="progress-file" accept=".json,application/json">
           </div>
-
+          <div id="transfer-preview" hidden>
+            <p role="status" id="transfer-summary"></p>
+            <label><input type="checkbox" id="use-score">采用交接文件的最低分数</label>
+            <div class="review-actions">
+              <button type="button" id="merge-transfer">确认合并</button>
+              <button type="button" id="cancel-transfer">取消</button>
+            </div>
+          </div>
         </details>
         <p class="sheet-note">仅检查示例表的登记编号、渔获量和作业时长。同号记录一起核对，不会自动删行。<span id="sheet-save">本标签页会记住修正进度。</span></p>
       </div>
@@ -1408,7 +1417,13 @@ SOFTWARE.
     byId('review-prev').disabled=byId('review-next').disabled=candidates.length<2;
     if(step && reviewFocus>=0)sampleRows[reviewFocus].button.focus();
   }
+  let transfer=null,undoTransfer=null;
+  function endTransfer(){
+    transfer=undoTransfer=null;
+    byId('transfer-preview').hidden=byId('undo-transfer').hidden=true;
+  }
   function updateProgress(){
+    endTransfer();
     renderSamples();
     try{
       if(byId('clear-review').disabled)sessionStorage.removeItem(reviewKey);
@@ -1609,6 +1624,7 @@ SOFTWARE.
   const undone=[];
   const sheetKey='marine.handover.slips.v1';
   function sheetStorage(restore=false){
+    endTransfer();
     try{
       if(restore)corrections.push(...readCorrections(sessionStorage.getItem(sheetKey)));
       else if(corrections.length)sessionStorage.setItem(sheetKey,JSON.stringify(corrections));
@@ -1621,25 +1637,73 @@ SOFTWARE.
   sheetStorage(true);
   const progressFile=byId('progress-file');
   byId('save-progress').onclick=()=>{
-    if(!corrections.length)return;
-    const file=new Blob([JSON.stringify({shift:shiftKey,lines:corrections})],{type:'application/json'});
+    const data={shift:shiftKey,lines:corrections};
+    if(byId('with-review').checked)data.review={ids:[...checked],threshold:Number(byId('threshold').value)};
+    if(!corrections.length&&!data.review)return;
+    const file=new Blob([JSON.stringify(data)],{type:'application/json'});
     const url=URL.createObjectURL(file),link=document.createElement('a');
     link.href=url;link.download='marine-sample-progress.json';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   byId('load-progress').onclick=()=>progressFile.click();
+  byId('with-review').onchange=()=>{byId('save-progress').disabled=!corrections.length&&!byId('with-review').checked;};
+  const transferState=()=>JSON.stringify([corrections,undone,[...checked],byId('threshold').value,edits]);
+  byId('cancel-transfer').onclick=()=>{transfer=null;byId('transfer-preview').hidden=true;};
+  byId('merge-transfer').onclick=()=>{
+    if(!transfer||transfer.history!==transferState())return endTransfer();
+    const {added,review}=transfer;
+    const before={lines:corrections.slice(),redo:undone.slice(),ids:[...checked],score:byId('threshold').value,edits:edits.slice()};
+    if(added.length){undone.length=0;corrections.push(...added);}
+    for(const id of review.ids)checked.add(id);
+    if(byId('use-score').checked)byId('threshold').value=String(review.threshold);
+    if(added.length){reviewLine=0;sheetFilter='fixed';search.value='';}
+    sheetStorage();updateProgress();
+    undoTransfer=before;
+    byId('undo-transfer').hidden=false;
+    renderSheet('已合并 '+added.length+' 处修正，新增复核 '+(checked.size-before.ids.length)+' 个样本。');
+  };
+  byId('undo-transfer').onclick=()=>{
+    if(!undoTransfer)return;
+    const before=undoTransfer;
+    corrections.splice(0,corrections.length,...before.lines);
+    undone.splice(0,undone.length,...before.redo);
+    edits.splice(0,edits.length,...before.edits);
+    checked.clear();
+    for(const id of before.ids)checked.add(id);
+    byId('threshold').value=before.score;
+    sheetStorage();updateProgress();renderSheet('已撤销本次交接。');
+  };
   progressFile.onchange=async()=>{
     const file=progressFile.files[0];
     if(!file)return;
     progressFile.value='';
-    const history=JSON.stringify([corrections,undone]);
+    const history=transferState();
+    transfer=null;byId("transfer-preview").hidden=true;
     byId('load-progress').disabled=true;
     try{
       if(file.size>2048)throw Error();
-      const incoming=readProgress(await file.text());
-      if(!incoming.length)throw Error();
-      if(history!==JSON.stringify([corrections,undone]))return renderSheet('读取时进度有变，请重新打开文件。');
+      const raw=await file.text(),data=JSON.parse(raw);
+      const incoming=readProgress(raw);
+      if(data?.shift!==shiftKey||!Array.isArray(data.lines)||data.lines.length!==incoming.length)throw Error();
+      if(history!==transferState())return renderSheet('读取时进度有变，请重新打开文件。');
       const added=incoming.filter(line=>!corrections.includes(line));
+      if('review' in data){
+        const review=parseProgress(JSON.stringify({...data.review,pending:false}),samples);
+        if(!review||new Set(review.ids).size!==review.ids.length)throw Error();
+        const ids=review.ids.filter(id=>!checked.has(id));
+        const score=Number(byId('threshold').value);
+        const different=score!==review.threshold;
+        transfer={history,added,review};
+        byId('transfer-summary').textContent='新增修正 '+added.length+' 处，新增复核 '+ids.length+' 个'+
+          (ids.length?'（'+ids.join('、')+'）':'')+'。本机 '+score+'%，文件 '+review.threshold+'%。默认保留本机分数。';
+        const use=byId('use-score'),merge=byId('merge-transfer');
+        use.checked=false;use.disabled=!different;
+        use.onchange=()=>{merge.disabled=!added.length&&!ids.length&&!use.checked;};
+        use.onchange();
+        byId('transfer-preview').hidden=false;
+        return;
+      }
+      if(!incoming.length)throw Error();
       if(!added.length)return renderSheet('这些修正都已记录。');
       undone.length=0;
       for(const line of added)correctionViews.delete(line);
@@ -1848,7 +1912,7 @@ SOFTWARE.
         fallback.scrollIntoView({block:'center'});
       }
     };
-    byId('save-progress').disabled=!corrections.length;
+    byId('save-progress').disabled=!corrections.length&&!byId('with-review').checked;
     byId('undo-sheet').disabled=!corrections.length;
     byId('redo-sheet').disabled=!undone.length;
     byId('next-issue').disabled=!visible.some(row=>row.reason);

@@ -140,6 +140,16 @@ SOFTWARE.
 </div>
 <div class="step-tools"><span id="step-count" role="status"></span><div class="edit-actions"><button type="button" id="insert-step">＋ 添加步骤</button></div></div>
 <div id="steps"></div>
+<details id="rhythm-compare">
+  <summary>对比两个节奏</summary>
+  <p id="rhythm-status" role="status"></p>
+  <div class="step-copy-tools">
+    <button type="button" id="rhythm-save">记下当前节奏</button>
+    <button type="button" id="rhythm-restore" disabled>恢复参照步骤</button>
+    <button type="button" id="rhythm-clear" disabled>清除参照</button>
+  </div>
+  <ul id="rhythm-changes"></ul>
+</details>
 <details class="timing-settings" open><summary>整段变速与时长</summary>
 <p class="step-hint">强度设为 0 就是停顿。1,000 毫秒等于 1 秒。</p><div class="fit-cycle">
   <label for="cycle-ms">每轮时长（毫秒）</label>

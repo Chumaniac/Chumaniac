@@ -641,7 +641,7 @@ const exportChanges=$('export-changes');
 const changeNames={add:'新增',remove:'删除',rewrite:'改写'};
 // Object identity keeps repeated sentences distinct. Nothing is saved with the grade.
 const seenChanges=new Set();
-const returns=new Map();
+const returns=new Map(), resolved=new Set();
 const returnNote=$('return-note');
 returnNote.oninput=()=>{
   const item=differences[position];
@@ -654,7 +654,16 @@ function renderReturns(){
   $('return-flag').hidden=!item;
   $('return-flag').setAttribute('aria-pressed',String(picked));
   $('return-flag').textContent=picked?'✓ 移出返修单':'＋ 加入返修单';
-  $('return-count').textContent=returns.size?'全篇已选 '+returns.size+' 处':'只挑出还需修改的句子';
+  const pending=returns.size-resolved.size;
+  $('return-done').hidden=!picked;
+  $('return-done').setAttribute('aria-pressed',String(resolved.has(item)));
+  $('return-done').textContent=resolved.has(item)?'撤销通过':'复核通过';
+  for(const id of ['return-next','return-open']){
+    $(id).hidden=!returns.size;
+    $(id).disabled=!pending;
+  }
+  $('return-next').disabled=!pending||(pending===1&&picked&&!resolved.has(item));
+  $('return-count').textContent=returns.size?'全篇已选 '+returns.size+' 处 · 已通过 '+resolved.size+' · 待复核 '+pending:'只挑出还需修改的句子';
   $('return-download').disabled=!returns.size;
   $('return-note-label').hidden=!picked;
   returnNote.value=returns.get(item)??'';
@@ -663,14 +672,42 @@ $('return-flag').onclick=()=>{
   const item=differences[position];
   if(!item)return;
   if(returns.get(item)?.trim()&&!window.confirm('移出这处改动并删除对应的老师建议？'))return;
+  resolved.delete(item);
   if(!returns.delete(item))returns.set(item,'');
   renderReturns();
 };
-$('return-download').onclick=()=>{
-  if(!returns.size)return;
-  const text=revisionSheet($('essay-title').value,allChanges,returns);
-  downloadFile(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}),'inkwise-revise.txt');
+$('return-done').onclick=()=>{
+  const item=differences[position];
+  if(!returns.has(item))return;
+  if(!resolved.delete(item))resolved.add(item);
+  renderReturns();
 };
+$('return-next').onclick=()=>{
+  const start=allChanges.indexOf(differences[position]);
+  for(let step=1;step<=allChanges.length;step++){
+    const index=(start+step)%allChanges.length;
+    const item=allChanges[index];
+    if(!returns.has(item)||resolved.has(item))continue;
+    changeSearch.value='';
+    unreadOnly=false;
+    onlyUnread.setAttribute('aria-pressed','false');
+    onlyUnread.textContent='只看未看';
+    $('kind-'+chosenKind).setAttribute('aria-pressed','false');
+    chosenKind='all';
+    $('kind-all').setAttribute('aria-pressed','true');
+    filterChanges(index);
+    $('return-done').focus();
+    return;
+  }
+};
+function downloadReturns(openOnly){
+  const selected=openOnly?new Map([...returns].filter(([item])=>!resolved.has(item))):returns;
+  if(!selected.size)return;
+  const text=revisionSheet($('essay-title').value,allChanges,selected,resolved);
+  downloadFile(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}),openOnly?'inkwise-pending.txt':'inkwise-revise.txt');
+}
+$('return-download').onclick=()=>downloadReturns(false);
+$('return-open').onclick=()=>downloadReturns(true);
 let unreadCount=0;
 let unreadOnly=false;
 const onlyUnread=$('only-unread');
@@ -741,6 +778,7 @@ function clearChanges(message=''){
   onlyUnread.textContent='只看未看';
   seenChanges.clear();
   returns.clear();
+  resolved.clear();
   returnNote.value='';
   $('return-strip').hidden=true;
   $('reading-progress').hidden=true;

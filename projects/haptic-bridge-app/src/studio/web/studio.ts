@@ -1,4 +1,4 @@
-import { scalePeak, fitPeriod, mergeSteps, splitStep, retimeSteps, androidWaveform, appleHapticPattern, trailingPauseMs, copyName } from './android-waveform.ts';
+import { bindRhythmComparison, scalePeak, fitPeriod, mergeSteps, splitStep, retimeSteps, androidWaveform, appleHapticPattern, trailingPauseMs, copyName } from './android-waveform.ts';
 import type { StudioState } from '../core.ts';
 import type { Persisted, PatternDraft, Library, Pattern } from '../schema.ts';
 
@@ -292,6 +292,17 @@ function readDraft(): PatternDraft {
 }
 // Mirror the editable draft only. These controls never address a playback channel.
 let editingStep = 0;
+const refreshComparison = bindRhythmComparison(readDraft, steps => {
+  if (busy) return;
+  const previous = snapshotSteps('恢复参照', 'rhythm-save');
+  draft = {...readDraft(),steps};
+  dirty = true;
+  editingStep = 0;
+  renderEditor();
+  stepUndo = previous;
+  button('undo-copy').textContent = '撤销恢复参照';
+  button('undo-copy').hidden = false;
+});
 function inspectStep(index: number): void {
   const timeline = el('timeline');
   const rows = el('steps').children;
@@ -570,6 +581,7 @@ function refreshRhythm(data: PatternDraft['steps']): void {
   el('rhythm-guide').hidden = false;
 }
 function updatePreview(changed: number | 'all' | 'metadata' = 'all'): void {
+  refreshComparison();
   draft = readDraft();
   const total = draft.steps.reduce((sum, step) => sum + step.durationMs, 0) * draft.cycles;
   el('total-duration').textContent = Number.isFinite(total) ? `${draft.steps.length} 步 · 合计 ${total % 100 === 0 ? (total / 1000).toFixed(1) : String(total / 1000)} 秒` : `${draft.steps.length} 步 · 总时长待核对`;

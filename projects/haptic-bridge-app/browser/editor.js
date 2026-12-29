@@ -1,6 +1,6 @@
 import { preset, maxFileBytes } from './preset.js';
 
-import { scalePeak, fitPeriod, mergeSteps, splitStep, retimeSteps, playbackPosition, androidWaveform, appleHapticPattern, trailingPauseMs, validatedPeriod, amplitude, readLibrary, copyName, patternLimit } from './android-waveform.js';
+import { bindRhythmComparison, scalePeak, fitPeriod, mergeSteps, splitStep, retimeSteps, playbackPosition, androidWaveform, appleHapticPattern, trailingPauseMs, validatedPeriod, amplitude, readLibrary, copyName, patternLimit } from './android-waveform.js';
 
 const showPageError = () => { document.querySelector('#page-error').hidden = false; };
 window.addEventListener('error', showPageError);
@@ -310,6 +310,10 @@ const status = document.querySelector('#file-status');
 const undoButton = document.querySelector('#undo-edit');
 const redoButton = document.querySelector('#redo-edit');
 const undo = [], redo = [];
+const refreshComparison = bindRhythmComparison(() => {
+  const {draft,cycles} = readDraft();
+  return {steps:draft,cycles};
+}, steps => showPattern({name:patternName.value,cycles:cyclesInput.value,steps},{asEdit:true,focus:false}));
 let beforeFocus = null;
 function snapshot() {
   return {name:patternName.value, cycles:cyclesInput.value, selected,
@@ -707,6 +711,7 @@ function showRhythm(data, period) {
   document.getElementById('rhythm-guide').hidden = false;
 }
 function preview(validForm = false) {
+  refreshComparison();
   if (!validForm && !form.reportValidity()) return null;
   const {draft, cycles} = readDraft();
   let period;

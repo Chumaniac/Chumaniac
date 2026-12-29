@@ -217,3 +217,64 @@ export function fitPeriod(steps: readonly Step[], cycles: number, target: number
   validatedPeriod(result, cycles);
   return result;
 }
+
+export function compareRhythm(before: Step[], after: Step[]) {
+  const summary = (steps: Step[]) => ({
+    period: validatedPeriod(steps, 1),
+    peak: Math.max(...steps.map(step => step.value)),
+    active: steps.reduce((ms, step) => ms + (step.value ? step.durationMs : 0), 0),
+  });
+  const changes = [];
+  const original = summary(before), current = summary(after);
+  for (let index = 0; index < Math.max(before.length, after.length); index++) {
+    const a = before[index], b = after[index];
+    if (a?.value !== b?.value || a?.durationMs !== b?.durationMs)
+      changes.push({index, before:a, after:b});
+  }
+  return {before:original, after:current, changes};
+}
+
+// A single in-memory reference for the editor. Never starts playback or writes to the library.
+export function bindRhythmComparison(read: () => {steps: Step[]; cycles: number}, restore: (steps: Step[]) => void) {
+  let reference: Step[] | undefined;
+  const get = (id:string) => document.getElementById(id) as HTMLButtonElement;
+  const status = get('rhythm-status'), list = get('rhythm-changes');
+  const format = (s?: Step) => s ? s.value + '% / ' + s.durationMs + ' ms' : '无';
+  function render() {
+    list.replaceChildren();
+    get('rhythm-restore').disabled = true;
+    get('rhythm-clear').disabled = !reference;
+    get('rhythm-save').textContent = reference ? '更新参照' : '记下当前节奏';
+    if (!reference) { status.textContent = '只对比步骤，保留名称和循环次数。关闭页面后清除。'; return; }
+    try {
+      const {steps, cycles} = read();
+      const {before,after,changes} = compareRhythm(reference, steps);
+      status.textContent = '按位置比较 · '+changes.length+' 步不同。每轮 '+before.period+' → '+after.period+
+        ' ms，振动 '+before.active+' → '+after.active+' ms，峰值 '+before.peak+'% → '+after.peak+'%。';
+      for (const {index,before:a,after:b} of changes) {
+        const row = document.createElement('li');
+        row.textContent = '第 '+(index+1)+' 步 · '+format(a)+' → '+format(b);
+        list.append(row);
+      }
+      validatedPeriod(reference,cycles);
+      get('rhythm-restore').disabled = !changes.length;
+    } catch (error) { status.textContent = String((error as Error).message); }
+  }
+  get('rhythm-save').onclick = () => {
+    try {
+      const {steps,cycles} = read();
+      validatedPeriod(steps,cycles);
+      reference = structuredClone(steps);
+      render();
+    } catch (error) {status.textContent = String((error as Error).message);}
+  };
+  get('rhythm-clear').onclick = () => { reference = undefined; render(); };
+  get('rhythm-restore').onclick = () => {
+    render();
+    if (!reference || get('rhythm-restore').disabled) return;
+    restore(structuredClone(reference));
+    render();
+  };
+  render();
+  return () => {if (reference) render();};
+}

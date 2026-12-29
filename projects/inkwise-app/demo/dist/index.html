@@ -122,6 +122,9 @@ SOFTWARE.
             <label id="return-note-label" hidden>老师建议（选填，最多 160 字符）
               <input id="return-note" type="text" maxlength="160" autocomplete="off" placeholder="例如，补写人物听到这句话时的动作">
             </label>
+            <button type="button" class="button secondary" id="return-done" aria-pressed="false" hidden>复核通过</button>
+            <button type="button" class="button secondary" id="return-next" hidden title="清除筛选，按原文顺序查找">下一处待复核</button>
+            <button type="button" class="button secondary" id="return-open" hidden>仅下载待复核项</button>
             <button type="button" class="button primary" id="return-download" disabled>下载全部返修项</button>
           </div>
           <button type="button" class="button secondary" id="export-changes" hidden>下载当前清单</button>

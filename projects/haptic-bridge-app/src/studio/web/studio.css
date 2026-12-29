@@ -359,3 +359,8 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 .peak-mix #apply-peak { color:inherit; font:inherit; padding:6px 12px; border-radius:7px; min-height:40px; border:1px solid color-mix(in srgb,currentColor 40%,transparent); background:color-mix(in srgb,currentColor 9%,transparent) }
 .peak-mix button:disabled { opacity:.5 }
 .peak-mix small { grid-column:1/-1; line-height:1.6 }
+
+#rhythm-compare { margin-block:12px; min-width:0 }
+#rhythm-compare summary { cursor:pointer; padding-block:10px; font-weight:600 }
+#rhythm-changes { max-height:12rem; overflow:auto; padding-inline-start:1.5rem; font-variant-numeric:tabular-nums }
+#rhythm-compare .step-copy-tools { display:flex; flex-wrap:wrap; gap:8px }
