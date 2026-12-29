@@ -139,7 +139,7 @@ const civil=document.getElementById('civil');
     repeatPreview.hidden=!dates||(!dates.range && weekly.length<2);
     repeatPreview.textContent=dates?.range?'选单日后可设置每周重复。':
       exceeds?'重复日期超出 2100 年，请减少次数或提前开始。':
-      weekly.map(date=>date.slice(5).replace('-','/')+(date.slice(0,4)===dates?.first.slice(0,4)?'':' ('+date.slice(0,4)+')')).join('　');
+      weekly.map(date=>date.slice(5).replace('-','/')+(date.slice(0,4)===dates?.first.slice(0,4)?'':'\u00a0('+date.slice(0,4)+')')).join('　');
     if(weekly.length>1){
       document.getElementById('export-count').textContent=(weeks===1?'每周':'每 '+weeks+' 周')+'一次 · 共 '+weekly.length+' 次';
       saveCalendar.textContent='导出 '+weekly.length+' 次日程';
