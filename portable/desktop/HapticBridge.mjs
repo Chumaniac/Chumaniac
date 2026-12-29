@@ -18,6 +18,16 @@ export async function exercise(page, { edition, capture }) {
   await fields.first().fill('37');
   const time=fields.nth(1);
   await time.fill(String(199/unit));
+  await page.locator('#rhythm-compare summary').click();
+  await page.locator('#rhythm-save').click();
+  await time.fill(String(350/unit));
+  assert.match(await page.locator('#rhythm-status').innerText(), /1 步不同/);
+  await page.locator('#rhythm-restore').click();
+  assert.equal((await times())[0],199);
+  await page.locator(studio?'#undo-copy':'#undo-edit').click();
+  assert.equal((await times())[0],350);
+  await page.locator('#rhythm-clear').click();
+  await time.fill(String(199/unit));
   const count=await fields.count();
   await page.locator('#split-step').click();
   assert.equal(await fields.count(),count);

@@ -34,4 +34,20 @@ export async function exercise(page, { capture }) {
   const markdown = await readFile(await file.path(),'utf8');
   assert.doesNotMatch(markdown,/private|finished/);
   assert.deepEqual(markdown.split('\n').filter(s=>s.startsWith('- ')),tasks.slice(1).map(t=>'- [ ] '+t));
+  const upload = () => page.locator('#checklist-file').setInputFiles({
+    name:'shiye-pending.md',mimeType:'text/markdown',buffer:Buffer.from(markdown.replace('[ ] Task 2','[x] Task 2'))
+  });
+  const before = await body.inputValue();
+  await upload();
+  const confirm = page.getByRole('button',{name:'确认勾选'});
+  await confirm.waitFor();
+  assert.equal(await body.inputValue(), before);
+  await confirm.click();
+  assert.equal(await body.inputValue(), before.replace('Task 2','[x] Task 2'));
+  await upload();
+  await confirm.waitFor();
+  assert(await confirm.isDisabled());
+  await page.getByRole('button',{name:'取消同步'}).click();
+  await page.getByRole('button',{name:'撤销同步'}).click();
+  assert.equal(await body.inputValue(), before);
 }

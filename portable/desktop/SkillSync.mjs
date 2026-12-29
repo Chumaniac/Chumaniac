@@ -61,6 +61,8 @@ export async function exercise(page, { capture, edition }) {
   await page.locator('#recheck-batch').click();
   assert.match(await page.locator('#batch-summary').innerText(),/2 份通过 .*0 份需修改 .*0 份待检查/);
   assert.equal(await page.locator('#batch').inputValue(),'1');
+  await page.locator('#compare-batch').click();
+  assert.match(await page.locator('#batch-delta').textContent(), /改善 1 · 退步 0 · 不变 1/);
   await capture('checklist');
   const backup=page.waitForEvent('download');
   await page.locator('#backup-batch').click();

@@ -478,3 +478,11 @@ main:has(.intro:not([hidden])) footer {max-width:960px;margin:20px auto}
 #month-days.export-range button.skipped-day:is(.anchor,[aria-pressed=true]) { border:1px dashed var(--bright);color:var(--ink) }
 #month-days.export-range button.skipped-day small {color:inherit}
 @media(max-width:910px){#month-view .week-filter{grid-row:2;padding:8px}#month-view .calendar-export:has(.week-filter:not([hidden])) :is(#event-scope,#save-calendar){grid-row:4}.week-filter button{min-height:44px}}
+
+#month-view #plans {grid-column:1/-1;grid-row:auto;order:10;min-width:0;max-width:100%;font-size:14px}
+#plans summary {cursor:pointer;line-height:2.6;font-weight:600}
+#plans p {margin:6px 0;overflow-wrap:anywhere;line-height:1.6}
+#plans p:empty {display:none}
+#plans div {display:flex;gap:6px;flex-wrap:wrap}
+#plans select {width:100%;min-width:0;margin-block:8px}
+#plans #plan-undo[hidden] {display:none}

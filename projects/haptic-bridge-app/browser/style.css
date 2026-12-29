@@ -732,3 +732,8 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 
 #main .peak-mix #peak-target { accent-color:var(--scope-ink) }
 #main .peak-mix #apply-peak { color:var(--scope-ink) }
+
+#rhythm-compare { margin-block:12px; min-width:0 }
+#rhythm-compare summary { cursor:pointer; padding-block:10px; font-weight:600 }
+#rhythm-changes { max-height:12rem; overflow:auto; padding-inline-start:1.5rem; font-variant-numeric:tabular-nums }
+#rhythm-compare .step-copy-tools { display:flex; flex-wrap:wrap; gap:8px }

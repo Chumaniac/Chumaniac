@@ -210,6 +210,20 @@ SOFTWARE.
             </select>
             <output id="repeat-preview" for="repeat-count repeat-interval civil" hidden></output>
           </div>
+          <details id="plans">
+            <summary>常用日程与日期冲突</summary>
+            <p>最多在本机保存 8 份单日或每周日程，含标题。仅比较这里保存的日期。</p>
+            <button type="button" id="plan-add">保存这份日程</button>
+            <select id="plan-list" aria-label="本机的常用日程"></select>
+            <div>
+              <button type="button" id="plan-load">打开原日程</button>
+              <button type="button" id="plan-reuse">从所选日期开始</button>
+              <button type="button" id="plan-delete">移除</button>
+              <button type="button" id="plan-undo" hidden>撤销移除</button>
+            </div>
+            <p id="plan-status" role="status"></p>
+            <p id="plan-overlap" role="status"></p>
+          </details>
           <button type="button" id="save-calendar" aria-describedby="export-dates export-count" title="下载可导入系统日历的 .ics 文件">导出日历文件</button>
         </div>
       </div>

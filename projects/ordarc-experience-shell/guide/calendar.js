@@ -101,6 +101,7 @@ const civil=document.getElementById('civil');
   }
   function syncRangeToggle(){
     const dates = exportDates();
+    comparePlans(dates);
     rangeToggle.hidden = eventScope.options[1].disabled;
     rangeToggle.setAttribute('aria-pressed', String(Boolean(dates?.range)));
     if (!rangeToggle.hidden) {
@@ -619,6 +620,98 @@ const civil=document.getElementById('civil');
       copy.removeAttribute('aria-disabled');
     }
   };
+  // Up to 8 plans of 8 days each. Compare the stored dates even for a multi-year active range.
+  const planKey='ordarc.weekly.v1';
+  const planControl=id=>document.getElementById('plan-'+id);
+  const titleField=document.getElementById('event-title');
+  const savedPlans=planControl('list');
+  const datesFor=p=>Array.from({length:p.count},(_,i)=>shiftDate(p.first,7*p.weeks*i));
+  const isPlan=p=>typeof p?.title==='string'&&p.title.length<=120&&!/[\r\n]/.test(p.title)&&
+    typeof p.first==='string'&&validDay(p.first)&&[1,2,4,8].includes(p.count)&&[1,2,4].includes(p.weeks)&&
+    datesFor(p).every(validDay);
+  let plans=[],removed=null;
+  try{
+    const raw=localStorage.getItem(planKey)||'[]';
+    if(raw.length>8192)throw Error();
+    const data=JSON.parse(raw);
+    if(!Array.isArray(data)||data.length>8||!data.every(isPlan))throw Error();
+    plans=data;
+  }catch{planControl('status').textContent='无法读取保存的日程。';}
+  function currentPlan(){
+    return {first:civil.value,title:titleField.value.trim(),count:Number(repeat.value),
+      weeks:repeat.value==='1'?1:Number(interval.value)};
+  }
+  function comparePlans(dates){
+    const candidate=currentPlan();
+    const valid=dates&&!dates.range&&isPlan(candidate);
+    const occurrences=valid?datesFor(candidate):[];
+    const overlaps=new Set();
+    let duplicate=false;
+    for(const p of plans){
+      if(valid&&p.first===candidate.first&&p.title===candidate.title&&p.count===candidate.count&&p.weeks===candidate.weeks){
+        duplicate=true;
+        continue;
+      }
+      for(const date of datesFor(p)){
+        if(dates?.range ? date>=dates.first&&date<=dates.last&&(chosenDays===null||chosenDays&(1<<dayNumber(date)))
+          : occurrences.includes(date))overlaps.add(date);
+      }
+    }
+    planControl('add').disabled=!valid||duplicate||plans.length>=8;
+    planControl('add').textContent=duplicate?'已保存':plans.length>=8?'已存满 8 份':'保存这份日程';
+    planControl('reuse').disabled=!plans.length||!validDay(civil.value);
+    planControl('overlap').textContent=(dates?.range?'切换到单日可保存。':'')+(overlaps.size?
+      '与其他已存日程重叠 '+overlaps.size+' 天 · '+[...overlaps].sort().join('、'):'');
+  }
+  function displayPlans(index){
+    savedPlans.replaceChildren(...plans.map((p,i)=>new Option((p.title||'未命名')+' · '+p.first+' · '+p.count+' 次',String(i))));
+    if(plans.length)savedPlans.selectedIndex=Math.min(index,plans.length-1);
+    savedPlans.disabled=planControl('load').disabled=planControl('delete').disabled=!plans.length;
+    planControl('undo').hidden=!removed;
+    comparePlans(exportDates());
+  }
+  function persistPlans(index,message){
+    displayPlans(index);
+    try{
+      if(plans.length)localStorage.setItem(planKey,JSON.stringify(plans));else localStorage.removeItem(planKey);
+      planControl('status').textContent=message;
+    }catch{planControl('status').textContent='存储不可用，修改只在当前页面有效。';}
+  }
+  planControl('add').onclick=()=>{
+    comparePlans(exportDates());
+    if(planControl('add').disabled)return;
+    plans.push(currentPlan());removed=null;
+    persistPlans(plans.length-1,'已保存到本机。');
+  };
+  planControl('delete').onclick=()=>{
+    if(!plans.length)return;
+    const index=savedPlans.selectedIndex;
+    removed={index,plan:plans.splice(index,1)[0]};
+    persistPlans(index,'已移除一份日程。');
+  };
+  planControl('undo').onclick=()=>{
+    if(!removed)return;
+    const {index,plan}=removed;
+    plans.splice(index,0,plan);removed=null;
+    persistPlans(index,'已撤销移除。');
+  };
+  function applyPlan(reuse){
+    const p=plans[savedPlans.selectedIndex];
+    if(!p)return;
+    const first=reuse?civil.value:p.first;
+    if(!isPlan({...p,first})){planControl('status').textContent='末次日期将越界，请提前开始。';return;}
+    civil.value=first;
+    eventScope.value='day';
+    titleField.value=p.title;
+    repeat.value=String(p.count);
+    interval.value=String(p.weeks);
+    updateCalendar();
+    planControl('status').textContent='已套用，请核对后导出。';
+  }
+  planControl('load').onclick=()=>applyPlan(false);
+  planControl('reuse').onclick=()=>applyPlan(true);
+  titleField.addEventListener('input',()=>comparePlans(exportDates()));
+  displayPlans(0);
   if (!startDay && new URLSearchParams(location.search).get('case')==='weekly') {
     repeat.value='4';
     document.getElementById('event-title').value='每周阅读回顾';
