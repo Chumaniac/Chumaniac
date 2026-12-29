@@ -1,0 +1,105 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import auto_release as flow
+from release_assets import draft_assets
+from release_links import replace_links
+
+
+class Coordinator(unittest.TestCase):
+    def test_release_scope(self):
+        for app in ('skillsync','shiye-notes','skilltape','inkwise-app'):
+            for path in ('README.md','SHOWCASE-MANIFEST.json','docs/guide.md','tests/local.py'):
+                self.assertFalse(flow.affects(app,path))
+        self.assertTrue(flow.affects('skillsync','browser/main.ts'))
+        self.assertTrue(flow.affects('shiye-notes','demo.tsx'))
+        self.assertTrue(flow.affects('skilltape','crates/skilltape-cli/src/main.rs'))
+        self.assertTrue(flow.affects('inkwise-app','projects/inkwise-app/demo/dist/app.js'))
+        self.assertFalse(flow.affects('inkwise-app','projects/marine-fisheries-app/showcase/index.html'))
+        self.assertFalse(flow.affects('inkwise-app','portable/desktop/baseline.json'))
+        self.assertFalse(flow.affects('ordarc-experience-shell','projects/ordarc-experience-shell/SHOWCASE-MANIFEST.json'))
+
+    def test_same_tag_in_independent_repos(self):
+        old='desktop-2026.12.29.1'
+        a='https://github.com/Chumaniac/skillsync/releases/download/'+old+'/app.zip'
+        b=a.replace('skillsync','shiye-notes')
+        line=replace_links(a+' '+b,dict(repo='skillsync',previous=old,tag='desktop-new'))
+        self.assertEqual(line,a.replace(old,'desktop-new')+' '+b)
+
+    def test_tape_filename_and_tag(self):
+        old='https://github.com/Chumaniac/skilltape/releases/download/v0.6.3/skilltape-app-v0.6.3-linux.deb'
+        self.assertEqual(replace_links(old,dict(repo='skilltape',previous='v0.6.3',tag='v0.6.4')),old.replace('v0.6.3','v0.6.4'))
+
+    @patch('auto_release.api')
+    def test_main_gate(self,query):
+        runs=[dict(path='.github/workflows/'+name+'.yml',head_sha='current',head_branch='main',
+                   event='push',conclusion='success') for name in ('ci','user-edition','pages')]
+        query.return_value={'workflow_runs':runs}
+        self.assertTrue(flow.gate('skilltape','current'))
+        runs[0]['conclusion']='failure'
+        self.assertFalse(flow.gate('skilltape','current'))
+        runs[0]['conclusion']='success'
+        runs[0]['head_sha']='unrelated'
+        self.assertFalse(flow.gate('skilltape','current'))
+        runs[0]['head_sha']='current'
+        runs[0]['event']='pull_request'
+        self.assertFalse(flow.gate('skilltape','current'))
+
+    @patch('auto_release.gh')
+    def test_no_duplicate_dispatch(self,gh):
+        flow.dispatch({'run':'12'})
+        with self.assertRaises(ValueError):
+            flow.dispatch({'dispatching':True})
+        gh.assert_not_called()
+
+    def test_draft_must_match_each_local_file(self):
+        with TemporaryDirectory() as tmp, patch('auto_release.CACHE', Path(tmp)):
+            e=dict(tag='abc',app='test',head='code',run='456')
+            dest=flow.folder(e)/'packages'
+            dest.mkdir(parents=True)
+            (dest/'test.zip').write_bytes(b'1')
+            item=dict(name='test.zip',digest='sha256:hash',size=1,state='uploaded')
+            info=dict(target_commitish='code',tag_name='abc',body='code 456',prerelease=False,assets=[item])
+            self.assertEqual(draft_assets(info,e,{'test.zip':'hash','two':'sum'}),['two'])
+            for key,bad in [('digest','sha256:other'),('size',2),('state','new'),('name','alien')]:
+                with self.subTest(key=key),self.assertRaises(ValueError):
+                    draft_assets({**info,'assets':[{**item,key:bad}]},e,{'test.zip':'hash'})
+
+    def test_atomic_receipt(self):
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/'cache/test.json'
+            flow.save(path,{'attempt':1})
+            flow.save(path,{'attempt':2})
+            self.assertEqual(json.loads(path.read_text()),{'attempt':2})
+            self.assertEqual(list(path.parent.iterdir()),[path])
+
+    def test_verified_links_are_reused_after_unrelated_main_moves(self):
+        with TemporaryDirectory() as tmp, patch('auto_release.CACHE',Path(tmp)/'cache'), \
+                patch('auto_release.source',return_value=Path(tmp)), patch('auto_release.git',return_value='tape'), \
+                patch('auto_release.changed',return_value=False):
+            base=Path(tmp)
+            (base/'projects').mkdir()
+            (base/'projects/index.html').write_text('/skilltape/releases/tag/v1.2.3"')
+            flow.save(base/'portable/desktop/baseline.json',{'inkwise-app':{'tag':'old','commit':'abc'}})
+            entry=dict(app='inkwise-app',repo=flow.PROFILE,head='tested',previous='old',tag='new',verified={'tag':'new'})
+            flow.record(entry)
+            self.assertEqual(flow.plan({flow.PROFILE:'later',flow.TAPE:'tape'}),{'inkwise-app':entry})
+            flow.save(base/'portable/desktop/baseline.json',{'inkwise-app':{'tag':'new','commit':'tested'}})
+            self.assertEqual(flow.plan({flow.PROFILE:'later',flow.TAPE:'tape'}),{})
+
+    @patch('auto_release.gh')
+    @patch('auto_release.api')
+    def test_missing_web_build_dispatched_once(self,query,gh):
+        gh.return_value='run'
+        runs=[dict(path='.github/workflows/check.yml',head_sha='abc',head_branch='main',
+                   event='push',conclusion='success')]
+        query.side_effect=lambda repo,path: {'workflow_runs':runs} if path.startswith('actions/') else {'sha':'abc'}
+        with TemporaryDirectory() as tmp,patch('auto_release.CACHE',Path(tmp)):
+            self.assertFalse(flow.gate('shiye-notes','abc'))
+            self.assertFalse(flow.gate('shiye-notes','abc'))
+            gh.assert_called_once()
+            runs.append({**runs[0],'path':'.github/workflows/pages.yml','event':'workflow_dispatch'})
+            self.assertTrue(flow.gate('shiye-notes','abc'))

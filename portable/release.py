@@ -34,7 +34,7 @@ def gh(*args):
 
 def packages(repo):
     name = SPECS[repo][0]
-    modes = ['offline', 'workbench'] if repo == 'haptic-bridge-app' else ['offline']
+    modes = ['offline', 'workbench'] if repo in ('haptic-bridge-app', 'skillsync') else ['offline']
     return {f'{name}-{mode}-{suffix}' for mode in modes for suffix in ['windows-x64.zip', 'linux-x64.tar.gz']}
 
 
@@ -45,11 +45,11 @@ def validate_receipt(path, report, commit):
         raise ValueError('Desktop receipt mismatch: ' + path.name)
 
 
-def collect(repo, commit, run_id, out):
+def collect(repo, commit, run_id, out, *, builder=None):
     # Only accept the successful desktop workflow at the very same source revision.
     info = json.loads(command('gh', 'api', f'repos/{REPOSITORY}/actions/runs/{run_id}'))
     if (info['path'], info['head_sha'], info['head_branch'], info['event'], info['conclusion']) != (
-            '.github/workflows/desktop.yml', commit, 'main', 'workflow_dispatch', 'success'):
+            '.github/workflows/desktop.yml', builder or commit, 'main', 'workflow_dispatch', 'success'):
         raise ValueError('Expected successful desktop checks on the selected main commit')
     with tempfile.TemporaryDirectory() as tmp:
         gh('run', 'download', str(run_id), '--pattern', 'desktop-*', '--dir', tmp)
@@ -62,11 +62,11 @@ def collect(repo, commit, run_id, out):
             shutil.copyfile(f, out / filename)
 
 
-def build_mac(repo, commit, python_runtime, out):
+def build_mac(repo, commit, python_runtime, out, *, checkout=REPO):
     if platform.system() != 'Darwin' or platform.machine() != 'arm64':
         raise SystemExit('Build and smoke-test on Apple Silicon')
     name = SPECS[repo][0]
-    src = REPO / 'projects' / repo
+    src = checkout / 'projects' / repo
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         runtime = work / 'runtime'
@@ -121,6 +121,8 @@ def verify_mac(archive, commit, work, count):
 
 def inventory(repo, out):
     expected = packages(repo) | {SPECS[repo][0] + '-macos-arm64.zip'}
+    if repo in ('skillsync', 'shiye-notes'):
+        expected.add(SPECS[repo][0] + '-macos-arm64.source.json')
     if repo == 'ordarc-experience-shell':
         expected.add('Ordarc-web-guide.zip')
     if {p.name for p in out.iterdir()} != expected:

@@ -27,3 +27,28 @@
 ## Haptic Bridge 与 SkillSync 工作台
 
 运行 `python portable/workbench.py` 会把 Node.js 24.17.0 和生产依赖放入独立目录，用压缩包解出的启动文件执行自检。Windows 请运行 Start.cmd，Linux 请运行 ./start.sh。网页会在本机打开，关闭终端前先保存工作。
+
+## 七款工具自动发布
+
+维护者在 Apple 芯片 Mac 上启用 `install_release_agent.py --enable` 后，登录期间每 10 分钟检查四个仓库的 main。依赖这台 Mac 的网络、Xcode 命令行工具、Python 3.12 和已登录 Chumaniac 的 GitHub CLI。无须在仓库间传递令牌。Mac 离线时保留进度，下次在线继续。普通使用者无须安装发布工具。
+
+- 只发布相对上次公开源码有功能变化的产品。仅修改说明、下载链接、来源清单和测试不触发。网页沿用各仓 Pages。没有触发网页构建时，协调器请求同一 main 的 Pages 构建并等待成功。
+- 六款工具按产品固定源码版本，调用 desktop.yml。Windows 和 Linux 检查解压后的程序、交互与退出，Mac 检查签名、启动、隔离存储与源码。协调器校验每个工作流、文件及 SHA-256 回执，再创建草稿，上传后比对完整清单才公开。版本为日期加当日序号。
+- SkillTape 沿用自己的语义版本和发布工作流。若没有升版，先提交补丁版本 PR，完成检查后合入。等待对应提交的 CI、用户版验证和网页构建，再推送不可变版本标签。发布工作流执行三平台打包和验收。发布后额外检查 Windows 安装器。
+- 从公开地址重新下载校验。标题页、项目说明、下载指南、作品集和包校验基线通过 PR 更新。合并前检查 PR 提交、基线及全部状态，发布后比对线上 downloads.json。仓库保护要求人工审核时等待审核。
+
+### 维护与恢复
+
+维护目录为 `~/Library/Application Support/Chumaniac/Releases`。其中 node 为含 LICENSE 的官方 Node.js 24.17.0 发行包，inkwise-app-python 和 marine-fisheries-app-python 为按各自锁文件准备的独立 Python 3.12 运行时。与各目录同级的 `<项目名>.lock.sha256` 保存对应 requirements.desktop.lock 或 requirements.local.lock 的摘要。锁文件更新后按新依赖重新准备并验证运行时，再更新摘要。启动器不会修改开发工作区或自动替换已安装的协调器。
+
+在已审阅的仓库根目录中执行以下命令。首条仅查看计划，第二条部署并启用本机任务，第三条手动推进一轮。
+
+```sh
+python3.12 portable/auto_release.py
+python3.12 portable/install_release_agent.py --enable
+python3.12 "$HOME/Library/Application Support/Chumaniac/Releases/runner/portable/auto_release.py" --apply
+```
+
+检查 releases.log、errors.log 和 cache 下各提交的 state.json。遇到未确认的请求，先按仓库、提交和时间核对 GitHub 运行或草稿。已上传文件只补缺，摘要不一致、已有陌生标签、分支变化或检查失败会停止对应发布。GitHub 执行器容量不足时可在原运行上仅重跑失败作业。保留已验证资产和旧版链接，禁止移动标签。更新协调器时等在途任务结束，再从已核验的提交运行安装命令。
+
+暂停当前会话的调度可执行 `launchctl bootout gui/$(id -u)/io.github.chumaniac.desktop-releases`。要在以后登录时也保持停用，可将同名 plist 移出 ~/Library/LaunchAgents。重新启用时运行安装命令。
