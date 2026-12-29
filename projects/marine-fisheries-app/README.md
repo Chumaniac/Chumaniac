@@ -6,13 +6,13 @@
 
 交班前，找出重复的登记编号、漏填的渔获量和无效的作业时长。对照原单修正后，可以只把待处理的行交给下一班。
 
-**[用 7 条示例记录检查交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover)** · [看三种鱼的渔获趋势](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/) · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21) · [全部项目](https://chumaniac.github.io/Chumaniac/)
+**[用 7 条示例记录检查交班表](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#handover)** · [看三种鱼的渔获趋势](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/) · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.29.1) · [全部项目](https://chumaniac.github.io/Chumaniac/)
 
-网页、Windows 和 Linux 版使用模拟数据。要登记实际渔获、离线保存、联网同步或追踪加工和冷链交付，请使用 Mac 工作台。
+网页和三平台离线版使用模拟数据。Mac 压缩包中可选「澜知海洋 离线版」练习交班。要登记实际渔获、离线保存、联网同步或追踪加工和冷链交付，请使用 Mac 工作台。
 
 ## 下载
 
-[Windows x64](https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.21/Marine-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.21/Marine-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.21/Marine-offline-linux-x64.tar.gz)
+[Windows x64](https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.29.1/Marine-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.29.1/Marine-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/Chumaniac/releases/download/marine-desktop-2026.12.29.1/Marine-offline-linux-x64.tar.gz)
 
 解压后，Windows 双击 `Marine.exe`，Linux 运行 `./Marine`。使用时保留终端窗口，按 Ctrl+C 退出。
 
@@ -55,7 +55,7 @@
 
 ## 安装 Mac 版
 
-1. 在[发行页](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21)下载 `Marine-macos-arm64.zip`，解压后把「澜知海洋」放进「应用程序」。
+1. 在[发行页](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.29.1)下载 `Marine-macos-arm64.zip`，解压后把「澜知海洋」和「澜知海洋 离线版」放进「应用程序」。
 2. 打开澜知海洋，按[使用说明](docs/user-guide.md)建立第一条采集记录。
 
 安装包没有经过 Apple 公证，系统可能会拦截。可以用发行页的 `SHA256SUMS` 核对下载的文件，或者改为从源码运行。
@@ -92,7 +92,7 @@ uv pip sync --python .venv/bin/python requirements.local.lock
 | 用法 | 要求 |
 |---|---|
 | 浏览器试用 | 当前版本的 Chrome、Edge、Safari 或 Firefox |
-| Mac 版 | Apple 芯片，macOS 14 或更高 |
+| Mac 版 | Apple 芯片，离线版需 macOS 13 或更高，工作台需 macOS 14 或更高 |
 | 源码运行 | macOS 或 Linux，Python 3.12，uv |
 | 图像识别（可选） | 自备 ONNX 模型和同次导出的 `report.json` |
 | 外部服务（可选） | Kafka、Flink、IPFS、Fabric 需要另行部署 |
@@ -127,4 +127,4 @@ uv pip sync --python .venv/bin/python requirements.local.lock
 
 支持 Web Locks 的浏览器会让同一来源的窗口依次读取和同步本机队列。其他环境仅在当前页面合并同步请求，建议只开一个工作台。收件确认仍以服务端回执为准。
 
-[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.21) · [2026.12.18.4 安装包与校验文件](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.18.4) · [全部公开项目](../README.md)
+[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.29.1) · [2026.12.18.4 安装包与校验文件](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.18.4) · [全部公开项目](../README.md)

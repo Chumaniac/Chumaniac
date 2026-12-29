@@ -6,17 +6,17 @@
 
 | 项目 | 直接试用 | 网页功能 | 下载 |
 | --- | --- | --- | --- |
-| [墨评](inkwise-app/) | [对照两稿](https://chumaniac.github.io/Chumaniac/inkwise-app/?case=revision) | 对照两稿，逐句写建议并下载返修单 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.24.1) |
-| [澜知海洋](marine-fisheries-app/) | [复核样本](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#review) | 查重、补漏，交班时附上待复核样本 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.24.1) |
-| [Haptic Bridge](haptic-bridge-app/) | [编排振动](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/?case=double) | 保留停顿调整时长，导出 Android 和 Apple 参数 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.24.1) |
-| [Ordarc 工作台](ordarc-experience-shell/) | [安排日程](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar) | 查看四柱、查农历、导出每周或隔周日程 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.24.1) |
+| [墨评](inkwise-app/) | [对照两稿](https://chumaniac.github.io/Chumaniac/inkwise-app/?case=revision) | 对照两稿，逐句写建议并下载返修单 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.29.1) |
+| [澜知海洋](marine-fisheries-app/) | [复核样本](https://chumaniac.github.io/Chumaniac/marine-fisheries-app/#review) | 查重、补漏，交班时附上待复核样本 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/marine-desktop-2026.12.29.1) |
+| [Haptic Bridge](haptic-bridge-app/) | [编排振动](https://chumaniac.github.io/Chumaniac/haptic-bridge-app/?case=double) | 保留停顿调整时长，导出 Android 和 Apple 参数 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/hapticbridge-desktop-2026.12.29.1) |
+| [Ordarc 工作台](ordarc-experience-shell/) | [安排日程](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/#calendar) | 查看四柱、查农历、导出每周或隔周日程 | [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/ordarc-desktop-2026.12.29.1) |
 
 个人排盘请使用 [Ordarc 正式站](https://chumanic.com/)。澜知海洋的网页、Windows 和 Linux 版使用示例数据，实际采集需要 Mac 工作台。
 
 ## 其他项目
 
-- [拾页笔记](https://github.com/Chumaniac/shiye-notes)　写读书笔记，单独导出未完成的待办。
-- [SkillSync](https://github.com/Chumaniac/skillsync)　复查整批技能说明，用本机版查看文件夹和声明的权限。
+- [拾页笔记](https://github.com/Chumaniac/shiye-notes)　写读书笔记，单独导出未完成的待办。 [下载桌面版](https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.29.1)
+- [SkillSync](https://github.com/Chumaniac/skillsync)　复查整批技能说明，用本机版查看文件夹和声明的权限。 [下载桌面版](https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.29.1)
 - [SkillTape](https://github.com/Chumaniac/skilltape)　对比日志、核对清单。[Windows、Mac 和 Linux 桌面版](https://github.com/Chumaniac/skilltape/releases/tag/v0.6.2)共用一套工作台，重放需要 Mac 或 Linux。
 - [Chumanic Journal](chumanic-blog/)　阅读开发笔记，保存文章和排版偏好。
 
