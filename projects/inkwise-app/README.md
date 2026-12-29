@@ -6,7 +6,7 @@
 
 给作文打分时，点一条评语就能回到对应的原句。学生交来第二稿后，把两稿放在一起，逐处核对改了什么，再把评语和分数整理成报告。
 
-**[打开在线批改页](https://chumaniac.github.io/Chumaniac/inkwise-app/)** · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21) · [准备 Mac 本地评分模型](docs/local-model-setup.md) · [全部项目](https://chumaniac.github.io/Chumaniac/)
+**[打开在线批改页](https://chumaniac.github.io/Chumaniac/inkwise-app/)** · [下载桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.29.1) · [准备 Mac 本地评分模型](docs/local-model-setup.md) · [全部项目](https://chumaniac.github.io/Chumaniac/)
 
 ## 先用示例对照两稿
 
@@ -18,7 +18,7 @@
 
 ## 下载
 
-[Windows x64](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.21/Inkwise-offline-linux-x64.tar.gz)
+[Windows x64](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.29.1/Inkwise-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.29.1/Inkwise-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/Chumaniac/releases/download/inkwise-desktop-2026.12.29.1/Inkwise-offline-linux-x64.tar.gz)
 
 网页默认在本机手动评分。选用「AI 辅助批改」时，先删去个人信息，再核对[发送范围与授权](docs/privacy.md)。建议不会自动写入成绩。Windows 和 Linux 离线版由老师手动评分，Mac 版还可用本地模型辅助评分。老师确认前，报告标为草稿。
 
@@ -39,7 +39,7 @@
 
 ## 安装 Mac 版
 
-1. 在[发行页](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21)下载 `Inkwise-macos-arm64.zip`，解压后把「墨评」放进「应用程序」。
+1. 在[发行页](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.29.1)下载 `Inkwise-macos-arm64.zip`，解压后把「墨评」和「墨评 离线版」放进「应用程序」。逐句写建议请打开离线版，本机模型评分请打开「墨评」。
 2. 按[准备本机评分服务](docs/local-model-setup.md)安装 Ollama 和评分模型。
 3. 打开墨评。首次启动会创建工作区和登录用的 `teacher-access.txt`。评分模型未就绪时，按窗口里的说明准备，再点「重新检查并打开工作区」。
 
@@ -76,7 +76,7 @@ uv sync --frozen --no-dev --python 3.12
 | 用法 | 要求 |
 |---|---|
 | 浏览器试用 | 当前版本的 Chrome、Edge、Safari 或 Firefox |
-| Mac 版 | Apple 芯片，macOS 15 或更高 |
+| Mac 版 | Apple 芯片，离线版需 macOS 13 或更高，工作台需 macOS 15 或更高 |
 | 源码运行 | macOS 或 Linux，Python 3.12，uv |
 | 本机评分 | Ollama；默认模型 Qwen2.5-7B，下载约 4.7 GB |
 
@@ -105,4 +105,4 @@ uv sync --frozen --no-dev --python 3.12
 
 [参与贡献](CONTRIBUTING.md) · [社区准则](CODE_OF_CONDUCT.md) · [安全说明](SECURITY.md) · [私下报告安全问题](https://github.com/Chumaniac/Chumaniac/security/advisories/new)
 
-[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.21) · [2026.12.18.4 安装包与校验文件](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.18.4) · [全部公开项目](../README.md)
+[桌面发行记录](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.29.1) · [2026.12.18.4 安装包与校验文件](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.18.4) · [全部公开项目](../README.md)
