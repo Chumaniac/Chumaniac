@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "d42d34c588674a9d39c7ea6a056f697438b5a55b",
+  "sourceCommit": "ddc972a43c82fed9bceae6dc841721ae05517ce4",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "29d2e1e093052e34d68ea636bcc1a9570713428730969aef2f3839667cac42bf",
+  "sourceTreeSha256": "5e603ed00be18edff581813c09caebd5d8c08f424c9f2a887e4a7a4f6e8dccd2",
   "files": [
     {
       "path": ".gitignore",
@@ -20,8 +20,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 8003,
-      "sha256": "b0e4443b15326a2714e623a08953159c7a87ead3942ec008367e8fe2f875186c"
+      "bytes": 8245,
+      "sha256": "632a90caeb01d4d07e687827177a1bbab322a080ee46a64e9ceec079f59a5ae5"
     },
     {
       "path": "demo-summary.ts",
@@ -125,8 +125,8 @@
     },
     {
       "path": "guide/calendar.js",
-      "bytes": 35296,
-      "sha256": "9ce92f034133cc86a62a2e1d2d33116da8fd91ca409979ecb4e3c4fe9fbd9357"
+      "bytes": 35611,
+      "sha256": "32d0c9100b8fcc6027a52eccb9994a552ac8745e3d18265a0d6f15210cf9af4a"
     },
     {
       "path": "guide/compass.webp",
@@ -135,8 +135,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 20493,
-      "sha256": "34e74abcc2fdadb632956b3c0a344c5e27d253a70c8233f9124b009e5594069b"
+      "bytes": 20756,
+      "sha256": "3ab200f02f6ac2c305c3e7307ca1d8e835a38d24a595033c0b0f9ba9f1751eb3"
     },
     {
       "path": "guide/ordarc.svg",
@@ -185,8 +185,8 @@
     },
     {
       "path": "scripts/test-summary.mjs",
-      "bytes": 8474,
-      "sha256": "0c1b0a2e4e3cc723af37277073408ce79a4d424cc0ce63ec6e5d06d85df70852"
+      "bytes": 9037,
+      "sha256": "545101e498b0b72540a4251f16ccc1c105391be8e714c7977c9387f9efeb20bd"
     },
     {
       "path": "scripts/test-theme.mjs",
