@@ -1,5 +1,5 @@
 import {HISTORY_KEY,parseHistory,createReview,readReviewFile} from './history.js';
-import {samples,rules,dimensions,codePointLength,detectLanguage,revisionChanges} from './data.js';
+import {samples,rules,dimensions,codePointLength,detectLanguage,revisionChanges,revisionSheet} from './data.js';
 const $=id=>document.getElementById(id);
 
 const reader = $('reader');
@@ -641,7 +641,12 @@ const exportChanges=$('export-changes');
 const changeNames={add:'新增',remove:'删除',rewrite:'改写'};
 // Object identity keeps repeated sentences distinct. Nothing is saved with the grade.
 const seenChanges=new Set();
-const returns=new Set();
+const returns=new Map();
+const returnNote=$('return-note');
+returnNote.oninput=()=>{
+  const item=differences[position];
+  if(returns.has(item))returns.set(item,returnNote.value);
+};
 function renderReturns(){
   const item=differences[position];
   const picked=returns.has(item);
@@ -651,23 +656,20 @@ function renderReturns(){
   $('return-flag').textContent=picked?'✓ 移出返修单':'＋ 加入返修单';
   $('return-count').textContent=returns.size?'全篇已选 '+returns.size+' 处':'只挑出还需修改的句子';
   $('return-download').disabled=!returns.size;
+  $('return-note-label').hidden=!picked;
+  returnNote.value=returns.get(item)??'';
 }
 $('return-flag').onclick=()=>{
   const item=differences[position];
   if(!item)return;
-  if(!returns.delete(item))returns.add(item);
+  if(returns.get(item)?.trim()&&!window.confirm('移出这处改动并删除对应的老师建议？'))return;
+  if(!returns.delete(item))returns.set(item,'');
   renderReturns();
 };
 $('return-download').onclick=()=>{
   if(!returns.size)return;
-  const lines=['作文返修单 · '+$('essay-title').value,'还有 '+returns.size+' 处，请逐句复核。'];
-  allChanges.forEach((item,index)=>{
-    if(!returns.has(item))return;
-    lines.push('', '[ ] 第 '+(index+1)+' 处 · '+changeNames[kindOf(item)],
-      '原文　'+(item.prefix+item.from+item.suffix||'〔新增〕'),
-      '修改稿　'+(item.prefix+item.to+item.suffix||'〔删除〕'),'再修改　');
-  });
-  downloadFile(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),'inkwise-revise.txt');
+  const text=revisionSheet($('essay-title').value,allChanges,returns);
+  downloadFile(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}),'inkwise-revise.txt');
 };
 let unreadCount=0;
 let unreadOnly=false;
@@ -739,6 +741,7 @@ function clearChanges(message=''){
   onlyUnread.textContent='只看未看';
   seenChanges.clear();
   returns.clear();
+  returnNote.value='';
   $('return-strip').hidden=true;
   $('reading-progress').hidden=true;
   allChanges=[];
@@ -774,7 +777,7 @@ $('compare-revision').onclick=()=>{
 };
 $('close-revision').onclick=()=>revision.close();
 $('clear-revision').onclick=()=>{
-  const question=seenChanges.size?'清空修改稿和本次已看标记？清空后无法恢复。':'清空修改稿？清空后无法恢复。';
+  const question=seenChanges.size||returns.size?'清空修改稿、已看标记和返修建议？清空后无法恢复。':'清空修改稿？清空后无法恢复。';
   if(secondDraft.value&&!window.confirm(question))return;
   resetRevision();
   secondDraft.focus();

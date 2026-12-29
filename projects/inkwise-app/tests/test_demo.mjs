@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {analyzeInput, codePointLength, samples, revisionChanges} from '../demo/dist/data.js';
+import {analyzeInput, codePointLength, samples, revisionChanges, revisionSheet} from '../demo/dist/data.js';
 assert.equal(codePointLength('😀中a'),3);
 for(const value of ['\uD800', '\uDC00', '中\uD800😀\uDC00a', 'e\u0301', '👨‍👩‍👧‍👦', '😀'.repeat(15000)])
   assert.equal(codePointLength(value),Array.from(value).length);
@@ -55,3 +55,11 @@ for(const [left,right] of [[base.join(''),updated.join('')],[updated.join(''),ba
     assert.equal(left.slice(entry.start,entry.end),entry.from);
   }
 }
+
+const first={prefix:'',from:'风大',to:'风小',suffix:'。'};
+const second={...first};
+const third={...first};
+const sheet=revisionSheet('天气',[first,second,third],new Map([[third,'  '],[second,'  写清时间  ']]));
+assert.doesNotMatch(sheet,/第 1 处/);
+assert.match(sheet,/第 2 处 · 改写[\s\S]*老师建议　写清时间\r\n再修改　[\s\S]*第 3 处/);
+assert.equal(sheet.match(/老师建议/g).length,1);

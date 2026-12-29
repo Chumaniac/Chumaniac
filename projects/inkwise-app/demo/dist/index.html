@@ -83,7 +83,7 @@ SOFTWARE.
             <button type="button" id="save-revision" disabled>下载修改稿 .txt</button>
           </div>
           <div id="draft-editor">
-          <p id="revision-note">选出还要修改的句子，下载返修单。编辑任一稿会重置标记，修改稿和标记不随报告保存。</p>
+          <p id="revision-note">选出还要修改的句子，下载返修单。编辑任一稿会清空标记和返修建议，请先下载返修单。修改稿需单独保存。</p>
           <div class="draft-tools"><label for="revision-text">修改稿</label>
             <button type="button" id="start-revision">从原稿开始</button>
           </div>
@@ -119,6 +119,9 @@ SOFTWARE.
           <div id="return-strip" hidden>
             <button type="button" class="button secondary" id="return-flag" aria-pressed="false">＋ 加入返修单</button>
             <span id="return-count" role="status"></span>
+            <label id="return-note-label" hidden>老师建议（选填，最多 160 字符）
+              <input id="return-note" type="text" maxlength="160" autocomplete="off" placeholder="例如，补写人物听到这句话时的动作">
+            </label>
             <button type="button" class="button primary" id="return-download" disabled>下载全部返修项</button>
           </div>
           <button type="button" class="button secondary" id="export-changes" hidden>下载当前清单</button>
