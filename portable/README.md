@@ -49,6 +49,6 @@ python3.12 portable/install_release_agent.py --enable
 python3.12 "$HOME/Library/Application Support/Chumaniac/Releases/runner/portable/auto_release.py" --apply
 ```
 
-检查 releases.log、errors.log 和 cache 下各提交的 state.json。遇到未确认的请求，先按仓库、提交和时间核对 GitHub 运行或草稿。已上传文件只补缺，摘要不一致、已有陌生标签、分支变化或检查失败会停止对应发布。GitHub 执行器容量不足时可在原运行上仅重跑失败作业。保留已验证资产和旧版链接，禁止移动标签。更新协调器时等在途任务结束，再从已核验的提交运行安装命令。
+检查 releases.log、errors.log 和 cache 下各提交的 state.json。遇到未确认的请求，先按仓库、提交和时间核对 GitHub 运行或草稿。已上传文件只补缺，摘要不一致、已有陌生标签、分支变化或检查失败会停止对应发布。仅对 GitHub 明确标注未分配到执行器、没有运行过任何步骤的作业，在原工作流上最多补排两次。测试失败或主动取消不自动重跑。保留已验证资产和旧版链接，禁止移动标签。更新协调器时等在途任务结束，再从已核验的提交运行安装命令。
 
 暂停当前会话的调度可执行 `launchctl bootout gui/$(id -u)/io.github.chumaniac.desktop-releases`。要在以后登录时也保持停用，可将同名 plist 移出 ~/Library/LaunchAgents。重新启用时运行安装命令。

@@ -84,20 +84,47 @@ def changed(app, before, after):
     return any(affects(app, p) for p in git(repo, 'diff', '--no-renames', '--name-only', before, after).splitlines())
 
 
+def retry_capacity(repo, workflow):
+    """Only retry unassigned jobs with a GitHub capacity annotation. Never rerun a build failure."""
+    if workflow.get('conclusion') not in ('cancelled','failure') or workflow.get('run_attempt',3)>2:
+        return False
+    run_id=str(workflow['id'])
+    receipt=CACHE/'capacity'/repo/(run_id+'-'+str(workflow['run_attempt'])+'.json')
+    if receipt.exists():
+        return False
+    jobs=api(repo,'actions/runs/'+run_id+'/jobs?filter=latest&per_page=100')['jobs']
+    for job in jobs:
+        if job['conclusion'] not in ('cancelled','failure') or job.get('runner_name') or job.get('steps'):
+            continue
+        job_id=str(job['id'])
+        notes=api(repo,'check-runs/'+job_id+'/annotations')
+        if not any('not acquired by Runner of type hosted' in a['message'] for a in notes):
+            continue
+        save(receipt,{'job':job_id,'commit':workflow['head_sha']})
+        gh(repo,'run','rerun',run_id,'--job',job_id)
+        print('Requeued unassigned job',repo,run_id,job_id,flush=True)
+        return True
+    return False
+
+
 def gate(repo, head):
     checks = {PROFILE:'experiences', 'shiye-notes':'check', 'skillsync':'skillsync', TAPE:'ci'}
     workflows = {checks[repo]}
     if repo == TAPE:
         workflows.add('user-edition')
     runs = api(repo, 'actions/runs?head_sha=' + head + '&per_page=100')['workflow_runs']
+    if repo!=PROFILE:
+        workflows.add('pages')
     statuses = {}
     for item in runs:
         if item['event'] in ('push','workflow_dispatch') and item['head_branch'] == 'main' and item['head_sha'] == head:
             if item['event'] != 'push' and not item['path'].endswith('/pages.yml'):
                 continue
-            statuses.setdefault(Path(item['path']).stem, item['conclusion'] or item['status'])
-    if repo != PROFILE:
-        workflows.add('pages')
+            name=Path(item['path']).stem
+            if name in workflows and name not in statuses:
+                statuses[name]=item['conclusion'] or item['status']
+                if statuses[name] in ('cancelled','failure'):
+                    retry_capacity(repo,item)
     if repo!=PROFILE and 'pages' not in statuses and all(statuses.get(w)=='success' for w in workflows-{'pages'}):
         stamp=CACHE/'pages'/repo/(head+'.json')
         if not stamp.exists() and api(repo,'commits/main')['sha']==head:

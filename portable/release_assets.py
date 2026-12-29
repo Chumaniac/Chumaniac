@@ -9,7 +9,7 @@ import os
 import sys
 import tempfile
 
-from auto_release import HOME, PROFILE, EXTERNAL, TAPE, api, folder, gh, git, record, require, run, save, source
+from auto_release import HOME, PROFILE, EXTERNAL, TAPE, api, folder, gh, git, record, require, retry_capacity, run, save, source
 import release
 
 sha = release.sha256
@@ -99,6 +99,9 @@ def collect(e):
     info=api(PROFILE,'actions/runs/'+e['run'])
     if info['status']!='completed':
         return None
+    if info['conclusion']!='success' and info['head_sha']==e['builder'] and info['path']=='.github/workflows/desktop.yml':
+        if retry_capacity(PROFILE,info):
+            return None
     require(info['conclusion']=='success','Desktop checks failed: '+info['html_url'])
     build_apple(e)
     with tempfile.TemporaryDirectory(dir=root) as temp:
@@ -133,7 +136,8 @@ def public_readback(e, expected=None):
         if not path.exists():
             temp=dest/(name+'.partial')
             run('curl','--fail','--silent','--show-error','--location','--max-time','800','--retry','2',
-                '--proto','=https','--output',temp,url,timeout=1800)
+                '--speed-limit','512','--speed-time','60','--retry-all-errors',
+                '--proto','=https','--output',temp,url,timeout=2460)
             require(sha(temp)==digests[name],'Download hash mismatch: '+name)
             temp.replace(path)
         require(path.stat().st_size==item['size'] and sha(path)==digests[name],'Invalid download: '+name)
@@ -239,6 +243,8 @@ def skilltape(e):
     run_info=next((r for r in runs if r['path']=='.github/workflows/release.yml'
                    and r['head_branch']==tag and r['head_sha']==head and r['event'] in ('push','workflow_dispatch')),None)
     if not run_info or run_info['status']!='completed':
+        return
+    if run_info['conclusion']!='success' and retry_capacity(TAPE,run_info):
         return
     require(run_info['conclusion']=='success','SkillTape release incomplete: '+run_info['html_url'])
     e['run']=str(run_info['id'])
