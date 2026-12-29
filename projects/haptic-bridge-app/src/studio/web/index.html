@@ -127,7 +127,8 @@ SOFTWARE.
   <label for="cycle-ms">每轮时长（毫秒）</label>
   <input id="cycle-ms" type="text" inputmode="numeric" maxlength="6" placeholder="例如 1500" autocomplete="off" aria-describedby="cycle-help">
   <button type="button" id="fit-cycle">调整到此时长</button>
-  <small id="cycle-help">按比例调整每一步，含停顿。强度和轮数不变。</small>
+  <button type="button" id="fit-pulses">保留停顿调整</button>
+  <small id="cycle-help">可以等比例调整全部步骤，也可以保留停顿，只改变振动时长。强度和轮数不变。</small>
 </div>
 <div class="step-head" aria-hidden="true"><span>步骤</span><span>强度 %</span><span>时长 / 秒</span><span>排序与删除</span></div>
           <div id="steps" class="steps"></div>

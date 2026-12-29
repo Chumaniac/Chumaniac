@@ -20,7 +20,12 @@ for (const [, repository, release, product] of gallery.matchAll(targets)) {
   if (product || Object.hasOwn(specs, repo)) {
     const record = baseline[repo];
     if (product) assert.equal(repository, 'Chumaniac');
-    else assert.equal(record.commit, specs[repo][1]);
+    else {
+      const { published, candidate } = specs[repo][1];
+      assert.match(published, /^[0-9a-f]{40}$/);
+      if (candidate !== undefined) assert.match(candidate, /^[0-9a-f]{40}$/);
+      assert.equal(record.commit, published);
+    }
     assert.equal(record.repository ?? repo, repository);
     assert.equal(release, record.tag);
     const expected = [...Object.keys(record.files), specs[repo][0] + '-macos-arm64.zip'];

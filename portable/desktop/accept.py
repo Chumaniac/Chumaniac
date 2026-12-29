@@ -18,6 +18,8 @@ REPO = os.environ['PORTABLE_REPO']
 APP, COMMIT, _, PORT, _ = json.loads((HERE.parent / 'versions.json').read_text())[REPO]
 if COMMIT == 'workspace':
     COMMIT = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+else:
+    COMMIT = COMMIT.get('candidate', COMMIT['published'])
 BASELINE = json.loads((HERE / 'baseline.json').read_text())[REPO]
 WINDOWS = os.name == 'nt'
 ENDING = '-windows-x64.zip' if WINDOWS else '-linux-x64.tar.gz'

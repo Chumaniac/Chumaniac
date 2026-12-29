@@ -67,6 +67,12 @@ export async function exercise(page,{capture}) {
   assert.match(csv,/7,LAN-1006/);
   assert.doesNotMatch(csv,/LAN-1003/);
   await page.locator('.sheet-transfer summary').click();
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true}));
+  await page.locator('#include-samples').check();
+  await page.locator('#copy-handover').click();
+  assert.match(await page.locator('#handover-text').inputValue(),/80% .*待复核 3 个：样本 03、样本 04、样本 05/);
+  await page.locator('#include-samples').uncheck();
+  assert.equal(await page.locator('#handover-text').inputValue(),'');
   const report=page.waitForEvent('download');
   await page.locator('#save-handover').click();
   const all=await readFile(await (await report).path(),'utf8');

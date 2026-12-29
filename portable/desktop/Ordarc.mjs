@@ -47,6 +47,11 @@ export async function exercise(page, { capture }) {
   await page.locator('#repeat-count').selectOption('4');
   assert.match(await exported(),/RRULE:FREQ=WEEKLY;COUNT=4/);
   assert.match(await page.locator('#repeat-preview').innerText(),/03\/19/);
+  for (const interval of ['2','4']) {
+    await page.locator('#repeat-interval').selectOption(interval);
+    assert.ok((await exported()).includes('RRULE:FREQ=WEEKLY;INTERVAL='+interval+';COUNT=4'));
+  }
+  await page.locator('#repeat-interval').selectOption('1');
   await page.locator('#event-scope').selectOption('range');
   const span=await exported();
   assert.ok(await page.locator('#repeat-count').isDisabled());

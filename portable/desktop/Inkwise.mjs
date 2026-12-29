@@ -15,22 +15,23 @@ export async function exercise(page, { capture }) {
   assert.equal(await page.evaluate(() => document.activeElement.id), 'revision-back');
   await page.keyboard.press('Shift+F7');
   assert.match(await page.locator('#next-draft').innerText(), /新增0/);
-  await page.locator('#change-kind').selectOption('rewrite');
+  await page.locator('#kind-rewrite').click();
   assert.match(await page.locator('#revision-result').innerText(), /共 1 处/);
-  await page.locator('#change-kind').selectOption('all');
+  await page.locator('#kind-all').click();
   assert.match(await page.locator('#revision-result').innerText(), /第 2 处/);
   const keyword=page.locator('#change-search');
   await keyword.fill('新增79');
   assert.match(await page.locator('#revision-result').innerText(), /共 1 处/);
-  await page.locator('#change-kind').selectOption('rewrite');
+  await page.locator('#kind-rewrite').click();
   assert.ok(await page.locator('#find-revision').isHidden());
   assert.equal(await page.locator('#next-draft').innerText(),'');
   await keyword.fill('810');
   assert.match(await page.locator('#next-draft').innerText(),/远处的结尾/);
   await keyword.fill('结尾');
-  await page.locator('#change-kind').selectOption('all');
+  await page.locator('#kind-all').click();
   await capture('search');
   await page.locator('#return-flag').click();
+  await page.locator('#return-note').fill('补写最后一个动作');
   await keyword.fill('新增79');
   assert.equal(await page.locator('#return-flag').getAttribute('aria-pressed'),'false');
   const sheet=page.waitForEvent('download');
@@ -39,6 +40,7 @@ export async function exercise(page, { capture }) {
   const fs=await import('node:fs/promises');
   const text=await fs.readFile(await revisionFile.path(),'utf8');
   assert.match(text,/远处的结尾/);
+  assert.match(text,/老师建议　补写最后一个动作/);
   assert.doesNotMatch(text,/新增79/);
   await keyword.fill('结尾');
   assert.equal(await page.locator('#return-flag').getAttribute('aria-pressed'),'true');
@@ -52,6 +54,7 @@ export async function exercise(page, { capture }) {
   assert.equal(await mark.getAttribute('aria-pressed'),'true');
   await keyword.fill('');
   assert.match(await page.locator('#revision-result').innerText(), /第 2 处/);
+  await page.locator('#draft-toggle').click();
   await page.locator('#run-comparison').click();
   assert.equal(await mark.getAttribute('aria-pressed'),'true');
   assert.ok(await page.locator('#passages').evaluate(el=>el.getBoundingClientRect().bottom<=el.closest('dialog').getBoundingClientRect().bottom+1));
@@ -72,8 +75,9 @@ export async function exercise(page, { capture }) {
   await page.locator('#find-revision').click();
   assert.equal(await page.locator('#revision-text').evaluate(el => el.value.slice(el.selectionStart,el.selectionEnd)), '远处的结尾');
   assert.ok(await page.locator('#revision-text').evaluate(el => el.scrollTop>0));
-  const controls = await page.locator('#revision-back,#revision-forward,#change-kind').evaluateAll(items =>
+  const controls = await page.locator('#change-picker,#revision-back,#revision-forward').evaluateAll(items =>
     items.map(item => ({ width:item.offsetWidth,height:item.offsetHeight,top:item.offsetTop })));
+  assert.equal(controls.length,3);
   assert.ok(controls.every(({width,height}) => width >= 64 && height >= 36));
   assert.equal(controls[1].top,controls[2].top);
   await capture('compare');

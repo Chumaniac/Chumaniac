@@ -40,6 +40,24 @@ export async function exercise(page, { edition, capture }) {
   await capture('fit');
   await undo.click();
   assert.deepEqual(await times(),before);
+  if (studio) {
+    await page.locator('#add-step').click();
+    await fields.nth(2).fill('0');
+    await fields.nth(3).fill('0.4');
+  }
+  const originalTimes=await times();
+  const pauses=await fields.evaluateAll(items=>items.filter((_,i)=>i%2===0).map(f=>f.valueAsNumber===0));
+  assert.ok(pauses.includes(true));
+  await cycle.fill('2401');
+  await page.locator('#fit-pulses').click();
+  const adjusted=await times();
+  assert.equal(adjusted.reduce((sum,n)=>sum+n,0),2401);
+  pauses.forEach((pause,i)=>{ if (pause) assert.equal(adjusted[i],originalTimes[i]); });
+  await undo.click();
+  assert.deepEqual(await times(),originalTimes);
+  if (studio) await page.getByRole('button',{name:'第 2 步删除',exact:true}).click();
+  assert.deepEqual(await times(),before);
+  await fields.first().focus();
   const precise=page.locator('#precise-split');
   const point=page.locator('#split-point');
   await precise.click();

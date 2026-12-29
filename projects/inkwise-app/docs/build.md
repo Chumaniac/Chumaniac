@@ -12,6 +12,16 @@ Windows 和 Linux 版可离线手动评分。Mac 工作台可接入另行安装�
 uv sync --frozen --no-dev --python 3.12
 ```
 
+## 单独构建离线版
+
+在两稿对照中标记需要返修的句子，写下每处建议，导出返修清单。需要本机模型评分时，请打开同包的墨评工作台。
+
+```sh
+python3 desktop/build_app.py --offline --output /tmp/new-offline
+```
+
+离线版使用独立的应用标识和存储，只打包静态页面。发布时在同一份源码上分别构建两个程序，将它们放在同一个 Mac 压缩包中，解压后分别检查签名并用 `--smoke-check` 启动。
+
 ## 准备运行时
 
 准备一个可重定位的 Python 3.12 运行时副本，例如 uv 的 python-build-standalone 安装。不要复制开发虚拟环境；以下只安装到你创建的运行时副本。

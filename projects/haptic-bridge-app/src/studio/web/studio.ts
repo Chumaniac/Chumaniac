@@ -477,13 +477,15 @@ peakApply.onclick = () => {
     peakTarget.focus({preventScroll:true});
   } catch (error) { fail(error); }
 };
-button('fit-cycle').onclick = () => {
+button('fit-cycle').onclick = () => fitCycle(false);
+button('fit-pulses').onclick = () => fitCycle(true);
+function fitCycle(keepPauses: boolean) {
   if (busy || !el<HTMLFormElement>('pattern-form').reportValidity()) return;
   try {
     const current = readDraft();
     const value = input('cycle-ms').value.trim();
     const target = /^\d{1,6}$/.test(value) ? Number(value) : NaN;
-    const steps = fitPeriod(current.steps, current.cycles, target);
+    const steps = fitPeriod(current.steps, current.cycles, target, keepPauses);
     clearError();
     if (steps.every((step, i) => step.durationMs === current.steps[i]!.durationMs)) {
       el('copy-state').textContent = '每轮已经是 ' + target + ' 毫秒。';
@@ -498,7 +500,7 @@ button('fit-cycle').onclick = () => {
     button('undo-copy').hidden = false;
     el('copy-state').textContent = '每轮 ' + target + ' 毫秒，共 ' + target * current.cycles + ' 毫秒。';
   } catch (error) { fail(error); }
-};
+}
 button('merge-step').onclick = () => {
   if (busy || editingStep === 0 || !el<HTMLFormElement>('pattern-form').reportValidity()) return;
   const current = readDraft();

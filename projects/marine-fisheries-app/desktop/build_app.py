@@ -23,12 +23,18 @@ def application_version():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=ROOT / 'desktop/build')
-    parser.add_argument('--runtime', type=Path, help='Embed an assembled portable runtime')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--offline', action='store_true', help='Bundle the static edition in a separate window app')
+    mode.add_argument('--runtime', type=Path, help='Embed an assembled portable runtime')
     parser.add_argument('--preview', action='store_true', help='Allow an explicitly marked working-tree preview')
     args = parser.parse_args()
     if sys.platform != 'darwin':
         raise SystemExit('MACOS_BUILD_REQUIRED')
     config = json.loads((ROOT / ('desktop/portable.json' if args.runtime else 'desktop/app.json')).read_text())
+    if args.offline:
+        config = {'version': 1, 'mode': 'static', 'name': config['name'] + ' 离线版',
+                  'identifier': config['identifier'] + '.offline', 'mark': config['mark'],
+                  'port': 19312, 'assets': 'showcase', 'readySelector': '#samples .sample button'}
     dirty = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
     if dirty and not args.preview:
         raise SystemExit('CLEAN_SOURCE_REQUIRED; use --preview only for local review')
@@ -129,6 +135,21 @@ def main():
         (resources / 'app.json').write_text(json.dumps(installed, indent=2))
         if needs_assets:
             shutil.copytree(ROOT / config.get('assets', 'dist'), resources / 'ui')
+        if args.offline:
+            # The native server blocks inline scripts. Keep the same order and CSP.
+            entry = resources / 'ui/index.html'
+            html = entry.read_text()
+            for name in ('theme.js', 'showcase.js'):
+                before, start, tail = html.partition('<script>')
+                script, end, after = tail.partition('</script>')
+                if not start or not end:
+                    raise SystemExit('SHOWCASE_SCRIPT_MISSING')
+                with (entry.parent / name).open('x') as target:
+                    target.write(script)
+                html = before + f'<script src="{name}"></script>' + after
+            if '<script>' in html:
+                raise SystemExit('UNEXPECTED_SHOWCASE_SCRIPT')
+            entry.write_text(html)
         shutil.copy2(ROOT / 'desktop/guide.html', resources / 'UserGuide.html')
         architecture = platform.machine()
         if architecture not in {'arm64', 'x86_64'}:
