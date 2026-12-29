@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "f4cbb23ec80069583756df3c6ac9330e913a4684",
+  "sourceCommit": "909e2870633269687c11e9626e0dc101a8ea7e7c",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "1d3905e613d51db9e43c81ba729112b071516d24f7032f01bef41a60d5c6102d",
+  "sourceTreeSha256": "e253a3636302dd8e16a1cc6f7e151bb9aa44bdd09bf8294b99fa759c962dc8f9",
   "files": [
     {
       "path": ".gitignore",
@@ -20,8 +20,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 8245,
-      "sha256": "632a90caeb01d4d07e687827177a1bbab322a080ee46a64e9ceec079f59a5ae5"
+      "bytes": 8253,
+      "sha256": "8b8e4df19e6da1c5ccc308f74479d4f8bce6bf3c0e7d5440cca6044b1136c288"
     },
     {
       "path": "demo-summary.ts",
