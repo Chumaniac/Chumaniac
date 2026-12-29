@@ -29,7 +29,7 @@ def run(path, *cmd):
 def revision(repo):
     pin = SPECS[repo][1]
     if pin != "workspace":
-        return pin
+        return pin.get("candidate", pin["published"])
     return subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
 
 

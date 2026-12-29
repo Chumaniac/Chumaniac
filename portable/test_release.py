@@ -8,6 +8,14 @@ from release import PRODUCTS, inventory, packages, sha256, validate_receipt
 
 
 class Distribution(unittest.TestCase):
+    def test_candidate_preserves_published_source(self):
+        pin = {'published': 'a' * 40}
+        with patch.dict(SPECS, {'sample': ['Sample', pin]}):
+            self.assertEqual(revision('sample'), 'a' * 40)
+            pin['candidate'] = 'b' * 40
+            self.assertEqual(revision('sample'), 'b' * 40)
+            self.assertEqual(pin['published'], 'a' * 40)
+
     def test_sources(self):
         self.assertEqual({key for key, row in SPECS.items() if row[1] == 'workspace'}, set(PRODUCTS))
         for key in PRODUCTS:
