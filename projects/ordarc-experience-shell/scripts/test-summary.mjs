@@ -142,3 +142,10 @@ assert.deepEqual(planWeekdays(leapMonth,96),{first:'2024-02-03',last:'2024-02-25
 assert.equal(planWeekdays({...leapMonth,count:2},96).count,0);
 assert.equal(planWeekdays(leapMonth,null),null);
 assert.equal(planWeekdays({first:'2024-12-31',range:true,count:3},4).first,'2025-01-01');
+
+const repeats = Function('repeat','shiftDate','return '+script.match(/function weeklyDates[\s\S]*?\n  }/)[0])(
+  {value:'4'}, (day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10));
+assert.deepEqual(repeats({first:'2024-02-15'},2), ['2024-02-15','2024-02-29','2024-03-14','2024-03-28']);
+assert.deepEqual(repeats({first:'2026-12-25'},4), ['2026-12-25','2027-01-22','2027-02-19','2027-03-19']);
+assert.deepEqual(repeats({first:'2024-02-15'},1), ['2024-02-15','2024-02-22','2024-02-29','2024-03-07']);
+assert.deepEqual(repeats(leapMonth,2), []);

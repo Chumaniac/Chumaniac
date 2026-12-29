@@ -651,14 +651,16 @@ const cycleInput=document.querySelector('#cycle-ms');
 cycleInput.onkeydown=event=>{
   if(event.key==='Enter'&&!event.isComposing){event.preventDefault();document.querySelector('#fit-cycle').click();}
 };
-document.querySelector('#fit-cycle').onclick=()=>{
+document.querySelector('#fit-cycle').onclick=()=>fitCycle(false);
+document.querySelector('#fit-pulses').onclick=()=>fitCycle(true);
+function fitCycle(keepPauses) {
   const raw=cycleInput.value.trim();
-  adjustTime(null,/^\d{1,6}$/.test(raw)?Number(raw):NaN);
-};
-function adjustTime(percent,target) {
+  adjustTime(null,/^\d{1,6}$/.test(raw)?Number(raw):NaN,keepPauses);
+}
+function adjustTime(percent,target,keepPauses=false) {
   const {draft,cycles}=readDraft();
   try {
-    const next=percent===null?fitPeriod(draft,cycles,target):retimeSteps(draft,cycles,percent);
+    const next=percent===null?fitPeriod(draft,cycles,target,keepPauses):retimeSteps(draft,cycles,percent);
     if(next.every((step,i)=>step.durationMs===draft[i].durationMs)){
       status.textContent='每轮已经是 '+target+' 毫秒。';return;
     }
@@ -666,7 +668,7 @@ function adjustTime(percent,target) {
     next.forEach((step,index)=>{ steps[index].time.value=String(step.durationMs); });
     editorDirty=true;
     refresh(true);
-    status.textContent=percent===null?'每轮 '+target+' 毫秒，共 '+target*cycles+' 毫秒。可用撤销还原。':'每一步和停顿已同步调整，强度不变。可用撤销还原。';
+    status.textContent=percent===null?(keepPauses?'停顿时长不变。':'')+'每轮 '+target+' 毫秒，共 '+target*cycles+' 毫秒。可用撤销还原。':'每一步和停顿已同步调整，强度不变。可用撤销还原。';
   } catch(error) { status.textContent=error.message; }
 }
 document.querySelector('#shorten').onclick=()=>adjustTime(80);

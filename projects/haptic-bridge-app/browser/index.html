@@ -144,8 +144,9 @@ SOFTWARE.
 <p class="step-hint">强度设为 0 就是停顿。1,000 毫秒等于 1 秒。</p><div class="fit-cycle">
   <label for="cycle-ms">每轮时长（毫秒）</label>
   <input id="cycle-ms" type="text" inputmode="numeric" maxlength="6" placeholder="例如 1500" autocomplete="off" aria-describedby="cycle-help">
-  <button type="button" id="fit-cycle">调整到此时长</button>
-  <small id="cycle-help">按比例调整每一步，含停顿。强度和轮数不变。</small>
+  <button type="button" id="fit-cycle">连同停顿调整</button>
+  <button type="button" id="fit-pulses">保留停顿调整</button>
+  <small id="cycle-help">时长包含停顿。选「保留停顿调整」只伸缩振动步骤。两种方式都保留强度和轮数。</small>
 </div>
 <div class="tempo-tools" role="group" aria-label="调整所有步骤和停顿的时长">
             <span>整段时长</span><button type="button" id="shorten">缩短 20%</button><button type="button" id="lengthen">延长 20%</button></div></details>

@@ -183,16 +183,18 @@ export function playbackPosition(steps: readonly Step[], period: number, cycles:
 
 // Fix steps that hit a bound, then apportion the remaining time by cumulative
 // rounding. Each pass fixes at least one of at most 64 steps or finishes.
-export function fitPeriod(steps: readonly Step[], cycles: number, target: number): Step[] {
+export function fitPeriod(steps: readonly Step[], cycles: number, target: number, keepPauses = false): Step[] {
   const period = validatedPeriod(steps, cycles);
-  const min = steps.length * 100;
-  const max = Math.min(steps.length * 30000, Math.floor(600000 / cycles));
+  const result = steps.map(step => ({...step}));
+  let open = result.filter(step => !keepPauses || step.value !== 0);
+  if (!open.length) throw Error('整段都是停顿，没有可调整的振动步骤。');
+  const fixed = keepPauses ? steps.reduce((sum, step) => sum + (step.value ? 0 : step.durationMs), 0) : 0;
+  const min = fixed + open.length * 100;
+  const max = Math.min(fixed + open.length * 30000, Math.floor(600000 / cycles));
   if (!Number.isInteger(target) || target < min || target > max) {
     throw Error('按当前步数和轮数，每轮请填 ' + min + ' 到 ' + max + ' 之间的整数毫秒。');
   }
-  const result = steps.map(step => ({...step}));
-  let weight = period, remaining = target;
-  let open = result.slice();
+  let weight = period - fixed, remaining = target - fixed;
   while (open.length) {
     const free = open.filter(step => {
       const scaled = step.durationMs * remaining / weight;

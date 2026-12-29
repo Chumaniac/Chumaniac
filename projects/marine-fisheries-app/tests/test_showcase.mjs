@@ -163,3 +163,12 @@ for(const item of series){
   for(const [i,row] of online.entries())assert.equal(catchChange(item,i).value,row[1]);
   assert.equal(catchChange(item,6).delta,Math.round(item.history[6]*10)-Math.round(item.history[0]*10));
 }
+
+const sampleNote = Function('return ' + script.match(/function sampleNote[\s\S]*?\n  }/)[0])();
+const below = sampleNote(reviewList(values,.8,false),80);
+assert.equal(below,'模拟样本 · 最低分数 80% · 待复核 1 个：b');
+assert.equal(sampleNote(reviewList(values,.8,true),80),below);
+const done = sampleNote(reviewList(values,.8,false,checked),80);
+assert.equal(done,'模拟样本 · 最低分数 80% · 待复核 0 个');
+assert.match(handoverText(original,'A 区',below),/A 区\n模拟样本 .*待复核 1 个：b/);
+assert.doesNotMatch(handoverText(original),/模拟样本/);

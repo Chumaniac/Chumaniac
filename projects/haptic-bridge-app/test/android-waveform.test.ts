@@ -151,3 +151,16 @@ test('peak edits preserve rests, timing and small pulses without changing the in
   assert.throws(()=>scalePeak(source, 2, 101));
   assert.throws(()=>scalePeak(source.slice(0,1), 2, 20));
 });
+
+test('fitting a cycle can preserve all rests and reject impossible active durations', () => {
+  const source = [25,0,16,0].map((value,i) => ({value,durationMs:i===3?600:200}));
+  const fitted = fitPeriod(source, 2, 1501, true);
+  assert.deepEqual(fitted.map(step=>step.durationMs), [351,200,350,600]);
+  assert.deepEqual(fitted.map(step=>step.value), [25,0,16,0]);
+  assert.deepEqual(source.map(step=>step.durationMs), [200,200,200,600]);
+  assert.deepEqual(fitPeriod(source,1,1000,true).map(step=>step.durationMs), [100,200,100,600]);
+  assert.throws(()=>fitPeriod(source,1,999,true));
+  assert.throws(()=>fitPeriod(source,10,60001,true));
+  assert.throws(()=>fitPeriod(source.filter(step=>!step.value),1,800,true), /停顿/);
+  assert.deepEqual(fitPeriod(source,1,1800).map(step=>step.durationMs), [300,300,300,900]);
+});

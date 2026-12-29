@@ -104,3 +104,19 @@ export function revisionChanges(original, revision) {
   }
   return changes;
 }
+
+// Match by change identity so identical sentences keep their own feedback.
+export function revisionSheet(title,changes,selected){
+  const lines=['作文返修单 · '+title,'还有 '+selected.size+' 处，请逐句复核。'];
+  changes.forEach((item,index)=>{
+    if(!selected.has(item))return;
+    const kind=!item.from?'新增':!item.to?'删除':'改写';
+    lines.push('', '[ ] 第 '+(index+1)+' 处 · '+kind,
+      '原文　'+(item.prefix+item.from+item.suffix||'〔新增〕'),
+      '修改稿　'+(item.prefix+item.to+item.suffix||'〔删除〕'));
+    const note=selected.get(item).trim();
+    if(note)lines.push('老师建议　'+note);
+    lines.push('再修改　');
+  });
+  return lines.join('\r\n');
+}

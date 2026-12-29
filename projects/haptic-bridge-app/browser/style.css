@@ -470,14 +470,13 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   .step-copy-tools :is(#rotate-steps,#reverse-steps):enabled:active {transform:translateY(1px)}
 }
 
-.fit-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;font-size:14px}
+.fit-cycle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px;padding:12px 0;font-size:14px}
 .fit-cycle label{margin:0;font:inherit}
 .fit-cycle input,.fit-cycle button{box-sizing:border-box;min-height:44px;padding:8px 12px;color:inherit;font:inherit;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:10px;background:transparent}
-.fit-cycle input{flex:1 1 104px;min-width:96px;width:110px;font-variant-numeric:tabular-nums}
+.fit-cycle input{min-width:0;width:100%;font-variant-numeric:tabular-nums}
 .fit-cycle button{cursor:pointer;background:color-mix(in srgb,currentColor 6%,transparent)}
 .fit-cycle button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
-.fit-cycle small{flex:1 0 100%;line-height:1.5}
-@media(max-width:550px){.fit-cycle label{flex-basis:100%}}
+.fit-cycle small{grid-column:1/-1;line-height:1.5}
 
 /* The handle uses the same 20…120 vertical scale as the SVG trace. */
 .wave-stage { position:relative; margin-block:8px; border-radius:10px; background:linear-gradient(180deg,color-mix(in srgb,var(--scope-grid) 15%,transparent),transparent),radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--scope-muted) 16%,transparent) 1px,transparent 1px); background-size:auto,16px 16px; }
@@ -665,9 +664,6 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
   #main #steps fieldset label {font-size:12px;min-width:0}
   #main #steps fieldset legend {font-size:13px}
   #main #steps {max-height:clamp(380px,55vh,660px);overflow:auto;padding:4px}
-  #main .fit-cycle {display:flex;flex-wrap:wrap}
-  #main .fit-cycle input {flex:1;min-width:90px}
-  #main .fit-cycle label {flex:0 0 100%}
   #main .scope-panel .fine-tune {grid-template-columns:minmax(114px,auto) 1fr 1fr}
   #main .scope-panel .fine-tune label span {font-size:12px}
 }
