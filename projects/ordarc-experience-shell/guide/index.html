@@ -200,12 +200,15 @@ SOFTWARE.
             <small id="week-hint" role="status"></small>
           </div>
           <div class="recurrence">
-            <label for="repeat-count">每周重复</label>
+            <label for="repeat-count">重复</label>
             <select id="repeat-count" aria-describedby="repeat-preview">
               <option value="1">不重复</option><option value="2">共 2 次</option>
               <option value="4">共 4 次</option><option value="8">共 8 次</option>
             </select>
-            <output id="repeat-preview" for="repeat-count civil" hidden></output>
+            <select id="repeat-interval" aria-label="重复间隔" aria-describedby="repeat-preview" disabled>
+              <option value="1">每周</option><option value="2">每 2 周</option><option value="4">每 4 周</option>
+            </select>
+            <output id="repeat-preview" for="repeat-count repeat-interval civil" hidden></output>
           </div>
           <button type="button" id="save-calendar" aria-describedby="export-dates export-count" title="下载可导入系统日历的 .ics 文件">导出日历文件</button>
         </div>

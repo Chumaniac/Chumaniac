@@ -49,10 +49,11 @@ const civil=document.getElementById('civil');
   const rangeToggle = document.getElementById('use-range');
   const repeat=document.getElementById('repeat-count');
   const repeatPreview=document.getElementById('repeat-preview');
-  repeat.onchange=syncRangeToggle;
-  function weeklyDates(dates) {
+  const interval=document.getElementById('repeat-interval');
+  repeat.onchange=interval.onchange=syncRangeToggle;
+  function weeklyDates(dates, weeks) {
     if(!dates || dates.range)return [];
-    return Array.from({length:Number(repeat.value)},(_,i)=>shiftDate(dates.first,i*7));
+    return Array.from({length:Number(repeat.value)},(_,i)=>shiftDate(dates.first,i*7*weeks));
   }
   function exportDates() {
     if (!validDay(civil.value)) return null;
@@ -112,6 +113,7 @@ const civil=document.getElementById('civil');
       : '请先选择有效日期';
     document.getElementById('export-count').textContent = dates ? dates.count + ' 天' : '';
     repeat.disabled=!dates||dates.range;
+    interval.disabled=repeat.disabled||repeat.value==='1';
     weekFilter.hidden=!dates?.range;
     repeat.closest('.recurrence').hidden=Boolean(dates?.range);
     if(!dates?.range)chosenDays=null;
@@ -130,7 +132,8 @@ const civil=document.getElementById('civil');
       saveCalendar.textContent=plan.count?'导出 '+plan.count+' 次日程':'请重新选期';
       return;
     }
-    const weekly=weeklyDates(dates);
+    const weeks=Number(interval.value);
+    const weekly=weeklyDates(dates,weeks);
     const exceeds=weekly.some(date=>!validDay(date));
     saveCalendar.disabled=!dates||exceeds;
     repeatPreview.hidden=!dates||(!dates.range && weekly.length<2);
@@ -138,7 +141,7 @@ const civil=document.getElementById('civil');
       exceeds?'重复日期超出 2100 年，请减少次数或提前开始。':
       weekly.map(date=>date.slice(5).replace('-','/')+(date.slice(0,4)===dates?.first.slice(0,4)?'':' ('+date.slice(0,4)+')')).join('　');
     if(weekly.length>1){
-      document.getElementById('export-count').textContent='每周一次 · 共 '+weekly.length+' 次';
+      document.getElementById('export-count').textContent=(weeks===1?'每周':'每 '+weeks+' 周')+'一次 · 共 '+weekly.length+' 次';
       saveCalendar.textContent='导出 '+weekly.length+' 次日程';
       return;
     }
@@ -311,7 +314,8 @@ const civil=document.getElementById('civil');
     if(plan && !plan.count)return;
     const {first,last,range}=dates;
     const begins=plan?.first??first;
-    const weekly=weeklyDates(dates);
+    const weeks=Number(interval.value);
+    const weekly=weeklyDates(dates,weeks);
     if(weekly.some(date=>!validDay(date)))return;
     // All-day events use civil dates. The end date is exclusive in iCalendar.
     const compact=date=>date.replaceAll('-','');
@@ -324,7 +328,7 @@ const civil=document.getElementById('civil');
       'BEGIN:VEVENT','UID:ordarc-'+id+'@chumanic.com',
       'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(begins),'DTEND;VALUE=DATE:'+compact(next),
       ...(plan && plan.count>1?['RRULE:FREQ=WEEKLY;BYDAY='+plan.byDay+';COUNT='+plan.count]:[]),
-      ...(weekly.length>1?['RRULE:FREQ=WEEKLY;COUNT='+weekly.length]:[]),
+      ...(weekly.length>1?['RRULE:FREQ=WEEKLY'+(weeks===1?'':';INTERVAL='+weeks)+';COUNT='+weekly.length]:[]),
       calendarSummary(title||(plan?'Ordarc 日程':'Ordarc '+first+(range?' 至 '+last:''))),'END:VEVENT','END:VCALENDAR',''];
     const file=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'});
     const link=document.createElement('a');
