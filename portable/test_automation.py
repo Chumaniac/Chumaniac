@@ -103,3 +103,19 @@ class Coordinator(unittest.TestCase):
             gh.assert_called_once()
             runs.append({**runs[0],'path':'.github/workflows/pages.yml','event':'workflow_dispatch'})
             self.assertTrue(flow.gate('shiye-notes','abc'))
+
+    @patch('auto_release.gh')
+    @patch('auto_release.api')
+    def test_capacity_retry_is_bounded_and_does_not_retry_test_failures(self,query,gh):
+        job=dict(id=12,conclusion='cancelled',runner_name=None,steps=[])
+        run=dict(id=42,run_attempt=1,head_sha='current',conclusion='cancelled')
+        note={'message':'The job was not acquired by Runner of type hosted even after multiple attempts'}
+        query.side_effect=lambda repo,path: {'jobs':[job]} if path.startswith('actions/') else [note]
+        with TemporaryDirectory() as tmp,patch('auto_release.CACHE',Path(tmp)):
+            self.assertFalse(flow.retry_capacity('skilltape',{**run,'run_attempt':3}))
+            job['steps']=[{'conclusion':'failure'}]
+            self.assertFalse(flow.retry_capacity('skilltape',run))
+            job['steps']=[]
+            self.assertTrue(flow.retry_capacity('skilltape',run))
+            self.assertFalse(flow.retry_capacity('skilltape',run))
+            gh.assert_called_once_with('skilltape','run','rerun','42','--job','12')
