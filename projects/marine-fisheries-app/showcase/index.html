@@ -944,6 +944,10 @@ SOFTWARE.
           <div><button id="copy-areas" type="button">复制交班摘要</button>
           <button id="forget-areas" type="button">移除对比</button></div>
         </section>
+        <div class="queue-controls">
+          <label><input id="include-samples" type="checkbox" aria-describedby="sample-note">交班摘要附上待复核样本</label>
+          <span class="caption" id="sample-note"></span>
+        </div>
         <p id="handover-status" role="status"></p>
         <textarea id="handover-text" aria-label="整班交班摘要" rows="6" readonly hidden></textarea>
         <div class="sheet-downloads" role="group" aria-label="下载 CSV，按原表行号预览">
@@ -1248,10 +1252,7 @@ SOFTWARE.
     byId('captured-text').textContent=text;
     byId('captured-areas').hidden=!text;
     byId('inspect-areas').hidden=!text;
-    ++copyRequest;
-    byId('handover-text').hidden=true;
-    byId('handover-text').value='';
-    byId('handover-status').textContent='';
+    invalidateSummary();
     renderArea();
   }
   captureAreas.onclick=()=>{if(currentComparison)setCapture(currentComparison);};
@@ -1469,12 +1470,18 @@ SOFTWARE.
       return {id,p,pending,visible:!onlyPending||pending,label:done?'已复核':pending?'人工复核':'保留自动结果'};
     });
   }
+  function sampleNote(list,threshold){
+    const pending=list.filter(item=>item.pending).map(item=>item.id);
+    return '模拟样本 · 最低分数 '+threshold+'% · 待复核 '+pending.length+' 个'+(pending.length?'：'+pending.join('、'):'');
+  }
   function renderSamples(){
     const threshold=Number(byId('threshold').value)/100;
     const list=reviewList(samples,threshold,byId('pending-only').checked,checked);
     byId('undo-review').disabled=!edits.length;
     byId('clear-review').disabled=!checked.size&&!byId('pending-only').checked&&threshold===.8;
     const visible=list.filter(item=>item.visible);
+    byId('sample-note').textContent=sampleNote(list,byId('threshold').value);
+    if(byId('include-samples').checked)invalidateSummary();
     showPending(list);
     byId('review-prev').onclick=()=>showPending(list,-1);
     byId('review-next').onclick=()=>showPending(list,1);
@@ -1564,10 +1571,11 @@ SOFTWARE.
   function handoverRows(rows){
     return {outstanding:rows.filter(row=>row.reason),corrected:rows.filter(row=>row.fixed&&!row.reason)};
   }
-  function handoverText(rows, captured=''){
+  function handoverText(rows, captured='', review=''){
     const {outstanding,corrected}=handoverRows(rows);
     return ['模拟登记表 · 10 月 9 日早班',
       ...(captured?['模拟海区观测 · '+captured]:[]),
+      ...(review?[review]:[]),
       '待核对 '+outstanding.length+' 行，已修正 '+corrected.length+' 行',
       ...[...outstanding,...corrected].map(({line,record,status})=>
         '第 '+line+' 行 · '+(record.requestId||'无编号')+' · '+record.species+' · '+status)].join('\n');
@@ -1780,12 +1788,16 @@ SOFTWARE.
     }
   };
   let copyRequest=0;
+  function invalidateSummary(){
+    ++copyRequest;
+    byId('handover-text').hidden=true;
+    byId('handover-text').value='';
+    byId('handover-status').textContent='';
+  }
+  byId('include-samples').onchange=invalidateSummary;
   function renderSheet(message=''){
-    copyRequest++;
+    invalidateSummary();
     const feedback=byId('handover-status'),fallback=byId('handover-text');
-    feedback.textContent='';
-    fallback.hidden=true;
-    fallback.value='';
     const rows=auditSheet(slips,corrections);
     const count=sheetSelection(rows,'pending').length;
     const meter=document.querySelector('.sheet-progress progress');
@@ -1820,7 +1832,8 @@ SOFTWARE.
     handover.disabled=!shift.length;
     handover.onclick=()=>downloadCSV('marine-shift-review.csv',handoverCSV(rows));
     byId('copy-handover').onclick=async()=>{
-      const request=++copyRequest, text=handoverText(rows, captured);
+      const review=byId('include-samples').checked?byId('sample-note').textContent:'';
+      const request=++copyRequest, text=handoverText(rows, captured, review);
       fallback.hidden=true;
       feedback.textContent='';
       try{
