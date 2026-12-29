@@ -9,7 +9,7 @@ import os
 import sys
 import tempfile
 
-from auto_release import HOME, PROFILE, EXTERNAL, TAPE, api, folder, gh, git, record, require, retry_capacity, run, save, source
+from auto_release import HOME, PROFILE, EXTERNAL, TAPE, api, folder, gate, gh, git, record, require, retry_capacity, run, save, source
 import release
 
 sha = release.sha256

@@ -119,3 +119,30 @@ class Coordinator(unittest.TestCase):
             self.assertTrue(flow.retry_capacity('skilltape',run))
             self.assertFalse(flow.retry_capacity('skilltape',run))
             gh.assert_called_once_with('skilltape','run','rerun','42','--job','12')
+
+    def test_skilltape_checks_main_then_pushes_once_and_waits_for_release(self):
+        import release_assets as assets
+        with TemporaryDirectory() as tmp, patch('release_assets.source',return_value=Path(tmp)), \
+                patch('release_assets.git') as git, patch('release_assets.api') as api, \
+                patch('release_assets.record'), patch('auto_release.api') as checks:
+            notes=Path(tmp)/'docs/releases/v1.0.1.md'
+            notes.parent.mkdir(parents=True)
+            notes.write_text('Release notes')
+            e=dict(tag='v1.0.1',previous='v1.0.0',head='mainsha')
+            git.return_value=''
+            api.return_value={'sha':'mainsha'}
+            runs=[dict(path='.github/workflows/'+name+'.yml',head_sha='mainsha',head_branch='main',
+                       event='push',conclusion='success') for name in ('ci','user-edition','pages')]
+            checks.return_value={'workflow_runs':runs}
+            runs[0]['conclusion']='failure'
+            with self.assertRaises(ValueError):
+                assets.skilltape(e)
+            self.assertNotIn('tagging',e)
+            runs[0]['conclusion']='success'
+            assets.skilltape(e)
+            self.assertTrue(e['tagging'])
+            git.assert_called_with('skilltape','push','origin','mainsha:refs/tags/v1.0.1')
+            git.return_value='mainsha refs/tags/v1.0.1'
+            api.return_value={'workflow_runs':[]}
+            assets.skilltape(e)
+            self.assertEqual(len([call for call in git.call_args_list if call.args[1]=='push']),1)
