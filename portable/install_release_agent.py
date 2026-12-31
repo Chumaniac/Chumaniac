@@ -8,10 +8,10 @@ import plistlib
 import shutil
 import sys
 
-from auto_release import HOME, PROFILE, require, run
+from auto_release import COORDINATOR, HOME, PROFILE, require, run
 
 LABEL='io.github.chumaniac.desktop-releases'
-FILES=('auto_release.py','release.py','release_assets.py','release_links.py','build.py','versions.json')
+FILES=COORDINATOR + ('versions.json',)
 ROOT=Path(__file__).resolve().parent
 
 

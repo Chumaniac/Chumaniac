@@ -16,6 +16,22 @@ LAUNCHER = ('portable/main.go','portable/go.mod','portable/build.py')
 WORKBENCH = ('portable/workbench.mjs','portable/workbench.py')
 HOME = Path(os.environ.get('CHUMANIAC_RELEASE_HOME', Path.home() / 'Library/Application Support/Chumaniac/Releases')).resolve()
 CACHE = HOME / 'cache'
+COORDINATOR = ('auto_release.py', 'release.py', 'release_assets.py', 'release_links.py', 'build.py')
+
+
+def check_runner(reviewed):
+    # versions.json changes as releases advance. Only the executable files are installed code.
+    here = Path(__file__).resolve().parent
+    for name in COORDINATOR:
+        require((here/name).read_bytes() == (reviewed/name).read_bytes(),
+                'Reinstall reviewed coordinator before applying changes: ' + name)
+
+
+def check_builders(entries):
+    from release import check_desktop_run
+    for entry in entries:
+        if entry['app'] in EXTERNAL:
+            check_desktop_run(api(PROFILE, 'actions/runs/' + entry['run']), entry['builder'])
 
 
 def source(repo):
@@ -228,6 +244,8 @@ def main():
     require(run('gh','api','user','--jq','.login') == PROFILE, 'Wrong GitHub account')
     with ThreadPoolExecutor(4) as workers:
         heads=dict(zip(REPOS,workers.map(refresh,REPOS)))
+    if args.apply:
+        check_runner(source(PROFILE)/'portable')
     batch=CACHE/'batch.json'
     if args.apply and batch.exists():
         update_links(json.loads(batch.read_text()))
@@ -241,6 +259,7 @@ def main():
 
 def update_links(entries):
     from release_links import review
+    check_builders(entries)
     pending=CACHE/'batch.json'
     if not pending.exists():
         save(pending,entries)
