@@ -20,7 +20,7 @@
 
 | 用途 | 项目 | 可以做什么 | 试用与下载 |
 | --- | --- | --- | --- |
-| 阅读与写作 | [拾页笔记](https://github.com/Chumaniac/shiye-notes) | 导出待办，在其他设备勾选后导回。核对匹配项，确认后还可撤销。 | [试用提纲](https://chumaniac.github.io/shiye-notes/?case=outline) · [桌面版](https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.30.1) |
+| 阅读与写作 | [拾页笔记](https://github.com/Chumaniac/shiye-notes) | 导出待办，在其他设备勾选后导回。核对匹配项，确认后还可撤销。 | [试用提纲](https://chumaniac.github.io/shiye-notes/?case=outline) · [桌面版](https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.31.1) |
 | 阅读与写作 | [墨评](https://github.com/Chumaniac/Chumaniac/tree/main/projects/inkwise-app) | 逐句对照两稿、写返修建议，复核后只导出还需要改的部分。 | [对照两稿](https://chumaniac.github.io/Chumaniac/inkwise-app/?case=revision) · [桌面版](https://github.com/Chumaniac/Chumaniac/releases/tag/inkwise-desktop-2026.12.30.1) |
 | 开发与测试 | [SkillSync](https://github.com/Chumaniac/skillsync) | 批量检查 SKILL.md，比较修改前后的结果，直接跳回退步项。 | [检查三份示例](https://chumaniac.github.io/skillsync/?case=batch) · [桌面版](https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.30.1) |
 | 开发与测试 | [SkillTape](https://github.com/Chumaniac/skilltape) | 对比日志，在设备间转移审阅标记。导入前会核对两份日志，进度文件不含原文。 | [对比日志](https://chumaniac.github.io/skilltape/#compare) · [核对数量](https://chumaniac.github.io/skilltape/#inventory) · [桌面版](https://github.com/Chumaniac/skilltape/releases/tag/v0.6.4) |
