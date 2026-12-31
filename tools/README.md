@@ -29,3 +29,9 @@ python3 tools/sync-experience.py "$dest" --record
 独立仓库保留离线构建所需的文件。将需要核对的 desktop 目录传给 `python3 portable/shared_desktop.py`，例如 `python3 portable/shared_desktop.py ../skillsync/desktop ../skilltape/desktop`。命令只列差异，不写入。拾页和 Ordarc 的服务实现不同，不参与此项同步。
 
 SkillSync 和拾页的发布基线分别记录产品提交与主页仓的构建器提交。两者都依赖启动器，另有 SkillSync 使用工作台打包器。相同产品提交可对应不同构建器，已有在途回执先核对，避免再次发起。
+
+需要更新离线副本时，可从同一份维护源生成补丁。在主页仓根目录运行以下命令，先审阅补丁。命令只输出两个指定文件的差异，不会修改目标仓。若补丁为空，说明已经一致。私有仓的 apps 目录统一走体验版来源同步流程。
+
+```sh
+python3 portable/shared_desktop.py --patch ../skillsync/desktop
+```

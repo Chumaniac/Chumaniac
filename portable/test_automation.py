@@ -20,6 +20,28 @@ class Coordinator(unittest.TestCase):
                 (other/name).write_text('outdated')
             self.assertEqual(len(check_desktops([other])),2)
 
+    def test_shared_patch_only_repairs_the_two_offline_files(self):
+        from shared_desktop import desktop_patch, SOURCE, SHARED
+        import subprocess
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / 'desktop'
+            (target / 'tests').mkdir(parents=True)
+            for name in SHARED:
+                (target / name).write_text('outdated\n')
+            (target / 'main.swift').write_text('product launcher')
+            patch_bytes = desktop_patch(target)
+            self.assertEqual((target / SHARED[0]).read_text(), 'outdated\n')
+            subprocess.run(['git', 'apply', '-'], input=patch_bytes, cwd=root, check=True)
+            for name in SHARED:
+                self.assertEqual((target / name).read_bytes(), (SOURCE / name).read_bytes())
+            self.assertEqual((target / 'main.swift').read_text(), 'product launcher')
+            self.assertEqual(desktop_patch(target), b'')
+            (target / SHARED[0]).unlink()
+            (target / SHARED[0]).symlink_to(target / 'main.swift')
+            with self.assertRaises(ValueError):
+                desktop_patch(target)
+
     def test_release_scope(self):
         for app in ('skillsync','shiye-notes','skilltape','inkwise-app'):
             for path in ('README.md','SHOWCASE-MANIFEST.json','docs/guide.md','tests/local.py'):
