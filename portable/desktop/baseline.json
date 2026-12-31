@@ -49,12 +49,12 @@
     }
   },
   "shiye-notes": {
-    "tag": "desktop-2026.12.30.1",
-    "commit": "5c29a9bd139cf79774a5fccb1e76b86c798b7506",
+    "tag": "desktop-2026.12.31.1",
+    "commit": "0f196f1d1b190e12b2542693e1a67f8080407176",
     "files": {
-      "ShiyeNotes-offline-windows-x64.zip": "b6fb6a76e8fd09826063c9bc435e49c0626081eb5a859d1fb2fd767635ff3764",
-      "ShiyeNotes-offline-linux-x64.tar.gz": "990cc38f6e2bfda8b43233d8ac041ebd1ec7083e264b9fc8998fdf8ad2ecdf47"
+      "ShiyeNotes-offline-windows-x64.zip": "7d3cf7caa8355c76d4e72c4b69b734a80a038e00c42ea0262882bf61f5f218c5",
+      "ShiyeNotes-offline-linux-x64.tar.gz": "3d11079217f903933c00b203494eea029f28096c4a4b4744d1d705dbc2d01e39"
     },
-    "builder": "d2942e0548e2bc1d99030bdef43081c6d9a8632a"
+    "builder": "cd61739be8cc34a2222f3673807004333335a006"
   }
 }
