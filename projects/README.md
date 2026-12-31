@@ -15,8 +15,8 @@
 
 ## 其他项目
 
-- [拾页笔记](https://github.com/Chumaniac/shiye-notes)　写读书笔记，单独导出未完成的待办。 [下载桌面版](https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.31.1)
-- [SkillSync](https://github.com/Chumaniac/skillsync)　复查整批技能说明，用本机版查看文件夹和声明的权限。 [下载桌面版](https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.31.1)
+- [拾页笔记](https://github.com/Chumaniac/shiye-notes)　写读书笔记，单独导出未完成的待办。 [下载桌面版](https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.31.2)
+- [SkillSync](https://github.com/Chumaniac/skillsync)　复查整批技能说明，用本机版查看文件夹和声明的权限。 [下载桌面版](https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.31.2)
 - [SkillTape](https://github.com/Chumaniac/skilltape)　对比日志、核对清单。[Windows、Mac 和 Linux 桌面版](https://github.com/Chumaniac/skilltape/releases/tag/v0.6.4)共用一套工作台，重放需要 Mac 或 Linux。
 - [Chumanic Journal](chumanic-blog/)　阅读开发笔记，保存文章和排版偏好。
 
