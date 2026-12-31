@@ -9,7 +9,7 @@
 | 应用 | 便携版下载与校验 | 打包所用主线提交 |
 | --- | --- | --- |
 | 拾页笔记 | [Windows 和 Linux 离线版](https://github.com/Chumaniac/shiye-notes/releases/tag/desktop-2026.12.31.1) | [0f196f1d1b](https://github.com/Chumaniac/shiye-notes/commit/0f196f1d1b190e12b2542693e1a67f8080407176) |
-| SkillSync | [Windows 和 Linux 轻量版与工作台](https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.30.1) | [d50197fe16](https://github.com/Chumaniac/skillsync/commit/d50197fe16136708bc3edcc5aac4903cb1626581) |
+| SkillSync | [Windows 和 Linux 轻量版与工作台](https://github.com/Chumaniac/skillsync/releases/tag/desktop-2026.12.31.1) | [018d61be61](https://github.com/Chumaniac/skillsync/commit/018d61be61a7bf0d813d25e7bab19cb109bdd6be) |
 
 这两个项目从各自仓库的固定提交构建。更新时先核对主线，在[版本清单](versions.json)中保留当前下载的 `published`，将新提交填入 `candidate`，在 [Desktop interaction checks](https://github.com/Chumaniac/Chumaniac/actions/workflows/desktop.yml) 选择对应产品和 `candidate`。核对每个平台的包名、来源提交和校验值，将 Windows、Linux 包与同一提交构建的 Mac 包一起发布到产品仓库的新 `desktop-` 标签。回取公开文件并核对校验值后，把 `candidate` 移到 `published`，同时更新[已发布版本记录](desktop/baseline.json)和作品集链接。此前的发行标签保留。
 

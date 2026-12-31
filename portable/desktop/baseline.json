@@ -9,15 +9,15 @@
     }
   },
   "skillsync": {
-    "tag": "desktop-2026.12.30.1",
-    "commit": "d50197fe16136708bc3edcc5aac4903cb1626581",
+    "tag": "desktop-2026.12.31.1",
+    "commit": "018d61be61a7bf0d813d25e7bab19cb109bdd6be",
     "files": {
-      "SkillSync-offline-windows-x64.zip": "c43fa35454ed6fa116c8d3c278842d1964a0418e9877524979ebe78c339058bf",
-      "SkillSync-workbench-windows-x64.zip": "f90208faaca910dda11d7f907ec0579fde0732e9ee4d8c68129d3a3cac6a0473",
-      "SkillSync-offline-linux-x64.tar.gz": "9c03c8976a8b7e8ef086a88a5d1466907de410231a3c1c1836f1dfce94aee559",
-      "SkillSync-workbench-linux-x64.tar.gz": "a30b5130353dcfe0edef6eaae73242371089c29ace5805ae92ee4c29956ba9fb"
+      "SkillSync-offline-windows-x64.zip": "4e482d0090c83bff3115f8e5ec8b71bc840aa7265a265299268e21a01d352488",
+      "SkillSync-workbench-windows-x64.zip": "06ac17fcb470c4290ac0d5f0ab71e583ff7b53617ee1e3dda61e627c684cfce6",
+      "SkillSync-offline-linux-x64.tar.gz": "0f277e2b4be0d2c0cabe93b0d8455fb66c88907630162f0f39d253c52d3c1f77",
+      "SkillSync-workbench-linux-x64.tar.gz": "1f2effda45e546e88e53a2d573c3925fda461ff464d1e52a80a2d513a7773b43"
     },
-    "builder": "d2942e0548e2bc1d99030bdef43081c6d9a8632a"
+    "builder": "c7d4e184fb30f2bdedde2b05a69292593f26267b"
   },
   "inkwise-app": {
     "repository": "Chumaniac",
