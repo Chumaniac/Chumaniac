@@ -6,11 +6,12 @@
 
 ```sh
 dest=../my-project/apps/inkwise-app
+python3 tools/sync-experience.py "$dest" --report
 python3 tools/sync-experience.py "$dest"
 python3 tools/sync-experience.py "$dest" --apply
 ```
 
-列出差异时第一条命令会返回非零。导入时只更新双方已跟踪、类型和权限一致的普通文件。有本地修改、文件增删或路径异常时应先人工核对。检查目标项目的差异后，在目标项目提交导入的文件。
+`--report` 在本机列出两边的提交、可同步差异、增删、权限变化和本地保留项。它只生成清单，不写文件。不带参数的检查发现差异时会返回非零。导入时只更新双方已跟踪、类型和权限一致的普通文件。有本地修改、文件增删或路径异常时应先人工核对。检查目标项目的差异后，在目标项目提交导入的文件。
 
 Ordarc 的独立构建配置和来源清单留在目标项目。导入提交完成后，在应用目录执行 `npm run source:write`，再提交更新的来源清单。
 

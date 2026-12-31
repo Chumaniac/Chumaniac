@@ -42,6 +42,19 @@ class Coordinator(unittest.TestCase):
             with self.assertRaises(ValueError):
                 desktop_patch(target)
 
+    def test_sync_plan_exposes_manual_additions_deletions_and_local_exceptions(self):
+        from runpy import run_path
+        tools = Path(__file__).resolve().parents[1] / 'tools'
+        plan = run_path(str(tools / 'sync-experience.py'))['review_plan']
+        old, new = (b'100644', 'old'), (b'100644', 'new')
+        source = {'added': new, 'vite.config.ts': new, 'view.js': new, 'same': old}
+        target = {'removed': old, 'vite.config.ts': old, 'view.js': old, 'same': old}
+        self.assertEqual(plan(source, target, {'vite.config.ts'}), {
+            'sourceOnly': ['added'], 'targetOnly': ['removed'], 'modeChanges': [],
+            'changed': ['view.js'], 'preserved': ['vite.config.ts']})
+        target['view.js'] = (b'100755', 'old')
+        self.assertEqual(plan(source, target, set())['modeChanges'], ['view.js'])
+
     def test_release_scope(self):
         for app in ('skillsync','shiye-notes','skilltape','inkwise-app'):
             for path in ('README.md','SHOWCASE-MANIFEST.json','docs/guide.md','tests/local.py'):
