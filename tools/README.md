@@ -21,3 +21,11 @@ python3 tools/sync-experience.py "$dest" --record
 ```
 
 把生成的 `apps/<应用目录>.source` 一并提交到目标项目。目标项目在持续集成中核对目录编号，离线构建不依赖本仓库的网络可用性。只有目标项目的全部提交和来源记录一起就绪后再推送。
+
+## 共用桌面服务和测试
+
+墨评公开体验版的 desktop/LocalWebServer.swift 与 desktop/tests/ServerTests.swift 是维护源。先在这里修改并测试，再将这两个普通文件同步到澜知和 Haptic Bridge 公开体验版。现有公开体验版测试检查三份内容是否一致。私有体验副本继续按上面的来源记录同步。
+
+独立仓库保留离线构建所需的文件。将需要核对的 desktop 目录传给 `python3 portable/shared_desktop.py`，例如 `python3 portable/shared_desktop.py ../skillsync/desktop ../skilltape/desktop`。命令只列差异，不写入。拾页和 Ordarc 的服务实现不同，不参与此项同步。
+
+SkillSync 和拾页的发布基线分别记录产品提交与主页仓的构建器提交。两者都依赖启动器，另有 SkillSync 使用工作台打包器。相同产品提交可对应不同构建器，已有在途回执先核对，避免再次发起。

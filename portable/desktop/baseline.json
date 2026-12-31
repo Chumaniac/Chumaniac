@@ -16,7 +16,8 @@
       "SkillSync-workbench-windows-x64.zip": "f90208faaca910dda11d7f907ec0579fde0732e9ee4d8c68129d3a3cac6a0473",
       "SkillSync-offline-linux-x64.tar.gz": "9c03c8976a8b7e8ef086a88a5d1466907de410231a3c1c1836f1dfce94aee559",
       "SkillSync-workbench-linux-x64.tar.gz": "a30b5130353dcfe0edef6eaae73242371089c29ace5805ae92ee4c29956ba9fb"
-    }
+    },
+    "builder": "d2942e0548e2bc1d99030bdef43081c6d9a8632a"
   },
   "inkwise-app": {
     "repository": "Chumaniac",
@@ -53,6 +54,7 @@
     "files": {
       "ShiyeNotes-offline-windows-x64.zip": "b6fb6a76e8fd09826063c9bc435e49c0626081eb5a859d1fb2fd767635ff3764",
       "ShiyeNotes-offline-linux-x64.tar.gz": "990cc38f6e2bfda8b43233d8ac041ebd1ec7083e264b9fc8998fdf8ad2ecdf47"
-    }
+    },
+    "builder": "d2942e0548e2bc1d99030bdef43081c6d9a8632a"
   }
 }

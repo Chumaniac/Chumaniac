@@ -37,6 +37,7 @@ def update_profile(root, entries):
         prior=records[app]
         require(prior['tag']==e['previous'],'Public baseline advanced')
         if app in EXTERNAL:
+            prior['builder']=e['builder']
             old=prior['commit']
             pin=json.loads(pins)[app][1]
             require(pin['published']==old and pin.get('candidate',e['head'])==e['head'],'Conflicting candidate pin')
