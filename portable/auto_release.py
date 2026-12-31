@@ -12,6 +12,8 @@ PROFILE = 'Chumaniac'
 TAPE = 'skilltape'
 EXTERNAL = ('shiye-notes', 'skillsync')
 REPOS = (PROFILE, *EXTERNAL, TAPE)
+LAUNCHER = ('portable/main.go','portable/go.mod','portable/build.py')
+WORKBENCH = ('portable/workbench.mjs','portable/workbench.py')
 HOME = Path(os.environ.get('CHUMANIAC_RELEASE_HOME', Path.home() / 'Library/Application Support/Chumaniac/Releases')).resolve()
 CACHE = HOME / 'cache'
 
@@ -64,24 +66,27 @@ def affects(app, path):
     if path.endswith('.md') or path.split('/')[-1] in ('SHOWCASE-MANIFEST.json', 'LICENSE'):
         return False
     if app not in (*EXTERNAL, TAPE):
-        if path in ('portable/main.go','portable/go.mod','portable/build.py'):
+        if path in LAUNCHER:
             return True
-        if path in ('portable/workbench.mjs','portable/workbench.py'):
+        if path in WORKBENCH:
             return app == 'haptic-bridge-app'
         prefix = 'projects/' + app + '/'
         if not path.startswith(prefix):
             return False
         path = path[len(prefix):]
-    elif app == 'skillsync' and path in ('portable/workbench.mjs','portable/workbench.py'):
+    elif app == 'skillsync' and path in WORKBENCH:
         return True
     return not (path.startswith(('.github/', 'docs/', 'tests/', 'test/', '.git')) or
                 '/tests/' in path or path.endswith(('.test.ts', '.spec.ts')))
 
 
-def changed(app, before, after):
-    repo = app if app in (*EXTERNAL,TAPE) else PROFILE
+def changed(app, before, after, *, builder=False):
+    repo = PROFILE if builder else (app if app in (*EXTERNAL,TAPE) else PROFILE)
     git(repo, 'merge-base', '--is-ancestor', before, after)
-    return any(affects(app, p) for p in git(repo, 'diff', '--no-renames', '--name-only', before, after).splitlines())
+    paths = git(repo, 'diff', '--no-renames', '--name-only', before, after).splitlines()
+    if builder:
+        return any(p in LAUNCHER or (app == 'skillsync' and p in WORKBENCH) for p in paths)
+    return any(affects(app, p) for p in paths)
 
 
 def retry_capacity(repo, workflow):
@@ -146,18 +151,23 @@ def plan(heads):
         repo = app if app in (*EXTERNAL, TAPE) else PROFILE
         head = heads[repo]
         # Finish publishing verified links even if another main commit arrived meanwhile.
-        receipts=(CACHE/app).glob('*/state.json')
-        verified=[r for f in receipts if (r:=json.loads(f.read_text())).get('verified') and r['previous']==old['tag']]
-        if verified:
-            require(len(verified)==1,'Conflicting release receipts for '+app)
-            candidates[app]=verified[0]
+        receipts = (json.loads(f.read_text()) for f in (CACHE/app).glob('*/state.json'))
+        current = [r for r in receipts if r['previous'] == old['tag']]
+        # Recover original in-flight requests even after another builder commit.
+        active = [r for r in current if r.get('verified') or r.get('run') or r.get('dispatching')]
+        if active:
+            require(len(active)==1,'Conflicting release receipts for '+app)
+            entry=active[0]
+            require((entry['app'],entry['repo'])==(app,repo),'Unexpected receipt')
+            require(entry.get('verified') or entry['head']==head, 'Reconcile the existing run before changing product source')
+            candidates[app]=entry
             continue
-        if not changed(app, old['commit'], head):
+        if not changed(app, old['commit'], head) and not (
+                app in EXTERNAL and changed(app, old['builder'], heads[PROFILE], builder=True)):
             continue
-        path = CACHE / app / head / 'state.json'
-        if path.exists():
-            entry = json.loads(path.read_text())
-            require((entry['app'],entry['head'],entry['repo']) == (app,head,repo),'Unexpected receipt')
+        entry = next((r for r in current if r['head']==head and (app not in EXTERNAL or r['builder']==heads[PROFILE])), None)
+        if entry:
+            require((entry['app'],entry['repo'])==(app,repo),'Unexpected receipt')
         else:
             if app == TAPE:
                 new = 'v' + json.loads((source(TAPE)/'apps/skilltape-console/package.json').read_text())['version']
@@ -167,12 +177,17 @@ def plan(heads):
                 sequence = int(old['tag'].split('.')[-1])+1 if old['tag'].startswith(stem) else 1
                 new = stem+str(sequence)
             entry = dict(app=app, repo=repo, head=head, builder=heads[PROFILE], previous=old['tag'], tag=new)
+            if app in EXTERNAL:
+                entry['separateBuilder']=True
         candidates[app]=entry
     return candidates
 
 
 def folder(entry):
-    return CACHE / entry['app'] / entry['head']
+    key = entry['head']
+    if entry.get('separateBuilder'):
+        key += '-' + entry['builder']
+    return CACHE / entry['app'] / key
 
 
 def record(entry):

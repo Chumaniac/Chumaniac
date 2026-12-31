@@ -10,6 +10,51 @@ from release_links import replace_links
 
 
 class Coordinator(unittest.TestCase):
+    def test_shared_desktop_sources_match_the_offline_copies(self):
+        from shared_desktop import check_desktops, PUBLIC
+        self.assertEqual(check_desktops(PUBLIC), [])
+        with TemporaryDirectory() as tmp:
+            other=Path(tmp)
+            (other/'tests').mkdir()
+            for name in ('LocalWebServer.swift','tests/ServerTests.swift'):
+                (other/name).write_text('outdated')
+            self.assertEqual(len(check_desktops([other])),2)
+
+    def test_shared_patch_only_repairs_the_two_offline_files(self):
+        from shared_desktop import desktop_patch, SOURCE, SHARED
+        import subprocess
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / 'desktop'
+            (target / 'tests').mkdir(parents=True)
+            for name in SHARED:
+                (target / name).write_text('outdated\n')
+            (target / 'main.swift').write_text('product launcher')
+            patch_bytes = desktop_patch(target)
+            self.assertEqual((target / SHARED[0]).read_text(), 'outdated\n')
+            subprocess.run(['git', 'apply', '-'], input=patch_bytes, cwd=root, check=True)
+            for name in SHARED:
+                self.assertEqual((target / name).read_bytes(), (SOURCE / name).read_bytes())
+            self.assertEqual((target / 'main.swift').read_text(), 'product launcher')
+            self.assertEqual(desktop_patch(target), b'')
+            (target / SHARED[0]).unlink()
+            (target / SHARED[0]).symlink_to(target / 'main.swift')
+            with self.assertRaises(ValueError):
+                desktop_patch(target)
+
+    def test_sync_plan_exposes_manual_additions_deletions_and_local_exceptions(self):
+        from runpy import run_path
+        tools = Path(__file__).resolve().parents[1] / 'tools'
+        plan = run_path(str(tools / 'sync-experience.py'))['review_plan']
+        old, new = (b'100644', 'old'), (b'100644', 'new')
+        source = {'added': new, 'vite.config.ts': new, 'view.js': new, 'same': old}
+        target = {'removed': old, 'vite.config.ts': old, 'view.js': old, 'same': old}
+        self.assertEqual(plan(source, target, {'vite.config.ts'}), {
+            'sourceOnly': ['added'], 'targetOnly': ['removed'], 'modeChanges': [],
+            'changed': ['view.js'], 'preserved': ['vite.config.ts']})
+        target['view.js'] = (b'100755', 'old')
+        self.assertEqual(plan(source, target, set())['modeChanges'], ['view.js'])
+
     def test_release_scope(self):
         for app in ('skillsync','shiye-notes','skilltape','inkwise-app'):
             for path in ('README.md','SHOWCASE-MANIFEST.json','docs/guide.md','tests/local.py'):
@@ -146,3 +191,35 @@ class Coordinator(unittest.TestCase):
             api.return_value={'workflow_runs':[]}
             assets.skilltape(e)
             self.assertEqual(len([call for call in git.call_args_list if call.args[1]=='push']),1)
+
+    def test_external_builder_only_change_reuses_inflight_without_reusing_old_release(self):
+        with TemporaryDirectory() as tmp, patch('auto_release.CACHE',Path(tmp)/'cache'), \
+                patch('auto_release.source',return_value=Path(tmp)):
+            base = Path(tmp)
+            (base/'projects').mkdir()
+            (base/'projects/index.html').write_text('/skilltape/releases/tag/v1.2.3"')
+            old = dict(tag='desktop-2026.12.30.1',commit='stable',builder='first')
+            flow.save(base/'portable/desktop/baseline.json',{app: old for app in flow.EXTERNAL})
+            heads = {repo:'stable' for repo in flow.REPOS}
+            heads[flow.PROFILE] = 'second'
+            def changes(repo,*args):
+                if args[0]=='rev-parse': return 'stable'
+                if args[0]=='diff' and repo==flow.PROFILE: return change
+                return ''
+            published=dict(app='skillsync',repo='skillsync',head='stable',builder='first',
+                           tag=old['tag'],previous='older',verified={'tag':old['tag']})
+            flow.record(published)
+            with patch('auto_release.git',side_effect=changes):
+                change='portable/workbench.py'
+                queue=flow.plan(heads)
+                self.assertEqual(set(queue),{'skillsync'})
+                pending=queue['skillsync']
+                self.assertNotEqual(flow.folder(pending),flow.folder(published))
+                pending['dispatching']=True
+                flow.record(pending)
+                heads[flow.PROFILE]='third'
+                self.assertEqual(flow.plan(heads)['skillsync'],pending)
+                change='portable/main.go'
+                self.assertEqual(set(flow.plan(heads)),set(flow.EXTERNAL))
+                change='README.md'
+                self.assertNotIn('shiye-notes',flow.plan(heads))
