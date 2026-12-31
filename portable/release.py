@@ -45,12 +45,15 @@ def validate_receipt(path, report, commit):
         raise ValueError('Desktop receipt mismatch: ' + path.name)
 
 
-def collect(repo, commit, run_id, out, *, builder=None):
-    # Only accept the successful desktop workflow at the very same source revision.
-    info = json.loads(command('gh', 'api', f'repos/{REPOSITORY}/actions/runs/{run_id}'))
+def check_desktop_run(info, builder):
     if (info['path'], info['head_sha'], info['head_branch'], info['event'], info['conclusion']) != (
-            '.github/workflows/desktop.yml', builder or commit, 'main', 'workflow_dispatch', 'success'):
+            '.github/workflows/desktop.yml', builder, 'main', 'workflow_dispatch', 'success'):
         raise ValueError('Expected successful desktop checks on the selected main commit')
+
+
+def collect(repo, commit, run_id, out, *, builder=None):
+    info = json.loads(command('gh', 'api', f'repos/{REPOSITORY}/actions/runs/{run_id}'))
+    check_desktop_run(info, builder or commit)
     with tempfile.TemporaryDirectory() as tmp:
         gh('run', 'download', str(run_id), '--pattern', 'desktop-*', '--dir', tmp)
         for filename in sorted(packages(repo)):

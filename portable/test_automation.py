@@ -10,6 +10,48 @@ from release_links import replace_links
 
 
 class Coordinator(unittest.TestCase):
+    def test_coordinator_rejects_stale_runner_without_comparing_mutable_pins(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in flow.COORDINATOR:
+                (root/name).write_bytes((Path(flow.__file__).parent/name).read_bytes())
+            (root/'versions.json').write_text('{}')
+            flow.check_runner(root)
+            (root/'release_links.py').write_text('outdated')
+            with self.assertRaisesRegex(ValueError, 'release_links'):
+                flow.check_runner(root)
+
+    def test_cleanup_requires_exact_merged_branch_and_ancestry(self):
+        from release_links import clean_review
+        branch = 'codex/downloads-shiye-notes-' + 'e'*16
+        ref = 'refs/heads/' + branch
+        head = 'a'*40
+        with patch('release_links.git') as git:
+            git.return_value = 'b'*40 + '\t' + ref
+            with self.assertRaises(ValueError):
+                clean_review('shiye-notes', branch, head)
+            self.assertEqual(git.call_count, 1)
+            git.reset_mock()
+            git.side_effect = [head+'\t'+ref, '', ValueError('unmerged')]
+            with self.assertRaisesRegex(ValueError, 'unmerged'):
+                clean_review('shiye-notes', branch, head)
+            self.assertFalse(any(call.args[1]=='push' for call in git.call_args_list))
+            git.side_effect = [head+'\t'+ref, '', '', '']
+            clean_review('shiye-notes', branch, head)
+            git.assert_called_with('shiye-notes', 'push', '--force-with-lease='+ref+':'+head,
+                                   'origin', ':'+ref)
+            git.side_effect = ['']
+            clean_review('shiye-notes', branch, head)
+
+    def test_reused_release_rechecks_original_builder(self):
+        entry = dict(app='shiye-notes', run='42', builder='original')
+        info = dict(path='.github/workflows/desktop.yml', head_sha='original',
+                    head_branch='main', event='workflow_dispatch', conclusion='success')
+        with patch('auto_release.api', return_value=info):
+            flow.check_builders([entry])
+            with self.assertRaises(ValueError):
+                flow.check_builders([{**entry, 'builder':'stale'}])
+
     def test_shared_desktop_sources_match_the_offline_copies(self):
         from shared_desktop import check_desktops, PUBLIC
         self.assertEqual(check_desktops(PUBLIC), [])

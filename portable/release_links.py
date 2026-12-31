@@ -121,6 +121,20 @@ def prepare_patch(root,e):
     return files+[notes,'CHANGELOG.md']
 
 
+def clean_review(repo, branch, head):
+    # Only remove our own merged tip. A concurrent push must leave the branch intact.
+    require(re.fullmatch(r'codex/(?:version|downloads)-'+re.escape(repo)+r'-[0-9a-f]{16}', branch),
+            'Unexpected release branch')
+    ref = 'refs/heads/' + branch
+    remote = git(repo, 'ls-remote', '--heads', 'origin', ref)
+    if not remote:
+        return
+    require(remote.split() == [head, ref], 'Release branch advanced after merge')
+    git(repo, 'fetch', '--quiet', 'origin', 'refs/heads/main:refs/remotes/origin/main')
+    git(repo, 'merge-base', '--is-ancestor', head, 'refs/remotes/origin/main')
+    git(repo, 'push', '--force-with-lease='+ref+':'+head, 'origin', ':'+ref)
+
+
 def review(repo, entries, prepare=False):
     digest=hashlib.sha256(json.dumps(sorted((e['app'],e['head'],e['tag']) for e in entries)).encode()).hexdigest()[:16]
     key=('version-' if prepare else 'downloads-')+repo+'-'+digest
@@ -171,9 +185,10 @@ def review(repo, entries, prepare=False):
             print(url,flush=True)
         save(path,state)
     number=str(state['number'])
-    pr=json.loads(gh(repo,'pr','view',number,'--json','state,baseRefName,headRefOid,mergeStateStatus,statusCheckRollup'))
-    require(pr['headRefOid']==state['head'] and pr['baseRefName']=='main','PR changed after generation')
+    pr=json.loads(gh(repo,'pr','view',number,'--json','state,baseRefName,headRefName,headRefOid,mergeStateStatus,statusCheckRollup'))
+    require(pr['headRefName']==branch and pr['headRefOid']==state['head'] and pr['baseRefName']=='main','PR changed after generation')
     if pr['state']=='MERGED':
+        clean_review(repo, branch, state['head'])
         return True
     require(pr['state']=='OPEN','Release PR closed')
     checks=pr['statusCheckRollup']
@@ -182,4 +197,7 @@ def review(repo, entries, prepare=False):
         return False
     require(api(repo,'commits/main')['sha']==state['base'],'Base advanced, review required')
     gh(repo,'pr','merge',number,'--merge','--match-head-commit',state['head'])
+    if gh(repo,'pr','view',number,'--json','state','--jq','.state') != 'MERGED':
+        return False
+    clean_review(repo, branch, state['head'])
     return True
