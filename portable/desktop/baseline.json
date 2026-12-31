@@ -17,7 +17,7 @@
       "SkillSync-offline-linux-x64.tar.gz": "0f277e2b4be0d2c0cabe93b0d8455fb66c88907630162f0f39d253c52d3c1f77",
       "SkillSync-workbench-linux-x64.tar.gz": "1f2effda45e546e88e53a2d573c3925fda461ff464d1e52a80a2d513a7773b43"
     },
-    "builder": "d2942e0548e2bc1d99030bdef43081c6d9a8632a"
+    "builder": "c7d4e184fb30f2bdedde2b05a69292593f26267b"
   },
   "inkwise-app": {
     "repository": "Chumaniac",
